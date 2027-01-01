@@ -62,3 +62,17 @@ test('close pass detects subframe clearance, ignores contacts, jumping and dista
  assert.equal(passTime(100,pass),76);
  assert.equal(passTime(10,pass)-passTime(9,pass),.25)
 });
+
+import {distanceMix} from '../games/billiards/impact.mjs';
+test('sound becomes softer and darker with distance, bounded even outside the table',()=>{
+ let previous=distanceMix(-100);
+ for(let i=-50;i<=50;i++){
+  const next=distanceMix(i);
+  assert(next.level<=previous.level&&next.cutoff<=previous.cutoff);
+  assert(next.level>=.64&&next.level<=1&&next.cutoff>=.73&&next.cutoff<=1);
+  previous=next
+ }
+ assert(distanceMix(50).level<distanceMix(0).level);
+ assert.deepEqual(distanceMix(NaN),distanceMix(0));
+ assert.deepEqual(distanceMix(-200),distanceMix(-50))
+});

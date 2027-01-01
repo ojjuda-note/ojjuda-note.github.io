@@ -754,6 +754,10 @@ export function build(canvas,carom){
    const p=projected.set(ball.x,R,ball.z).project(camera);
    return [p.x*50,-p.y*50]
   },
+  audioDepth(x,z){
+   const eye=camera.position;
+   return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x,eye.y-R,eye.z)
+  },
   audioPan(x,z){
    const p=new V(x,R,z).project(camera);
    return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
@@ -991,6 +995,7 @@ export function overhead(canvas,carom){
  }
  return {
   clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
+  audioDepth:(x,y)=>-(x*Math.sin(rot)+y*Math.cos(rot)),
   audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
   finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
   venue(next){day=next;fit()},focus,home(){focus(1,0,0)},

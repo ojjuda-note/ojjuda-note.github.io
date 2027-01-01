@@ -1,9 +1,9 @@
 let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime} from './flair.mjs?v=6';
-import {impactBank,contactMix,roomBus} from './impact.mjs?v=6';
+import {impactBank,contactMix,roomBus,distanceMix} from './impact.mjs?v=7';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d33';
+import {build,overhead} from './scene.mjs?v=3d34';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
 import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -189,11 +189,12 @@ function roll(shot,at){
   src.onended=()=>{src.disconnect();cloth.disconnect();gain.disconnect();pan?.disconnect()};
   src.start(t);rolling={src,gain,pan,cloth}
  }
- const x=sx/weight,z=sz/weight;
- if(rolling.pan)rolling.pan.pan.setTargetAtTime(table.audioPan(world?x/10-25:x,world?z/10-50:z)*.78,t,.052);
- rolling.cloth.frequency.setTargetAtTime(640+3400*Math.min(1,peak/105),t,.055);
+ const x=world?sx/weight/10-25:sx/weight,z=world?sz/weight/10-50:sz/weight;
+ const distance=distanceMix(table.audioDepth?.(x,z));
+ if(rolling.pan)rolling.pan.pan.setTargetAtTime(table.audioPan(x,z)*.78,t,.052);
+ rolling.cloth.frequency.setTargetAtTime((640+3400*Math.min(1,peak/105))*distance.cutoff,t,.055);
  rolling.src.playbackRate.setTargetAtTime(.82+.26*Math.min(1,peak/134),t,.06);
- rolling.gain.gain.setTargetAtTime(.021*Math.min(1,Math.sqrt(weight)/125),t,.048)
+ rolling.gain.gain.setTargetAtTime(.021*distance.level*Math.min(1,Math.sqrt(weight)/125),t,.048)
 }
 let output,volume,bufferFor,room,voices=0;
 const muteKey='ojjuda.billiards.muted';
@@ -265,6 +266,9 @@ function sound(type,v,ball){
   if(type==='hit'&&t-burstAt>.042){burstAt=t;burst=0}
   const mix=contactMix(type,v,hits[type]++,type==='hit'?burst++:0);
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
+  const distance=distanceMix(ball&&table.audioDepth?.(ball.x,ball.z));
+  mix.level*=distance.level;
+  mix.cutoff*=distance.cutoff;
   src.buffer=bufferFor(mix.key);
   const filter=audio.createBiquadFilter();
   filter.type='lowpass';filter.Q.value=-2;
@@ -709,6 +713,7 @@ function tick(time){
    }
    const demo=clip.demo||clip.reel,replaying=clip.replay;
    clip=null;draw=s;show=ready();if(panel.open){
+    if(mission){$('courseSwitch').hidden=false;$('setupTrick').hidden=!trickCourse||missionWon}
     highlights();
     if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
    }

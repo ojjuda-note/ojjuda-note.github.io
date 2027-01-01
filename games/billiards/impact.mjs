@@ -73,3 +73,10 @@ export function roomBus(ctx,output){
   })
  }}
 }
+
+// Distance relative to the centre of the cloth, in table units. Preserve
+// a clear attack on small speakers and avoid boosting near-field peaks.
+export function distanceMix(depth){
+ const far=Number.isFinite(depth)?Math.min(1,Math.max(0,(depth+50)/100)):.5;
+ return {level:1-.36*far,cutoff:1-.27*far}
+}
