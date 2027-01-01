@@ -524,8 +524,7 @@ if(host?.watching){
 // Two opening impacts can reach the mixer in a single animation frame.
 // Anchor to the scheduled hit, not the time spent building its audio graph.
 // A seek or a late frame must never replay the elapsed part of the gap.
-function bankStart(event,events){
- const now=audio.currentTime;
+function bankStart(event,events,now=audio.currentTime){
  if(event.t==='hit'){
   bankAttack={events,at:now,frame:event.bankTime};
   return now
@@ -540,7 +539,7 @@ function bankStart(event,events){
  const fps=replay?1000*replayRate(shot):60;
  return Math.max(now,hit.at+gap/fps)
 }
-function sound(type,v,ball,event,events){
+function sound(type,v,ball,event,events,batch){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running'){
   if(type!=='cue'||!output||audio?.state!=='suspended'||host?.online||clip?.replay||clip?.demo)return false;
@@ -595,9 +594,12 @@ function sound(type,v,ball,event,events){
    gain.connect(pan).connect(output)
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
-  const when=event?.bankTime!=null?bankStart(event,events):t;
-  src.start(when+mix.delay);
-  contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
+  const start=clock=>{
+   const when=event?.bankTime!=null?bankStart(event,events,clock):t;
+   src.start(when+mix.delay);
+   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()})
+  };
+  if(batch)batch.push(start);else start();
   // Keep the last three voices available for actual drops even on a break.
   if(type==='pot'&&take&&admits('return')){
    // The ball continues below the cloth. The same pan and distance follow
@@ -1411,18 +1413,29 @@ function replayPosition(reel,index,series){
 // A 5 ms gap can straddle two refreshes. Schedule the paired cushion
 // on the audio clock as soon as the hit arrives. The replay cursor still
 // advances at visual time, so a seek between contacts hears the rail.
-function replayContact(shot,t,type,v,e){
+function replayContact(shot,type,v,e){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail===e){queuedRail=null;return}
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
- sound(type,v,at,e??frames,events);
- if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
-    bankAttack?.events!==events||bankAttack.frame!==e.bankTime)return;
  const rail=events[1];
- if(rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>t+1e-9)||
-    rail.bankTime>(shot.reel?.finish??frames.length))return;
+ if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
+    rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>e.bankTime)||
+    rail.bankTime>(shot.reel?.finish??frames.length)){
+  sound(type,v,at,e??frames,events);
+  return
+ }
+ // Preparing the second graph can cost a whole audio quantum or more.
+ // Read the clock once, after both graphs are ready, even on one refresh.
+ const batch=[];
+ sound(type,v,at,e,events,batch);
+ if(!batch.length)return;
  const point=contactPoint(base,frames,rail,true);
- if(sound('rail',Math.max(.01,rail.v/10),point,rail,events))queuedRail=rail
+ sound('rail',Math.max(.01,rail.v/10),point,rail,events,batch);
+ const clock=audio.currentTime;
+ try{
+  batch[0](clock);
+  if(batch[1]){batch[1](clock);queuedRail=rail}
+ }catch{bankAttack=null}
 }
 function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
@@ -1448,7 +1461,7 @@ function replaySound(shot,t,ending=false,balls){
   if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
- shot.cursor(shot,t,(type,v,e)=>replayContact(shot,t,type,v,e));
+ shot.cursor(shot,t,(type,v,e)=>replayContact(shot,type,v,e));
  if(!ending)roll(shot,t,balls)
 }
 function finishReplay(shot){

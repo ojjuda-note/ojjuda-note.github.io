@@ -146,7 +146,7 @@ import {contactMix} from '../games/billiards/impact.mjs';
 import {rack,shoot} from '../games/billiards/physics.mjs';
 test('a slow replay keeps the same attenuation, delay and tone on successive hits',()=>{
  const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
- const start=club.indexOf('function sound(type,v,ball,event,events){');
+ const start=club.indexOf('function sound(type,v,ball,event,events,batch){');
  const mix=Function('remember','contactMix','contacts','hitOrder',`
   const hits={hit:0},audio={state:'running'},document={hidden:false};
   const library={choose:()=>null},pick=null,enabled=true,output=true;
@@ -227,7 +227,7 @@ test('the attack survives equal-speed ties, zero-speed contacts and a new group 
 
 test('a slow break replay cannot add muted cushions, landings or return channels',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
- const start=src.indexOf('function sound(type,v,ball,event,events){');
+ const start=src.indexOf('function sound(type,v,ball,event,events,batch){');
  const blocked=new Set(),played=[];
  const node=()=>({gain:{},frequency:{},playbackRate:{},Q:{},connect:()=>node(),start(){}});
  const play=Function('remember','contacts','node','played','hitOrder',`
@@ -427,16 +427,18 @@ test('a tight replay bank schedules the cushion once across refreshes, respectin
  const setup=Function(`
   let queuedRail,bankAttack,now;
   const clip={replay:true},audio={},calls=[],contactPoint=(b,f,e)=>e.bankTime;
-  function sound(type,v,point,e,events){
-   if(e.bankTime!=null)calls.push([type,v,point,bankStart(e,events)]);
-   return true
+  function sound(type,v,point,e,events,batch){
+   if(e.bankTime==null)return;
+   if(batch&&type==='rail')audio.currentTime+=.011;
+   const start=clock=>calls.push([type,v,point,bankStart(e,events,clock)]);
+   if(batch)batch.push(start);else start()
   }
   ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
   ${src.slice(src.indexOf('function bankStart('),src.indexOf('function sound(type,'))}
   ${src.slice(src.indexOf('function replayContact('),src.indexOf('function replaySound('))}
   return {calls,tick(shot,t,sec){
    audio.currentTime=sec;
-   shot.cursor(shot,t,(...args)=>replayContact(shot,t,...args))
+   shot.cursor(shot,t,(...args)=>replayContact(shot,...args))
   },cancel(){queuedRail=bankAttack=null}}
  `);
  const hit={t:'hit',s:12,v:100,b:1,bankTime:1.25},rail={t:'cush',s:14,v:80,b:1,bankTime:1.4};
@@ -448,12 +450,16 @@ test('a tight replay bank schedules the cushion once across refreshes, respectin
   tick(shot,mode==='same'?1.5:1.3,2);
   if(mode==='seek')assert.deepEqual(calls,[]);
   else if(mode==='trim'||mode==='online')assert.deepEqual(calls,[['hit',10,1.25,2]]);
-  else assert.deepEqual(calls,[['hit',10,1.25,2],['rail',8,1.4,2.005]]);
+  else {
+   assert.equal(calls.length,2);
+   assert.deepEqual(calls[0],['hit',10,1.25,2.011]);
+   assert.ok(Math.abs(calls[1][3]-calls[0][3]-.005)<1e-9)
+  }
   if(mode==='trim')continue;
   if(mode==='pause'){cancel();calls.length=0}
   tick(shot,1.8,2.018);
   assert.equal(calls.filter(c=>c[0]==='rail').length,1);
-  assert.equal(calls.at(-1)[3],['same','split'].includes(mode)?2.005:2.018)
+  assert.ok(Math.abs(calls.at(-1)[3]-(['same','split'].includes(mode)?2.016:2.018))<1e-9)
  }
  assert.match(src,/function silence\(\)\{\s*bankAttack=null;queuedRail=null;/)
 });
