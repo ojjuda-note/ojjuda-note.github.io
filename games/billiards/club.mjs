@@ -1,13 +1,13 @@
 let lastFrame=null,intervals=[],summary="";
 import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=6';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=14';
+import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,band,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=1';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=6';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
 import {crowdVoice} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d42';
+import {build,overhead} from './scene.mjs?v=3d43';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -853,6 +853,7 @@ function playback(shot,t){
    state.follow=followThrough(state.chalk,state.balls[shot.base.cue||0]);
    state.kick=recoil(impact,state.chalk.power)
   }
+  if(t>0)readImpulse(state,shot,timeline(shot).impulse,t);
   if(!shot.pass&&(!shot.world||!host?.online||shot.replay))
    state.gapView=pocketView(timeline(shot),t,shot.winning);
   if(shot.pass&&(!shot.world||!host?.online||shot.replay)){
@@ -1253,8 +1254,20 @@ function dockPower(){
  precision.classList.toggle('dockTop',y>Math.min(28,46-13500/innerHeight))
 }
 addEventListener('resize',()=>{if(precision.open)dockPower()});
-function openPrecision(){
+// A touch release can put a new modal button under the finger. Chrome
+// then retargets that same gesture's compatibility click to the new button.
+// Require an independent down event, without imposing an arbitrary delay on
+// a fast second tap, keyboard activation or assistive technology.
+let openedOnRelease=false;
+addEventListener('pointerdown',()=>{openedOnRelease=false},true);
+addEventListener('keydown',()=>{openedOnRelease=false},true);
+precision.addEventListener('click',e=>{
+ if(!openedOnRelease||!e.detail)return;
+ e.preventDefault();e.stopImmediatePropagation()
+},true);
+function openPrecision(release=false){
  if(!canAdjust())return;
+ openedOnRelease=release;
  precisionState=s;
  refreshStrength();dockPower();
  precision.showModal();if(+$('strength').value===100&&!bridgeAt())winding(1,true);schedulePreparation()
@@ -1295,7 +1308,7 @@ $('precisionShoot').onclick=()=>{
  cancelPreparation()
 };
 precision.addEventListener('close',()=>{
- if(!precision.open){cancelPreparation();precisionState=null;if(!clip&&!host?.anim())winding(0)}
+ if(!precision.open){openedOnRelease=false;cancelPreparation();precisionState=null;if(!clip&&!host?.anim())winding(0)}
  if(guided&&!clip&&s.winner===null&&!precision.open){guided=false;aim()}
  dirty=true
 });
@@ -1310,7 +1323,7 @@ power.onpointerup=e=>{
  const valid=dragState===s&&!moving&&!panel.open&&!precision.open;
  charge(0,valid&&ready()&&p>.045);
  if(!valid)return;
- if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision()
+ if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision(true)
  else if(ready())toast('샷을 취소했어요')
 };
 addEventListener('blur',()=>{drag=null;charge(0);pull.stop(true);points.clear();pinch=0;eyeDrag=null});

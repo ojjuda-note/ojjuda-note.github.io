@@ -40,7 +40,14 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  power.onpointerdown(event(90));power.onpointermove(event(12));power.onpointermove(event(90));power.onpointerup(event(90));
  assert(!el('precision').open&&!power.disabled);
  power.onpointerdown(event(90));power.onpointerup(event(90));assert(el('precision').open);
- el('precisionCancel').click();assert(!el('precision').open);
+ // A real Android touchEnd can target a new dialog at the release point.
+ for(const button of ['precisionShoot','precisionCancel']){
+  const ghost=new w.MouseEvent('click',{detail:1,bubbles:true,cancelable:true});
+  el(button).dispatchEvent(ghost);assert(ghost.defaultPrevented);
+  assert(el('precision').open);assert.deepEqual(w.impacts,[])
+ }
+ el('precisionCancel').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));
+ el('precisionCancel').dispatchEvent(new w.MouseEvent('click',{detail:1,bubbles:true}));assert(!el('precision').open);
  power.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  el('precision').dispatchEvent(new w.Event('close'));step(3);assert(el('precision').open);
  el('strength').value='5';el('strength').oninput();

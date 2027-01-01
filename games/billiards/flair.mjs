@@ -1,3 +1,5 @@
+import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
+export {readImpulse};
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const cache=new WeakMap();
@@ -110,7 +112,7 @@ export function timeline(shot){
     const rail=mark.kind==='rail';
     if(rail&&base.carom&&e.b===(base.cue||0))cushions++;
     const third=rail&&base.carom&&base.balls.length===3&&e.b===(base.cue||0)&&cushions===3;
-    if(mark.energy>.04||third)marks.push({...mark,third,life:third?24:rail?16:kind==='land'?13:9})
+    if(mark.energy>.04||kind==='hit'&&mark.energy>0||third)marks.push({...mark,third,life:third?24:rail?16:kind==='land'?13:9})
    }
   }
   if(kind==='hit'){
@@ -198,7 +200,7 @@ export function timeline(shot){
   reel={begin,finish,n,t,x,z,bearing:Math.atan2(x-u,z-w),title:accent==='crowd'?title:''}
  }
  if(accent==='spark')sparks.splice(1);else sparks.length=0;
- const data={marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};cache.set(frames,data);return data
+ const data={impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};cache.set(frames,data);return data
 }
 export function decorate(state,data,t,arcade,reduced){
  const particles=[],flares=[];

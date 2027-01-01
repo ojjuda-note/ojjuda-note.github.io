@@ -2,6 +2,8 @@ import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=7';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue} from './cue-light.mjs?v=1';
 import {cssTint} from './energy.mjs?v=1';
+import {cushionMesh,flatCushion} from './cushion.mjs?v=1';
+import {paintImpulse} from './impulse.mjs?v=1';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -153,7 +155,13 @@ export function paintContacts(marks,stroke,low=false){
       reach,.14,color,fade*.64)
    }
   }else if(kind==='land'){
-   const n=low?6:12;
+   const ring=low?6:11,radius=.89+spread*(1.26+strength*3.5);
+   for(let i=0;i<ring;i++){
+    const a=(i+.5)*tau/ring;
+    stroke(x+Math.cos(a)*radius,z+Math.sin(a)*radius,.09,a+Math.PI/2,
+     radius*6.24/ring,.088+.17*strength,0x8adfff,fade*.84)
+   }
+   const n=low?5:9;
    for(let k=0;k<n;k++){
     const a=k*2.4,d=1+(.4+strength*2.7)*spread*(.5+k%4*.17);
     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,.22+q*(1-q)*(1+k%3)*strength,
@@ -187,21 +195,22 @@ function contactRenderer(scene){
  let batch;
  const stamp=new T.Object3D(),color=new T.Color();
  function stroke(x,z,y,a,len,w,tint,alpha){
-  if(alpha<.025||batch.count>=80)return;
+  if(alpha<.025||batch.count>=128)return;
   stamp.position.set(x,y,z);stamp.rotation.set(-Math.PI/2,0,-a);
   stamp.scale.set(len,w,1);stamp.updateMatrix();
   batch.setMatrixAt(batch.count,stamp.matrix);
   batch.setColorAt(batch.count++,color.setHex(tint).multiplyScalar(alpha))
  }
- return (marks,low)=>{
-  if(!marks?.length){if(batch)batch.visible=false;return}
+ return (marks,low,s)=>{
+  if(!marks?.length&&!s.streak&&!s.turnback){if(batch)batch.visible=false;return}
   if(!batch){
    batch=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
     transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending
-   }),80);
+   }),128);
    batch.frustumCulled=false;scene.add(batch)
   }
-  batch.count=0;paintContacts(marks,stroke,low);
+  batch.count=0;paintContacts(marks||[],stroke,low);
+  paintImpulse(s.streak,s.turnback,stroke,low);
   batch.visible=batch.count>0;
   if(batch.visible)batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true
  }
@@ -459,13 +468,12 @@ export function build(canvas,carom){
  }box(0,-2.6,0,60.15,.22,110.15,brass);
  const cloth=mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306});
  box(0,-.2,0,55,.4,105,cloth).receiveShadow=castShadows;
+ const yieldRail=cushionMesh(T,scene,carom,castShadows);
  for(const s of [-1,1]){
   rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
   box(s*26.7,1.53,0,.1,.12,103,brass);box(0,1.53,s*51.7,53,.12,.1,brass);
   box(s*29.82,1.64,0,.14,.05,109,brass);box(0,1.64,s*54.82,59,.05,.14,brass);
-  box(0,.72,s*50.8,carom?50:44.6,1.48,1.65,rubber);
   for(const t of [-1,1]){
-   box(s*25.8,.72,t*25,1.65,1.48,carom?50:44.8,rubber);
    box(s*28.3,1.66,t*53.25,3.6,.18,3.6,brass);
    cylinder(s*28.3,1.77,t*53.25,.41,.05,black);
    cylinder(s*28.3,1.82,t*53.25,.27,.06,brass);
@@ -918,7 +926,7 @@ export function build(canvas,carom){
    }
    if(!changed&&!dirty)return;dirty=false;
    if(traceSource!==s.trace)practicePaths(s.trace);
-   glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85);
+   glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85,s);yieldRail(s.marks);
    let origins;
    if(s.rollFrames){
     origins=rollOrigins.get(s.rollFrames);
@@ -1164,7 +1172,7 @@ export function overhead(canvas,carom){
    g.fillStyle=carom?'#163d63':'#07433b';g.fillRect(-27,-52,54,104);
    const cloth=g.createRadialGradient(0,-8,2,0,0,58);
    cloth.addColorStop(0,carom?'#4396ca':'#168c73');cloth.addColorStop(1,carom?'#1a527d':'#08513e');
-   g.fillStyle=cloth;g.fillRect(-25,-50,50,100);
+   g.fillStyle=cloth;g.fillRect(-25,-50,50,100);flatCushion(g,s.marks,cloth);
    for(const sign of [-1,1]){
     for(let k=-3;k<=3;k++)if(k||carom)circle(sign*28.4,k*12.5,.31,'ivory');
     for(let k=-1;k<=1;k++)circle(k*12.5,sign*53.5,.31,'ivory')
@@ -1261,13 +1269,15 @@ export function overhead(canvas,carom){
     g.restore()
    }
    if(s.chalk)flatStrike(g,s.chalk,rotation);
-   if(s.marks?.length){
+   if(s.marks?.length||s.streak||s.turnback){
     g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
-    paintContacts(s.marks,(x,z,y,a,len,width,color,alpha)=>{
+    const strokeMark=(x,z,y,a,len,width,color,alpha)=>{
      const dx=Math.cos(a)*len/2,dz=Math.sin(a)*len/2;
      g.globalAlpha=alpha;
-     line(x-dx,z-dz,x+dx,z+dz,width,'#'+color.toString(16))
-    },true);
+     line(x-dx,z-dz,x+dx,z+dz,width,'#'+color.toString(16).padStart(6,'0'))
+    };
+    paintContacts(s.marks||[],strokeMark,true);
+    paintImpulse(s.streak,s.turnback,strokeMark,true);
     g.restore()
    }
    for(const {x,z,q,ember,cold,energy} of s.flares||[]){
