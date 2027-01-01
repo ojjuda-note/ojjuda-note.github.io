@@ -185,7 +185,7 @@ test('a slow replay keeps the same attenuation, delay and tone on successive hit
  }
 });
 
-import {audibleHit,hitOrder,replayCursor} from '../games/billiards/sound/studio.mjs';
+import {audibleHit,hitOrder,replayCursor,pocketSpeed} from '../games/billiards/sound/studio.mjs';
 test('a crowded break keeps the first and strongest hits in tape order across hosts and replay speeds',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const start=html.indexOf('var uh=500'),end=html.indexOf('var H0={}',start);
@@ -324,5 +324,32 @@ test('a late audio unlock can recover one local cue only before the next contact
   if(mode==='new animation')anim={};
   shot.resume(mode==='late'?76:75);shot.resume(80);
   assert.deepEqual(shot.played,['9-ball','mission','embedded','instant'].includes(mode)?['latest']:[],mode)
+ }
+});
+
+test('a quick side-pocket combination uses the entry velocity without changing the move',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const source=html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'));
+ const {init,sim,judge}=Function(source+';return {init:nn,sim:ta,judge:ea}')();
+ for(const legacy of [false,true])for(const dx of [-1,1]){
+  const st=init('pool8');st.balls.splice(2);st.inHand=st.breakShot=false;
+  Object.assign(st.balls[0],{x:250+dx*210.9,y:500});
+  Object.assign(st.balls[1],{x:250+dx*234.9,y:500});
+  for(const [v,min,max] of [[200,19,20],[570,55,56],[1350,132,133]]){
+   const input={dx,dy:0,side:0,top:0,v};
+   const live=sim(st,input,true,legacy),bare=sim(st,input,false,legacy);
+   assert.deepEqual(live.events,bare.events);
+   assert.deepEqual(judge(st,live),judge(st,bare));
+   const [hit,pot]=live.events;
+   assert.equal(hit.t,'hit');assert.equal(pot.t,'pocket');assert(pot.s<10);
+   assert.deepEqual(Object.keys(pot),['t','b','s']);
+   const speed=pocketSpeed(live.frames,pot);
+   assert(speed>min&&speed<max);
+   const emit=replayCursor(),trace=[];
+   for(const t of [0,.5,1,1,2])emit({...live,world:true},t,(kind,n)=>trace.push([kind,n]));
+   assert.deepEqual(trace.slice(1,3),[['hit',hit.v/10],['pot',speed]]);
+   assert.equal(trace.filter(([k])=>k==='pot').length,1);
+   if(v===200)assert.equal(pocketSpeed(live.frames,{...pot}),48)
+  }
  }
 });

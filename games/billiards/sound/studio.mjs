@@ -121,6 +121,7 @@ export function audibleHit(events,event){
 // Older world pocket events omit velocity. Both the live bridge and
 // replay use the last moving segment, in local table units per second.
 export function pocketSpeed(frames,e){
+ if(e?.entrySpeed>0&&Number.isFinite(e.entrySpeed))return e.entrySpeed/10;
  if(e?.v>0&&Number.isFinite(e.v))return e.v/10;
  const end=Math.ceil(e?.s/10),k=e?.b*3;
  const a=frames?.[end-1],b=frames?.[end];
