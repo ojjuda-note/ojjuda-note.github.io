@@ -264,8 +264,9 @@ export function timeline(shot){
   const start=hit&&at(n,Math.floor(hit.t));
   const long=pot&&start&&Math.hypot(x-start[0],z-start[1])>35;
   const combo=pot&&hit&&hit.a!==0&&hit.n!==0;
+  const bank=pot?.bank;
   const lucky=pot&&(count>1||contacts.filter(h=>h.t<t).length>=3);
-  const title=pots.some(p=>!p.n)?'':lucky?'와, 저게 들어가?!':combo?'두 공을 이어서!':pot?.bank?'쿠션 타고 쏙!':long?'저 거리에서?!':base.carom&&contacts.length>1?'한 번 더 맞았어!':hit?.v>150?'와, 저 파워!':'';
+  const title=pots.some(p=>!p.n)?'':lucky?'와, 저게 들어가?!':combo?'두 공을 이어서!':bank?'쿠션 타고 쏙!':long?'저 거리에서?!':base.carom&&contacts.length>1?'한 번 더 맞았어!':hit?.v>150?'와, 저 파워!':'';
   if(base.carom){
    if(scoreHit&&roll<.38){
     accent=roll<.12?'fire':roll<.22?'spark':roll<.32?(base.balls.length===3?'lightning':'rings'):'crowd';
@@ -291,7 +292,7 @@ export function timeline(shot){
   }else if(path){
    accent=path.kind;
   }else if(pot){
-   if((combo||lucky||long||pot.bank)&&roll<.13)accent='ufo';
+   if((combo||lucky||long||bank)&&roll<.13)accent='ufo';
    else if(pot.clean&&roll<.09)accent='chick';
    else if(title&&roll<.21)accent='meteor';
    else if(title&&roll<.38)accent='crowd';
@@ -322,11 +323,11 @@ export function timeline(shot){
    finish={n:pot.n,at:pot.t,track:Math.max(contact.t,pot.t-28),start,span:pot.t+4-start}
   }
  }
- const data={finish,pace,multi,path,jump:jumpPass(shot),impulse,marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
+ const data={finish,pace,multi,credited,path,jump:jumpPass(shot),impulse,marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
  data.pockets=pocketOutcomes(shot,data);
  cache.set(frames,data);return data
 }
-export function decorate(state,data,t,arcade,reduced){
+export function decorate(state,data,t,arcade,reduced,deferAward=false){
  const particles=[],flares=[],pace=data.pace||1;
  state.marks=arcade&&!reduced&&data.marks?.length?visibleContacts(data.marks,t):[];
  for(const p of data.pots){
@@ -377,14 +378,14 @@ export function decorate(state,data,t,arcade,reduced){
    const ball=state.balls[cue];
    trail(state,data,t,ball,cue,accent==='lightning',Math.min(1,(age+36)/7,(8-age)/8))
   }
-  if(data.path&&t>=reel.t){
+  if(!deferAward&&data.path&&t>=reel.t){
    const span=Math.min(44*pace,data.end-reel.t);
    if(t<reel.t+span){
     lightPath(state,data.path,(t-reel.t)/span);
     state.pathLight=true
    }
   }
-  if(accent==='twin'||accent==='salvo'){
+  if(!deferAward&&(accent==='twin'||accent==='salvo')){
    const span=Math.min(38*pace,data.end-reel.t),q=(t-reel.t)/span;
    if(q>=0&&q<1)multiBurst(state,data.multi,q)
   }
@@ -459,7 +460,16 @@ function spray(out,x,z,q,n,energy){
 
 // Replay uses a separate camera. Never replace the player's aim, zoom or orbit.
 export function cinema(state,shot,t,cut,fire){
- const r=timeline(shot).reel;
+ const r=shot.reel?.flight?shot.reel:timeline(shot).reel;
+ if(r.flight){
+  const u=clamp((t-r.begin)/Math.max(1,r.finish-r.begin));
+  const p=r.flight,ball=state.balls[shot.base.cue||0];
+  const follow=.62*clamp((t-p.t+8)/16);
+  state.flightReplay=true;
+  state.shotView={x:p.x+(ball.x-p.x)*follow,z:p.z+(ball.z-p.z)*follow,
+   bearing:p.bearing,cut,phase:u*u*(3-2*u),flight:true};
+  return
+ }
  const ball=state.balls.find(b=>b.n===r.n);
  if(!ball)return;
  const phase=clamp((t-r.begin)/Math.max(1,r.finish-r.begin));

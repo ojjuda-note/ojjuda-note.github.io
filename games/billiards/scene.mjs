@@ -1118,12 +1118,13 @@ export function build(canvas,carom){
     jumpLens(broadcast,camera.aspect,s.shotView,s.balls[s.shotView.ci]);
     renderer.render(scene,broadcast)
    }else if(s.shotView){
-    const {x,z,bearing,cut,phase=.5}=s.shotView;
-    const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
-    const scale=Math.max(1,.70/camera.aspect),reach=[19+7*phase,37-6*phase,13-9*phase][cut]*scale;
+    const {x,z,bearing,cut,phase=.5,flight}=s.shotView;
+    const side=flight&&cut===0;
+    const back=bearing+Math.PI+(side?Math.PI/2:cut===0?.34:cut===1?-1.16:1.7);
+    const scale=Math.max(1,.70/camera.aspect),reach=side?23/Math.min(1,camera.aspect):[19+7*phase,37-6*phase,13-9*phase][cut]*scale;
     broadcast.aspect=camera.aspect;broadcast.zoom=1;broadcast.fov=39;broadcast.updateProjectionMatrix();
-    broadcast.position.set(x+Math.sin(back)*reach,[8+8*phase,25-4*phase,40+8*phase][cut]*scale,z+Math.cos(back)*reach);
-    broadcast.lookAt(x,.8,z);renderer.render(scene,broadcast)
+    broadcast.position.set(x+Math.sin(back)*reach,side?5.5*scale:[8+8*phase,25-4*phase,40+8*phase][cut]*scale,z+Math.cos(back)*reach);
+    broadcast.lookAt(x,side?2:.8,z);renderer.render(scene,broadcast)
    }else if(s.kick&&!reduced.matches){
     const m=camera.projectionMatrix.elements,offset=m[9];
     // A two- to three-pixel impulse on a phone. Keep the stored view intact.
