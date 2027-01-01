@@ -115,11 +115,16 @@ function replayHarness(){
   function syncVolume(){output=enabled}
   function sound(type){if(enabled&&output)log.push(type)}
   function contactPoint(){}
-  function roll(){}
+  function roll(){if(ending)throw Error('loop restarted at replay end')}
+  let ending=false;
+  function endRoll(immediate){if(immediate)log.push('roll stopped')}
+  function duration(shot){return shot.frames.length}
   ${code.slice(code.indexOf('function resetPlayback()'),code.indexOf('function playback('))}
   return (shot,t,on)=>{
    enabled=on;if(!on||shot.paused!=null)silence();
-   replaySound(shot,t);
+   ending=t===null;
+   if(ending){finishReplay(shot);if(on&&!output)throw Error('abrupt master mute')}
+   else replaySound(shot,t);
    return log.splice(0)
   }`)(replayCursor);
 }
@@ -173,5 +178,28 @@ test('muted frames consume contacts and rebuilding audio on resume does not rewi
   assert.deepEqual(play(b,3,true),['hit']);
   assert.deepEqual(play(b,5,false),[]);
   assert.deepEqual(play(b,6,true),[])
+ }
+});
+
+test('natural replay end keeps the last transient, stops rolling and respects highlight bounds',()=>{
+ const play=replayHarness();
+ for(const world of [false,true])for(const highlight of [false,true]){
+  const events=world?[{t:'hit',s:130,v:540},{t:'cush',s:196,v:360},{t:'pocket',s:199,v:240},{t:'hit',s:201,v:120}]:
+   [{type:'hit',t:13/60,v:54},{type:'rail',t:19.6/60,v:36},{type:'pot',t:19.9/60,v:24},{type:'hit',t:20.1/60,v:12}];
+  if(!highlight)events.pop();
+  const fresh=()=>({world,frames:Array(highlight?32:20),events,base:{balls:[{}]},
+   ...(highlight?{reel:{begin:10,finish:20},cut:2}:{})});
+  const shot=fresh();
+  assert.deepEqual(play(shot,19.5,true),[]);
+  assert.deepEqual(play(shot,null,true),['rail','pot','roll stopped']);
+  assert.deepEqual(play(shot,null,true),['roll stopped']);
+  const heard=fresh();
+  assert.deepEqual(play(heard,19.99,true),['rail','pot']);
+  assert.deepEqual(play(heard,null,true),['roll stopped']);
+  const muted=fresh();
+  assert.deepEqual(play(muted,19.5,true),[]);
+  assert.deepEqual(play(muted,null,false),['roll stopped']);
+  const seek={...fresh(),seekAt:highlight?29.7:19.7};
+  assert.deepEqual(play(seek,null,true),['pot','roll stopped'])
  }
 });

@@ -875,7 +875,7 @@ function replayPosition(reel,index){
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
 }
-function replaySound(shot,t){
+function replaySound(shot,t,ending=false){
  if(shot.paused!=null||document.hidden)return;
  const start=!shot.cursor||shot.audioCut!==shot.cut;
  if(start){
@@ -896,7 +896,16 @@ function replaySound(shot,t){
   const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
   sound(type,v,at,e??shot.frames)
  });
- roll(shot,t)
+ if(!ending)roll(shot,t)
+}
+function finishReplay(shot){
+ // The final refresh can cross an impact. Flush only the current shot
+ // or last highlight angle. Never start a rolling loop after the film.
+ if(shot.reel)shot.cut=2;
+ replaySound(shot,shot.reel?.finish??duration(shot),true);
+ // One-shot contacts and the pocket return release themselves on ended.
+ // A manual stop, mute, seek or restart still tears down the whole mix.
+ endRoll(true)
 }
 function liveContacts(shot,t){
  // A slow frame can cross both the pocket event and the end of the shot.
@@ -1052,7 +1061,7 @@ function tick(time){
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
   if(t>=duration(clip)){
-   if(!clip.replay){liveContacts(clip,t);measureShot(time,false)}else resetPlayback();
+   if(!clip.replay){liveContacts(clip,t);measureShot(time,false)}else finishReplay(clip);
    if(!clip.replay){
     if(mission){
      if(!guided)attempt++;
