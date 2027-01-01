@@ -1547,7 +1547,7 @@ function Oh(t){let e=t.currentTarget.getBoundingClientRect(),o=((t.clientX-e.lef
  k.anim={frames:[o.frames[o.frames.length-1]],i:0};i();return
 }
 k.anim={scored:!!r.keep&&!r.foul,frames:o.frames,events:o.events,i:0,strike:60,power:(t.v-Mo)/(Er-Mo),angle:Math.atan2(t.dx,-t.dy),contact:[t.side||0,t.top||0,stroke?.angle||0]};let l=performance.now(),s=o.events.filter(m=>m.s!==void 0),c=Math.min(1,(t.v-Mo)/(Er-Mo)),d=0,p=!1,f=m=>{if(k!==owner||owner.closing||!k.anim)return;let h=m-l;if(h<140){k.anim.strike=60*(1-h/140),Jt(),k.raf=requestAnimationFrame(f);return}k.anim.strike=void 0,k.anim.position=(h-140)/(1e3/60),k.anim.i=Math.floor(k.anim.position),p||(p=!0,feedback?.(),owner.impact?.("cue",t.v,o.frames[0],ve(owner.st)));let u=k.anim.i*an;for(;d<s.length&&s[d].s<=u;){let b=s[d++];
- const kind=b.t==='hit'?'hit':b.t==='cush'||b.t==='land'?'rail':b.t==='pocket'?'pot':null;
+ const kind=b.t==='hit'?'hit':b.t==='land'?'land':b.t==='cush'?'rail':b.t==='pocket'?'pot':null;
  const sample=o.frames[Math.min(o.frames.length-1,Math.round(b.s/an))];
  if(kind)owner.impact?.(kind,b.v||(kind==='pot'?480:0),sample,b.b);
  }if(Jt(),k.anim.i>=(k.anim.visualEnd??k.anim.frames.length-1)){gt.rollStop(),i();return}k.raf=requestAnimationFrame(f)};k.raf=requestAnimationFrame(f)}function showWorldBilliardsResult(){

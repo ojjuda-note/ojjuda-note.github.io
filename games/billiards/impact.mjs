@@ -29,6 +29,12 @@ export function impactBank(ctx){
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
+ // A cloth landing is a short, damped thud. Reuse the wood transient
+ // with a lower band and cut its tail so successive bounces stay distinct.
+ if(type==='land')return {
+  key:index%2?'rail2':'rail',cutoff:540+1100*strength,rate:.78+.13*strength,
+  level:.23*energy**.68,delay:0,decay:.036+.022*strength
+ };
  const hit=type==='hit',rail=type==='rail',pot=type==='pot';
  const choice=hit?(energy<.23?['hit4','hit']:['hit2','hit3']):[type,type+'2'];
  const gain=pot?.24+.13*strength:(rail?.102:hit?.57:.62)*energy**(rail?.64:.48);

@@ -71,3 +71,13 @@ for(const mode of ['pool8','carom3','carom4'])test(mode+' local lift, mirrored c
   if(mode!=='pool8')assert(result.st.balls.every(b=>b.on))
  }
 });
+
+import {contactMix,impactPCM} from '../games/billiards/impact.mjs';
+test('landings use a short filtered transient with weaker subsequent bounces',()=>{
+ const a=contactMix('land',84,0),b=contactMix('land',35,1);
+ assert(a.level>b.level&&a.cutoff>b.cutoff&&a.cutoff<contactMix('rail',84,0).cutoff);
+ for(const m of [a,b]){
+  assert(m.decay<.06&&m.delay===0);
+  assert(impactPCM(m.key,48000).length>m.decay*m.rate*48000)
+ }
+});

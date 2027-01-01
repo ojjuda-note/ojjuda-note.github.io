@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=5';
-import {impactBank,contactMix} from './impact.mjs?v=4';
+import {impactBank,contactMix} from './impact.mjs?v=5';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d31';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
@@ -147,7 +147,7 @@ const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 // Both game hosts use the same sampled table sounds. No result jingles.
 let rolling=null,lastRoll=0,burstAt=-1,burst=0;
-const hits={cue:0,hit:0,rail:0,pot:0};
+const hits={cue:0,hit:0,rail:0,pot:0,land:0};
 function endRoll(){
  if(!rolling)return;
  const {src,gain}=rolling,t=audio.currentTime;
@@ -255,6 +255,10 @@ function sound(type,v,ball){
   filter.frequency.value=Math.min(audio.sampleRate*.46,mix.cutoff);
   src.playbackRate.value=mix.rate;
   gain.gain.value=mix.level;
+  if(mix.decay){
+   gain.gain.setValueAtTime(mix.level,t+.004);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+mix.decay)
+  }
   src.connect(filter).connect(gain);
   if(pan){
    pan.pan.setValueAtTime(ball?table.audioPan(ball.x,ball.z):0,t);
@@ -646,7 +650,7 @@ function tick(time){
     const impact=frame(clip.base,clip.frames,e.t*60,clip.world);
     const target=impact.balls.find(b=>b.n===e.n);
     const sourceBall=e.type==='hit'&&impact.balls.find(b=>b.n===e.from);
-    if(e.type==='land'){sound('rail',e.v,target);continue}
+    if(e.type==='land'){sound('land',e.v,target);continue}
     if(e.type==='off')continue;
     sound(e.type,e.v,sourceBall&&target?{x:(target.x+sourceBall.x)/2,z:(target.z+sourceBall.z)/2}:target);
    }
