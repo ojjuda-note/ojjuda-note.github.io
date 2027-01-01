@@ -98,3 +98,38 @@ test('a slow background subscription cannot re-enable notifications after turnin
   await app.api.syncAuth();
   assert.deepEqual(app.requests.map(r=>r.action),['subscribe','unsubscribe']);
 });
+
+test('Lounge starts with an unobstructed home and keeps the explicit inbox control', async () => {
+  const nodes = [], requests = [];
+  function element(tag) {
+    return {
+      tag, style:{}, children:[], isConnected:false, textContent:'',
+      addEventListener(){},
+      append(...children){this.children.push(...children);},
+      prepend(child){this.children.unshift(child); child.isConnected = true;},
+      appendChild(child){this.children.push(child); child.isConnected = true;},
+      remove(){this.isConnected = false;}
+    };
+  }
+  const body = element('body'), menu = element('div');
+  const window = {PushManager:class {}, Notification:{permission:'default'}, addEventListener(){}};
+  vm.runInNewContext(source, {
+    window, Notification:window.Notification, location:{pathname:'/world.html'},
+    navigator:{serviceWorker:{async getRegistration(){return null;}}},
+    localStorage:{getItem(){return null;},setItem(){throw Error('unexpected preference write');}},
+    document:{
+      readyState:'complete', body,
+      querySelector(selector){return selector === '#note-notification-dialog .nn-toolbar-actions' ? menu : null;},
+      createElement(tag){const node=element(tag);nodes.push(node);return node;}
+    },
+    MutationObserver:class {observe(){}},
+    fetch(...args){requests.push(args);throw Error('unexpected automatic push request');},
+    setTimeout, clearTimeout
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(nodes.some(node => node.id === 'ojjuda-push-banner' && node.isConnected), false);
+  assert.equal(menu.children.length, 1);
+  assert.equal(menu.children[0].id, 'ojjuda-push-modal-btn');
+  assert.equal(menu.children[0].textContent, '휴대폰 알림 켜기');
+  assert.deepEqual(requests, []);
+});
