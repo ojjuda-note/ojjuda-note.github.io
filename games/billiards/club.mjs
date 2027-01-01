@@ -319,7 +319,11 @@ function winding(p,brief=false){
  if(p)bell.stop();
  if(!arcade||reducedFX?.matches||document.hidden)p=0;
  if(p===1&&!maxLatched){feedback(0);fullAt=now()}
- if(p!==1)fullAt=null;
+ if(p!==1){
+  // Only cancel the short MAX detent while it can still be running.
+  if(maxLatched&&haptics&&fullAt!==null&&now()-fullAt<8)try{navigator.vibrate(0)}catch{}
+  fullAt=null
+ }
  maxLatched=p===1;
  primed=!!p&&(!brief||maxLatched);
  holdAt=now()+230;
@@ -327,7 +331,7 @@ function winding(p,brief=false){
  if(tense)try{pulse.update(audio,output,bufferFor,p)}catch{pressure(false,true)}
  try{pull.update(audio,output,takePull,enabled?p:0,brief,band(p))}catch{pull.stop()}
 }
-addEventListener('pagehide',()=>{winding(0);silence()});
+addEventListener('pagehide',()=>{cancelGesture();silence()});
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
@@ -1462,13 +1466,13 @@ function measureShot(time,active){
 }
 // Suspend local playback only. The host owns the online match clock.
 document.addEventListener('visibilitychange',()=>{
- syncVolume();
  if(document.hidden){
   clearLight();clearReaction();aimSince=null;inputAt=null; backgroundAt??=now();
   if(lastFrame!==null||clip&&!clip.replay||host?.anim()){interrupted=true;summary=''}
-  lastFrame=null;intervals=[];drag=null;charge(0);points.clear();pinch=0;eyeDrag=null;
+  lastFrame=null;intervals=[];cancelGesture();silence();
   return
  }
+ syncVolume();
  if(backgroundAt===null)return;
  const elapsed=now()-backgroundAt;
  if(clip&&clip.paused==null)clip.start+=elapsed;
@@ -1938,14 +1942,23 @@ power.onpointerup=e=>{
  if(p>.045&&Number.isFinite(e.x)&&Number.isFinite(e.y)){
   p=dragPower(Math.hypot(e.x-drag.x,e.y-drag.y),innerWidth)
  }
- drag=null;
- const valid=dragState===s&&!moving&&!panel.open&&!precision.open;
- charge(0,valid&&ready()&&p>.045);
+ const valid=dragState===s&&!moving&&!panel.open&&!precision.open&&!document.hidden;
+ drag=null;dragState=null;
+ const shooting=valid&&ready()&&p>.045;
+ // The last pointermove can still be at MAX. Retire that layer before
+ // hit() holds the charge tail for the stroke at the released power.
+ if(shooting&&maxLatched&&p<1)winding(0);
+ charge(0,shooting);
  if(!valid)return;
  if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision(true)
  else if(ready())toast('샷을 취소했어요')
 };
-addEventListener('blur',()=>{drag=null;charge(0);pulse.stop(true);pull.stop(true);points.clear();pinch=0;eyeDrag=null});
+function cancelGesture(){
+ drag=null;dragState=null;pulled=false;
+ charge(0);pulse.stop(true);pull.stop(true);
+ points.clear();pinch=0;eyeDrag=null;orbitOrigin=null;beforePinch=null
+}
+addEventListener('blur',cancelGesture);
 power.onpointercancel=power.onlostpointercapture=e=>{if(drag?.pointerId!==e.pointerId)return;drag=null;dragState=null;charge(0)};
 function canAdjust(){
  return !advice.open&&ready()&&!document.hidden&&!moving&&!drag&&!points.size&&!precision.open&&!panel.open&&!$('english').open

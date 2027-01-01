@@ -139,7 +139,24 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  // A pull at MAX released halfway uses the final power for the actual stroke.
  el('new').click();step(time+20);
  const full=Math.min(170,w.innerWidth*.4);
+ for(const reason of ['pagehide','blur','pointercancel','lostpointercapture','Escape','hidden']){
+  vibes.length=0;
+  power.onpointerdown(event(200));power.onpointermove(event(200-full));
+  assert(power.classList.contains('maximum'));
+  if(reason==='hidden'){visibility(true);visibility(false)}
+  else if(reason==='Escape')key('Escape','Escape');
+  else if(reason.startsWith('pointer')||reason==='lostpointercapture')power['on'+reason](event(200));
+  else w.dispatchEvent(new w.Event(reason));
+  assert.deepEqual(vibes,[8,0],reason);
+  assert(!power.classList.contains('maximum'));
+  assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
+  // Some browsers deliver the release after restoring the page.
+  power.onpointerup(event(200-full/2));step(time+20);
+  assert(!power.disabled&&!el('precision').open,reason)
+ }
+ vibes.length=0;
  power.onpointerdown(event(200));power.onpointermove(event(200-full));power.onpointerup(event(200-full/2));
+ assert.deepEqual(vibes,[8,0]);
  step(time+150);assert.equal(shown.chalk.power,.5);
  w.close();
 });
