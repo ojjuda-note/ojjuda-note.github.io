@@ -140,3 +140,21 @@ test('pull reuses one source, silences on cancel, late cleanup ignores the next 
  voice.stop(true);assert.equal(detached.length,4);
  starts[1].onended();assert.equal(stops.at(-1),1.025)
 });
+import {missSequence,birdMotion} from '../games/billiards/reactions.mjs';
+test('misses belong to the striker, suppress recent repeats and never count scratches',()=>{
+ const next=missSequence(),miss={hit:false,scratch:false};
+ assert.equal(next(0,miss),1);assert.equal(next(1,miss),0);
+ assert.equal(next(0,miss),2);assert.equal(next(1,{...miss,scratch:true}),0);
+ assert.equal(next(0,miss),3);assert.equal(next(0,miss),0);
+ assert.equal(next(1,miss),1);assert.equal(next(0,{...miss,hit:true}),0);
+ assert.equal(next(0,miss),0);assert.equal(next(0,miss),2);
+});
+test('third miss lands on the rail, turns, lifts off, and clears narrow screens',()=>{
+ for(const w of [320,390,768]){
+  const pos=t=>birdMotion(3,t,w);
+  assert(pos(0).x<0);assert(pos(2.69).x>w);
+  assert.equal(pos(1.3).x,pos(1.7).x);assert.equal(pos(1.3).y,52);
+  assert.notEqual(pos(1.3).look,pos(1.7).look);
+  assert.equal(birdMotion(2,1.3,w).settle,0)
+ }
+});

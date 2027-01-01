@@ -1,5 +1,5 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=2';
+import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=3';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=9';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
@@ -221,7 +221,7 @@ if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
  const silent=!enabled||document.hidden;
  if(silent){
-  pull.stop(true);maxLatched=false;endRoll();crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
+  pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll();crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
  }
  if(!volume)return;
  const t=audio.currentTime;
@@ -238,7 +238,17 @@ const spectators=crowdBuffers(async name=>{
  return audio.decodeAudioData(await response.arrayBuffer())
 });
 let crowdSound=false;
-const crowdPlayer=crowdVoice();
+const crowdPlayer=crowdVoice(),birdPlayer=crowdVoice();
+function caw(variant){
+ if(!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running')return;
+ const buffer=spectators.get('crow');if(!buffer)return;
+ try{
+  const voice=audio.createBufferSource(),gain=audio.createGain();
+  voice.buffer=buffer;voice.playbackRate.value=[1,1,.93,1.07][variant];
+  gain.gain.value=.16;
+  birdPlayer.play(voice,gain,output)
+ }catch{}
+}
 const crowdToggle=$('crowdSound');
 try{crowdSound=localStorage.getItem('ojjuda.billiards.cheers')==='1'}catch{}
 function showCrowdSound(){
@@ -429,7 +439,7 @@ function react(won){
  reaction.querySelector('.face').setAttribute('d',won?'M20 38l4-4 4 3m9 0 4-4 4 3M28 41q5 9 10-1':'M21 34l6 3-6 2m23-6-6 3 6 2m-15 6q4-6 8-1');
  reaction.hidden=false
 }
-let cancelReaction=null,misses=0,run=null,lastLeader=null;
+let cancelReaction=null,misses=missSequence(),run=null,lastLeader=null;
 function showRun(shot){
  if(mission||shot.base.online)return;
  const change=leadChange(lastLeader,shot,s);
@@ -449,21 +459,24 @@ function showRun(shot){
  badge.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});
  if((change.comeback||run.count===run.tier&&run.tier>=3)&&!shot.cheered)cheer('applause')
 }
-function clearReaction(){cancelReaction?.();cancelReaction=null}
+function clearReaction(){cancelReaction?.();cancelReaction=null;birdPlayer.stop()}
 function reactToShot(shot){
  if(!shot||shot.replay||shot.demo||guided||shot.base.online)return;
  showRun(shot);if(!shot.byPlayer)return;
  const result=shotResult(shot);
- misses=result.hit?0:misses+1;
+ const variant=misses(shot.base.turn,result);
  if(!arcade||reducedFX?.matches||document.hidden)return;
  clearReaction();
- if(!result.hit&&!result.scratch)cancelReaction=flyBy(misses,document.defaultView)
+ if(variant){
+  if(enabled&&audio?.decodeAudioData&&typeof fetch==='function')spectators.request('crow');
+  cancelReaction=flyBy(variant,document.defaultView,caw)
+ }
 }
 addEventListener('pointerdown',clearReaction,true);
 addEventListener('keydown',clearReaction,true);
 addEventListener('pagehide',clearReaction);
 function start(retry=false){
- clearReaction();if(!retry){misses=0;run=null;lastLeader=null;$('runBadge').hidden=true}
+ clearReaction();if(!retry){misses=missSequence();run=null;lastLeader=null;$('runBadge').hidden=true}
  guided=false;
  crowdPlayer.stop();
  if(!retry){attempt=0;previous=null;showTrail=false}
