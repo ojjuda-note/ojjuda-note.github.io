@@ -65,6 +65,15 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 #panel #strokeCourse{display:block;width:100%;background:#213d40;color:#ffe1a2}
 body.strokes #score span{font-variant-numeric:tabular-nums}
 @media(max-width:370px){body.strokes #score span{font-size:12px}body.strokes #score small{font-size:10px;letter-spacing:0}body.strokes #rule{font-size:11px;padding:0 2px}}
+#sceneBook{background:#10212a;border:1px solid #314451;border-radius:15px;margin:8px 0}
+#sceneBook summary{cursor:pointer;min-height:46px;padding:13px 11px;color:#ffe0a7;font-size:15px}
+#sceneBook p{font-size:13px;margin:0 12px 10px;word-break:keep-all}
+#sceneBook ol{margin:0;padding:0 8px 10px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#sceneBook li{padding:9px 6px;display:grid;align-content:center;justify-items:center;text-align:center;gap:5px;word-break:keep-all;color:#abbcca;min-height:66px;border-radius:11px;background:#182d37}
+#sceneBook li:nth-child(-n+3) strong{color:#ffdb94}
+#sceneBook li span{font-size:12px;line-height:1.5}
+#sceneBook li.found{background:#214347;color:#f2fff9}
+#sceneBook canvas{position:static;width:100%;height:auto;pointer-events:none}
 #performance summary{padding:12px 0;cursor:pointer;color:#b5ecde}
 #perfText{white-space:pre-line;font-variant-numeric:tabular-nums}
 #achievements{margin:8px 0;padding:4px 12px;border-radius:16px;background:#0e2025}
@@ -309,6 +318,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
 <div class="row"><button id="trail" hidden aria-pressed="false">지난 경로 보기</button><button id="rumble" hidden aria-pressed="false">진동 켜기</button></div>
 <div class="row"><button hidden id="heckle">훈수 켜짐</button><button id="flair" aria-pressed="true">특수 효과 켜짐</button></div>
+<details id="sceneBook" hidden><summary>장면 도감</summary><p></p><ol></ol></details>
 <button id="myShot" hidden>내 최고 기록 보기</button><button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><div id="selectHall" class="row"><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option><option value="roof">옥상 · 밤바람</option><option value="rain">비 오는 창가</option><option value="orbit">우주 정거장</option><option value="abyss">심해 · 푸른 수족관</option><option value="lodge">설산 별장</option><option value="hotel">고급 호텔</option><option value="hanok">한옥 · 대나무 정원</option></select><button id="browseHalls" aria-label="경기장 둘러보기" aria-haspopup="dialog">둘러보기</button></div><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
 <div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
 <dialog id="hallTour" aria-label="경기장 둘러보기">
@@ -349,6 +359,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d119&rev=room1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d120&rev=room1').catch(e=>{console.error(e);failed()})
 </script></html>
 

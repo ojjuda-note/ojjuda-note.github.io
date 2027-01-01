@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {rack,shoot,targets} from '../games/billiards/physics.mjs';
 import {comicSequence,giftShot,scoringRun,birdMotion} from '../games/billiards/reactions.mjs';
 import {timeline} from '../games/billiards/flair.mjs';
-import {freeLane,comicTiming,cues,playComic} from '../games/billiards/cameos.mjs';
+import {freeLane,comicTiming,cues,playComic,scenes,sceneAlbum} from '../games/billiards/cameos.mjs';
 const stroke=(balls,angle,power)=>{
  const base={...rack(9),shots:7,hand:false,balls:balls.map(([n,x,z])=>({n,x,z}))};
  const shot={base,...shoot(base,angle,power),power,byPlayer:true,lottery:1};
@@ -119,4 +119,32 @@ test('failed or absent stereo support keeps a stoppable mono voice',()=>{
   const control=crowdVoice().play(voice,gain,output,.42);
   assert(voice.live);control.move(-.42);control.stop();assert(!voice.live)
  }
+});
+test('album counts each real scene once and does not lose finds from another tab',()=>{
+ const map=new Map(),storage={getItem:key=>map.get(key),setItem:(key,v)=>map.set(key,v)};
+ const a=sceneAlbum(storage),b=sceneAlbum(storage);
+ assert.deepEqual(scenes.map(([id])=>id).sort(),Object.keys(cues).sort());
+ assert.equal(a.count,0);assert(!a.discover('__proto__'));
+ assert(a.discover('net'));assert(!a.discover('net'));assert(b.discover('boo'));
+ a.refresh();assert.equal(a.count,2);assert(a.has('boo'));assert.equal(map.size,2);
+ assert.equal(sceneAlbum(storage).count,2);
+ const offline=sceneAlbum(null);assert(offline.discover('whirl'));assert(!offline.saved);
+ assert.equal(offline.count,1);assert.equal(map.size,2)
+});
+test('album waits for a painted frame and does not depend on the audio callback',()=>{
+ let tick;
+ const gradient={addColorStop(){}};
+ const g=new Proxy({},{get:(_,key)=>key==='createLinearGradient'||key==='createRadialGradient'?()=>gradient:()=>{}});
+ const canvas={style:{},dataset:{},setAttribute(){},getContext:()=>g,remove(){this.isConnected=false}};
+ const view={CanvasRenderingContext2D:class {},innerWidth:360,innerHeight:720,performance:{now:()=>0},
+  document:{querySelector:()=>null,createElement:()=>canvas,body:{append(el){el.isConnected=true}}},
+  requestAnimationFrame:f=>{tick=f;return 1},cancelAnimationFrame(){}};
+ const seen=[],start=()=>playComic({name:'paper'},view,null,{onShown:name=>seen.push(name)});
+ const path=globalThis.Path2D;globalThis.Path2D=class {};
+ try{
+  let stop=start();tick(100);stop();tick(1600);assert.deepEqual(seen,[]);
+  stop=start();tick(1200);tick(1530);tick(2000);stop();assert.deepEqual(seen,['paper']);
+  stop=start();view.document.hidden=true;tick(1700);stop();assert.equal(seen.length,1);
+  view.document.hidden=false;stop=start();tick(3200);stop();assert.equal(seen.length,1)
+ }finally{if(path===undefined)delete globalThis.Path2D;else globalThis.Path2D=path}
 });

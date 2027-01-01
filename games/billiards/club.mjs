@@ -2,7 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {awardSequence,awardNames,awardReel} from './awards.mjs?v=2';
 import {playAward} from './ribbons.mjs?v=2';
 import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
-import {playComic} from './cameos.mjs?v=3';
+import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=4';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour} from './tour.mjs?v=1';
@@ -762,6 +762,23 @@ function showRun(shot){
  return change
 }
 function clearReaction(){bell.stop();stopReward?.();stopReward=null;stopSeats?.();stopSeats=null;cancelReaction?.();cancelReaction=null;birdPlayer.stop()}
+const book=$('sceneBook');
+let album=null;
+function updateBook(){
+ book.hidden=!!host?.online||!!host?.watching;
+ if(book.hidden)return;
+ if(!album){
+  let storage;try{storage=localStorage}catch{}
+  album=sceneAlbum(storage)
+ }
+ showAlbum(book,album,book.open)
+}
+book.ontoggle=()=>{if(book.open&&panel.open)updateBook()};
+function collectScene(id){
+ if(!arcade||reducedFX?.matches||document.hidden||host?.online||host?.watching)return;
+ if(!album)updateBook();
+ if(album?.discover(id)&&panel.open)showAlbum(book,album,book.open)
+}
 function reactToShot(shot){
  if(!shot||shot.replay||shot.demo||guided||shot.base.online)return;
  if(!mission&&victoryApplause(shot,s)){
@@ -810,7 +827,7 @@ function reactToShot(shot){
  }
  cancelReaction=playComic(effect,document.defaultView,(name,pan)=>{
   if(name!=='bow')return reactionSound(name==='boo'?'ghost':name,pan)
- },{relaxed:slowEvents,level:Math.max(0,level),avoid,corners,light:table.flat});
+ },{relaxed:slowEvents,level:Math.max(0,level),avoid,corners,light:table.flat,onShown:shot.byPlayer&&!host?.watching?collectScene:null});
 }
 addEventListener('pointerdown',clearReaction,true);
 addEventListener('keydown',clearReaction,true);
@@ -1938,7 +1955,7 @@ function showRound(all){
  if(s.winner!==null)panel.scrollTop=0
 }
 function openMenu(){
- bell.stop();
+ bell.stop();updateBook();
  // Keep the exit action stable even when a short replay is about to end.
  if(!panel.open&&clip?.replay&&clip.paused==null){
   const viewing=clip;

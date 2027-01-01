@@ -220,7 +220,70 @@ export function comicTiming(name,relaxed=true){
  const span=name==='crow'?(relaxed?2700:2220):relaxed?3020:2360;
  return {delay:300,span,cue:cues[name]??.4}
 }
-export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corners=[],light=false}={}){
+// Store only the names of cameos that reached the visible part of the cut.
+// Keep independent keys so simultaneous tabs cannot erase each other's finds.
+export const scenes=[
+ ['net','골인!','공 두 개 사이를 빠져나갔어요.'],
+ ['whirl','부메랑','쿠션을 세 번 이상 돌고 출발점 근처로 돌아왔어요.'],
+ ['boo','포켓 유령','포켓 입구에서 공이 튕겨 나왔어요.'],
+ ['crow','까마귀','흰 공이 다른 공을 비껴갔어요.'],
+ ['turtle','거북이','약하게 친 흰 공이 쿠션에 닿기 전에 멈췄어요.'],
+ ['snail','달팽이','바로 옆에 있는 공을 놓쳤어요.'],
+ ['cat','고양이','8번 공을 먼저 넣어 경기가 끝났어요.'],
+ ['paper','날리는 신문','강하게 친 공이 쿠션을 여러 번 맞았어요.'],
+ ['ghost','날개 달린 유령','흰 공만 포켓에 들어갔어요.'],
+ ['fizzle','김빠진 폭죽','코앞의 승부구를 놓쳤어요.'],
+ ['bow','감사의 인사','상대에게 쉬운 공을 남겼어요.'],
+ ['polish','심판의 안경','연달아 파울이 나왔어요.'],
+ ['seat','기다리다 벌떡','한참 고민한 샷이 빗나갔어요.']
+];
+export function sceneAlbum(storage){
+ const seen=new Set(),prefix='ojjuda.billiards.cameo.v1.';
+ let saved=true;
+ function refresh(){
+  for(const [id] of scenes){
+   try{if(storage.getItem(prefix+id)==='1')seen.add(id)}catch{break}
+  }
+ }
+ refresh();
+ return {
+  get saved(){return saved},
+  get count(){return seen.size},
+  has:id=>seen.has(id),refresh,
+  discover(id){
+   if(seen.has(id)||!scenes.some(row=>row[0]===id))return false;
+   seen.add(id);
+   try{storage.setItem(prefix+id,'1')}catch{saved=false}
+   return true
+  }
+ }
+}
+export function showAlbum(root,album,expanded){
+ album.refresh();
+ root.querySelector('summary').textContent='장면 도감 · '+album.count+'/'+scenes.length+' 발견';
+ if(!expanded)return;
+ const doc=root.ownerDocument,list=root.querySelector('ol');
+ root.querySelector('p').textContent='직접 친 샷에서 본 장면이 열려요. 별표는 희귀 장면이에요.'+(album.saved?'':' 이 창에서만 유지돼요.');
+ list.replaceChildren(...scenes.map(([id,name,detail],i)=>{
+  const li=doc.createElement('li'),title=doc.createElement('strong'),info=doc.createElement('span');
+  const found=album.has(id);
+  title.textContent=(i<3?'★ ':'')+(found?name:'미발견');
+  info.textContent=found?detail:['두 공 사이','여러 번의 쿠션','포켓 가장자리'][i]||'';
+  li.append(title,info);
+  if(!found)return li;
+  li.className='found';
+  const tile=doc.createElement('canvas');tile.width=336;tile.height=192;tile.setAttribute('aria-hidden','true');
+  const g=tile.getContext('2d');
+  if(g){
+   g.scale(2,2);
+   if(id==='crow')paintBirds(g,1,1.2,168);
+   else paintComic(g,id,id==='net'?.68:.5,168);
+   li.prepend(tile)
+  }
+  return li
+ }))
+}
+export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corners=[],light=false,onShown}={}){
  const {document,innerWidth:w,innerHeight:h,performance}=view;
  if(!view.CanvasRenderingContext2D||document.hidden||view.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return ()=>{};
  const {name,birds}=effect;
@@ -267,6 +330,10 @@ export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corner
     }
     x=paintBirds(g,birds,u*2.7,width,perch?(perch.x-lane.x)*width/lane.w:undefined);g.restore()
    }else x=paintComic(g,name,u,width,level);
+   // No unlock for a canceled lead-in, hidden tab or a skipped animation.
+   if(onShown&&u>=Math.max(cue,.35)&&u<.75&&el.isConnected){
+    onShown(name);onShown=null
+   }
    if(!called&&u>=cue&&u<cue+.16){
     called=true;sound=call?.(name,comicPan(lane,x,width,view.innerWidth))
    }else if(sound)sound.move?.(comicPan(lane,x,width,view.innerWidth))
