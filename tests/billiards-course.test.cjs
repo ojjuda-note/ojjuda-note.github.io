@@ -40,6 +40,13 @@ test('mission course through all 10 stages',async()=>{
   step(time+180);step(time+25000);
   assert(w.missionCleared(w.shoot(w.missionRack(i),w.examples[i][0],w.examples[i][1]/100,0,w.examples[i][2]||0),i));
   assert.equal(el('right').textContent,'성공 '+(i+1));
+  const snapshot=JSON.stringify(w.localStorage);
+  assert(!el('myShot').hidden);
+  el('myShot').onclick();
+  assert(!el('panel').open);
+  step(time+200);step(time+25000);
+  assert(el('panel').open);
+  assert.equal(JSON.stringify(w.localStorage),snapshot);
   if(i===0){
    assert.equal(el('review').textContent,'스트레이트 다시 연습');
    el('review').click();step(time+10);

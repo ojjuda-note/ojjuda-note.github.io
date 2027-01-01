@@ -1233,8 +1233,8 @@ $('myShot').onclick=()=>{
  const saved=mission&&!clip&&recordShot();
  if(!saved)return;
  const [n,direction,p,x,y,h]=saved,base=missionRack(missionIndex);
- const {frames,events}=shoot(base,direction,p,x,y,h);
- if(!missionCleared({frames,events},missionIndex)){
+ const {frames,events,next}=shoot(base,direction,p,x,y,h);
+ if(!missionCleared({frames,events,next},missionIndex)){
   $('myShot').hidden=true;toast('현재 규칙에서는 이 기록을 재생할 수 없어요');return
  }
  panel.close();
