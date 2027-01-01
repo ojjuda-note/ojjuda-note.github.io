@@ -611,6 +611,36 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   else u.liveContacts(shot,group[7].t*60+1e-7);
   assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);voices.stop()
  }
+ // A frame can jump from 65 ms before the first collision to 20 ms after it.
+ for(const rule of [8,9])for(const mode of ['gap','busy','reset','drift','replay','camera']){
+  const base=rack(rule),shot={...shoot(base,0,1),base,event:0,replay:mode==='replay'};
+  if(mode==='camera')shot.scene={rate:.4,from:0,offset:2};
+  const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,false);
+  const first=shot.events[0].t,scale=shot.replay?2:1;
+  const advance=(lead,drift=0)=>{
+   u.audio.currentTime=1+first*scale-lead+drift;
+   u.prepareBreak(shot,60*(first-lead/scale))
+  };
+  u.cue(shot);u.calls.length=0;
+  if(mode!=='busy')voices.stop();
+  advance(.086);assert.equal(u.calls.length,0);
+  advance(.065,mode==='drift'?-.04:0);
+  if(mode==='replay'||mode==='camera'){
+   assert.equal(u.calls.length,0);voices.stop();continue
+  }
+  if(mode==='busy'||mode==='drift'){
+   assert.equal(u.calls.length,0);voices.stop();advance(.035)
+  }
+  assert.equal(u.calls.length,8);
+  assert.ok(Math.abs(u.calls[0].t-(1+first))<1e-9);
+  assert.equal(u.breakVoices.size,8);
+  if(mode==='reset'){
+   u.silence();assert.equal(u.breakVoices.size,0);assert(u.calls.every(c=>c.stop));continue
+  }
+  u.audio.currentTime=1+first+.02;
+  u.liveContacts(shot,(first+.02)*60);
+  assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);voices.stop()
+ }
  for(const mode of ['live','slow','stall','mute','pause','observer','online','hidden','late','busy','carom','camera','split','splitSlow','limit','outside','rail','lateCamera','seek','abort','midPause','replaced','reel','suspended']){
   const spans=['split','splitSlow','limit','outside','lateCamera','midPause'].includes(mode);
   const ticks=spans?[0,2,2,4,6,6,8,mode==='limit'?25:mode==='outside'?26:10]:Array(8).fill(0);

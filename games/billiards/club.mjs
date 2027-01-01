@@ -1535,7 +1535,10 @@ function prepareBreak(shot,at){
  }
  const fps=shot.replay?1000*replayRate(shot):60;
  const ahead=(target-at)/fps;
- if(ahead>.045)return;
+ // Leave room for a missed refresh on a straight local break. Keep
+ // replay, embedded clocks and changing camera rates on the short window.
+ const early=ahead>.045;
+ if(early&&(ahead>.085||shot.world||shot.replay||shot.scene?.rate))return;
  const now=audio.currentTime;
  let when=cue.at+target/fps,remaining=when-now;
  // The replay may start drawing before the audio graph is ready. If
@@ -1545,8 +1548,12 @@ function prepareBreak(shot,at){
     (remaining<.012||remaining>.055||Math.abs(remaining-ahead)>.022)){
   when=now+ahead;remaining=ahead
  }
+ const inSync=remaining>=.012&&remaining<=(early ? .095 : .055)&&Math.abs(remaining-ahead)<=.022;
+ // The cue may still occupy a voice on the earlier frame. Let the next
+ // refresh retry while the original cue clock is still valid.
+ if(early&&(!inSync||!contacts.admits('hit',7)))return;
  breakCue=null;
- if(remaining<.012||remaining>.055||Math.abs(remaining-ahead)>.022||
+ if(!inSync||
     !contacts.admits('hit',7)||!enabled||document.hidden||audio.state!=='running'||!output||
     (host&&!host.sound()))return;
  tableContact(shot,'hit',shot.world?first.v/10:first.v,first,when)
