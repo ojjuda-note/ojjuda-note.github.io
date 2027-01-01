@@ -169,7 +169,7 @@
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-makgo-name1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261227-webnames1"></script>
-<script defer src="/features/arcade/game-practice-menu.js?v=20270101-billiards93"></script>
+<script defer src="/features/arcade/game-practice-menu.js?v=20270101-billiards94"></script>
 <script id="mole-round-fallback">
 // Shared with the inline arcade fallback so a missing art bundle uses the same round.
 window.OjjudaMoleRound ??= (() => {
@@ -358,7 +358,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270101-billiards93" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270101-billiards94" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -556,7 +556,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20261204-arcade-retirement1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/world-game-screen.css?v=20261214-game-notice1">
 <script defer src="/shared/games/world-game-focus.js?v=20261204-arcade-focus1"></script>
-<script src="/shared/games/multiplayer-entry.js?v=20270101-billiards93" defer></script>
+<script src="/shared/games/multiplayer-entry.js?v=20270101-billiards94" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-promotions.css?v=20261204-agit-design1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/arcade/library.css?v=20261213-menu2">
 <script src="/features/arcade/library.js?v=20261220-night14" defer></script>
@@ -1258,10 +1258,31 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
  o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','3D 당구');
  frame.title='서울 나이트 · '+Zo[k.kind].name;
  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#090e1b';
- let prepared=null;
+ let prepared=null;let onLocal=null;
  const preparedKey=(a,p,side,top,x,z,stroke)=>JSON.stringify([game.st,a,p,side,top,x,z,stroke?.angle]);
  frame.club={
   cancelPreparation(){prepared=null},
+  registerLocal(fn){if(game.mode!=='online')onLocal=fn},
+  review(base,a,p,side,top,stroke,preview=false){
+   if(game!==k||game.mode==='online'||game.online?.watching||game.closing)return;
+   const st=nn(game.kind,game.st.target);
+   st.turn=base.turn?'p2':'p1';st.shots=base.shots;st.breakShot=base.breakShot??(game.kind==='pool8'&&!st.shots);
+   st.inHand=false;
+   for(const [i,name] of ['p1','p2'].entries()){
+    st.groups[name]=[null,'solid','stripe'][base.team[i]];
+    st.score[name]=base.points?.[i]||0
+   }
+   if(st.balls.length!==base.balls.length)return;
+   for(const [i,b] of base.balls.entries()){
+    if(st.balls[i].id!==b.n)return;
+    Object.assign(st.balls[i],{x:base.raw?.[i][0]??(b.x+25)*10,y:base.raw?.[i][1]??(b.z+50)*10,on:!b.out})
+   }
+   const q=Ke(Math.sin(a),-Math.cos(a),blLocalSpeed(p),top,side,{},40);
+   const tape=ta(st,q,true,false,stroke,preview);
+   if(preview)return tape;
+   const result=ea(st,tape),won=result.st.over?.winner===st.turn;
+   return {...tape,won,foul:!!result.foul,scored:(won||!!result.keep)&&!result.foul,note:result.msg}
+  },
   prepare(a,p,side,top,x,z,stroke){
    prepared=null;
    if(game!==k||game.mode==='online'||!['pool8','carom3','carom4'].includes(game.kind)||!go()||game.st.inHand&&!this.legal(x,z))return;
@@ -1305,10 +1326,10 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
    const online=k.mode==="online",speed=online?Mo+(Er-Mo)*p:blLocalSpeed(p);
    const tape=!online&&prepared&&prepared.key===preparedKey(a,p,side,top,x,z,stroke)?prepared.tape:null;
    prepared=null;
-   rl(Ke(k.aim.dx,k.aim.dy,speed,top,side,pos,online?Mo:40),null,online?null:stroke,feedback,tape);return true;
+   rl(Ke(k.aim.dx,k.aim.dy,speed,top,side,pos,online?Mo:40),null,online?null:stroke,feedback,tape,online?null:onLocal);return true;
   }
  };
- frame.src='/games/billiards/club.html?v=3d120';o.append(frame);k.ov=o;
+ frame.src='/games/billiards/club.html?v=3d121';o.append(frame);k.ov=o;
  o.addEventListener('click',Ph);document.body.appendChild(o);window.OjjudaGameFocus?.mount(o);document.body.classList.add('gaming');
 }
 function mn(){blCancelPinch();window.removeEventListener("blur",blCancelPinch);window.removeEventListener("resize",blCancelPinch);document.removeEventListener("visibilitychange",blCancelPinch);blStopFineAim();window.removeEventListener("blur",blStopFineAim);document.removeEventListener("visibilitychange",blStopFineAim);let t=document.getElementById("gov");t&&(gt.rollStop(),k&&(cancelAnimationFrame(k.raf),k.layoutObserver?.disconnect(),window.removeEventListener("resize",k.fit),window.removeEventListener("pointerup",ip),window.removeEventListener("pointercancel",ip),window.removeEventListener("pointermove",jh),window.removeEventListener("pointerup",Ih),window.removeEventListener("pointercancel",blCancelPower),window.removeEventListener("blur",blCancelPower),window.removeEventListener("keydown",k.keyH),k.powering=!1,k.powerPointer=null,k.power=0),t.remove(),document.body.classList.remove("gaming"),Uo())}var Ht=t=>K+t,It=t=>K+t;// Common lacquer finish and contact lighting for carom and rotating pool balls.
@@ -1595,7 +1616,11 @@ function blCancelPower(t){if(!k||!k.powering||t&&t.pointerId!==void 0&&t.pointer
 function Ih(t){if(!k||!k.powering||t.pointerId!==k.powerPointer)return;t.preventDefault();let e=sp(t),o=t.clientY-k.powerStartY;k.powering=!1,k.powerPointer=null;let r=document.getElementById("bl-cue-grab");r&&r.classList.remove("dragging");e>.06&&o>=10&&go()&&!k.placing&&document.getElementById("bl-spinpick").hidden?Nh(e):(k.power=0,bn())}
 function blPowerKey(t){if(!["ArrowDown","ArrowUp","Home","End","Enter"," ","Escape"].includes(t.key))return;t.preventDefault(),t.stopPropagation();if(!go()||k.placing||!document.getElementById("bl-spinpick").hidden)return;if(t.key==="Escape"||t.key==="Home")k.power=0,bn();else if(t.key==="End")k.power=1,bn();else if(t.key==="ArrowDown"||t.key==="ArrowUp")k.power=Math.max(0,Math.min(1,Math.round((k.power+(t.key==="ArrowDown"?.1:-.1))*100)/100)),bn();else k.power>.06&&Nh(k.power)}
 function bn(){let t=document.getElementById("bl-power"),e=document.getElementById("bl-cue-grab"),o=document.getElementById("bl-pfill"),r=document.getElementById("bl-power-value");if(t&&e){let a=Math.max(0,t.clientHeight-e.offsetHeight-80);e.style.top=`${34+Math.round(k.power*a)}px`,e.setAttribute("aria-valuenow",String(Math.round(k.power*100))),e.setAttribute("aria-valuetext",`${Math.round(k.power*100)}퍼센트. 아래 방향키로 힘을 높이고 Enter로 쳐요`)}o&&(o.style.height=`${Math.round(k.power*Math.max(0,t.clientHeight-80))}px`),r&&(r.textContent=`${Math.round(k.power*100)}%`),Jt()}
-function Oh(t){let e=t.currentTarget.getBoundingClientRect(),o=((t.clientX-e.left)/e.width-.5)*2,r=((t.clientY-e.top)/e.height-.5)*2,a=Math.hypot(o,r),i=a>.8?.8/a:1;k.side=Math.round(o*i*100)/100/.8,k.top=-Math.round(r*i*100)/100/.8,el()}function el(){let t=document.getElementById("bl-spin-big");t&&(t.setAttribute("cx",(k.side*43).toFixed(1)),t.setAttribute("cy",(-k.top*43).toFixed(1))),bo()}function Ph(t){let e=t.target.closest("[data-bl]");if(!e||!k)return;let o=e.dataset.bl;if(o==="close"){exitWorldBilliards();return}if(o==="sound"){Vi(),e.textContent=Wr();return}if(o.startsWith("zoom-")){blSetZoom(Number(o.slice(5)));blCloseViewMenu();return}if(o==="pan"){blCancelPower(),k.aiming=!1,k.dragPlace=!1,k.panPointer=null,k.panMode=!k.panMode,blZoomUI(),blCloseViewMenu();return}if(o==="aim-ball"||o==="aim-cue"){blCancelPower(),k.aimMode=o==="aim-ball"?"ball":"cue",g.blAimMode=k.aimMode,blAimUI(),bo();return}if(o==="left"||o==="right"){if(t.detail===0&&!t.pointerType)blFineAimStep(o==="left"?-1:1);return}if(o==="spin"){let r=document.getElementById("bl-spinpick");r.hidden=!r.hidden,el();return}if(o==="spin-center"){k.top=0,k.side=0,el();return}if(o==="spin-done"){document.getElementById("bl-spinpick").hidden=!0;return}o==="again"&&(k.mode==="online"?(mn(),xn(k.kind)):ep(k.kind,k.mode,{level:k.level,target:k.st.target,names:k.names}))}function Nh(t){blStopFineAim();let e=k.st,online=k.mode==="online",o=online?Mo+(Er-Mo)*Math.pow(t,1.25):blLocalSpeed(t),r=k.placed?{cx:Math.round(k.placed.x*10)/10,cy:Math.round(k.placed.y*10)/10}:{},a=Ke(k.aim.dx,k.aim.dy,o,k.top,k.side,r,online?Mo:40);k.power=0,bn(),rl(a,null)}async function rl(t,e,stroke=null,feedback=null,tape=null){let owner=k,requested=performance.now();k.busy=!0,k.msg="",k.placed=null,k.placing=!1;let o=k.mode!=="online"&&tape||ta(k.st,t,!0,k.mode==="online",stroke),r=ea(k.st,o);k.newIn=null;let a=o.events.filter(m=>m.t==="pocket").map(m=>k.st.balls[m.b].id).filter(m=>m>0);if(k.mode==="online"&&!e){try{e=await Gh(t,r);if(k!==owner||owner.closing)return;r.msg=e.m;}catch(err){if(k===owner){k.busy=!1;M(Wa(err));Yo(k.online.id).then(g=>{if(g&&k===owner&&!owner.closing)dp(g)}).catch(()=>{});}return;}}let i=()=>{blUpdateAiRun(k,r);k.anim=null,e?cp(r,e):k.st=r.st,k.msg=r.msg,k.busy=!1,k.moveCount+=k.mode==="online"?1:0,k.newIn=a,al(),bo(),Jt(),Ch(),setTimeout(()=>{k&&!k.busy&&k.msg===r.msg&&!k.st.over&&(k.msg="",bo())},2600),yn()};if(qt){
+function Oh(t){let e=t.currentTarget.getBoundingClientRect(),o=((t.clientX-e.left)/e.width-.5)*2,r=((t.clientY-e.top)/e.height-.5)*2,a=Math.hypot(o,r),i=a>.8?.8/a:1;k.side=Math.round(o*i*100)/100/.8,k.top=-Math.round(r*i*100)/100/.8,el()}function el(){let t=document.getElementById("bl-spin-big");t&&(t.setAttribute("cx",(k.side*43).toFixed(1)),t.setAttribute("cy",(-k.top*43).toFixed(1))),bo()}function Ph(t){let e=t.target.closest("[data-bl]");if(!e||!k)return;let o=e.dataset.bl;if(o==="close"){exitWorldBilliards();return}if(o==="sound"){Vi(),e.textContent=Wr();return}if(o.startsWith("zoom-")){blSetZoom(Number(o.slice(5)));blCloseViewMenu();return}if(o==="pan"){blCancelPower(),k.aiming=!1,k.dragPlace=!1,k.panPointer=null,k.panMode=!k.panMode,blZoomUI(),blCloseViewMenu();return}if(o==="aim-ball"||o==="aim-cue"){blCancelPower(),k.aimMode=o==="aim-ball"?"ball":"cue",g.blAimMode=k.aimMode,blAimUI(),bo();return}if(o==="left"||o==="right"){if(t.detail===0&&!t.pointerType)blFineAimStep(o==="left"?-1:1);return}if(o==="spin"){let r=document.getElementById("bl-spinpick");r.hidden=!r.hidden,el();return}if(o==="spin-center"){k.top=0,k.side=0,el();return}if(o==="spin-done"){document.getElementById("bl-spinpick").hidden=!0;return}o==="again"&&(k.mode==="online"?(mn(),xn(k.kind)):ep(k.kind,k.mode,{level:k.level,target:k.st.target,names:k.names}))}function Nh(t){blStopFineAim();let e=k.st,online=k.mode==="online",o=online?Mo+(Er-Mo)*Math.pow(t,1.25):blLocalSpeed(t),r=k.placed?{cx:Math.round(k.placed.x*10)/10,cy:Math.round(k.placed.y*10)/10}:{},a=Ke(k.aim.dx,k.aim.dy,o,k.top,k.side,r,online?Mo:40);k.power=0,bn(),rl(a,null)}async function rl(t,e,stroke=null,feedback=null,tape=null,onLocal=null){let owner=k,requested=performance.now();k.busy=!0,k.msg="",k.placed=null,k.placing=!1;let o=k.mode!=="online"&&tape||ta(k.st,t,!0,k.mode==="online",stroke),r=ea(k.st,o);k.newIn=null;let a=o.events.filter(m=>m.t==="pocket").map(m=>k.st.balls[m.b].id).filter(m=>m>0);if(k.mode==="online"&&!e){try{e=await Gh(t,r);if(k!==owner||owner.closing)return;r.msg=e.m;}catch(err){if(k===owner){k.busy=!1;M(Wa(err));Yo(k.online.id).then(g=>{if(g&&k===owner&&!owner.closing)dp(g)}).catch(()=>{});}return;}}let i=()=>{
+ if(onLocal&&k===owner&&k.mode!=='online'){
+  try{onLocal(k.st,(r.st.over?.winner===k.st.turn||!!r.keep)&&!r.foul)}catch{}
+ }
+ blUpdateAiRun(k,r);k.anim=null,e?cp(r,e):k.st=r.st,k.msg=r.msg,k.busy=!1,k.moveCount+=k.mode==="online"?1:0,k.newIn=a,al(),bo(),Jt(),Ch(),setTimeout(()=>{k&&!k.busy&&k.msg===r.msg&&!k.st.over&&(k.msg="",bo())},2600),yn()};if(qt){
  // Keep one strike without playing a whole break at the same instant.
  feedback?.();owner.impact?.('cue',t.v,o.frames[0],ve(owner.st));
  k.anim={frames:[o.frames[o.frames.length-1]],i:0};i();return
@@ -1628,7 +1653,7 @@ function al(){let t=k.st;if(t.over){if(!k.online?.watching)void savePracticeStre
  const r=nine?{rules:'가장 낮은 번호의 공을 먼저 맞히고 9번 공을 넣으면 이겨요.'}:Zo[t];
  let opening;
  try{opening=localStorage.getItem('ojjuda.billiards.opening')}catch{}
- const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d120';
+ const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d121';
  return `<div class="game-entry ge-board-entry" data-entry-key="billiards"><button class="ge-close" data-act="close" aria-label="닫기">×</button><h3 class="ge-title">당구 종목 선택</h3>
  <div class="seg bd-seg bl-pick" role="group" aria-label="종목">${Object.entries(kinds).map(([l,name])=>`<button class="${t===l?'on':''}" data-act="bl-kind" data-v="${l}" aria-pressed="${t===l}">${name}</button>`).join('')}</div>
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" data-local-only="${nine}" aria-pressed="false">${nine?'둘이서 하기':'상대와 하기'}</button></div>
@@ -1636,8 +1661,8 @@ function al(){let t=k.st;if(t.over){if(!k.online?.watching)void savePracticeStre
  ${nine?`<a class="btn pri ge-primary" href="${nineLink({easy:1,normal:2,hard:3}[e]??2)}">9볼 시작하기</a>`:`<button class="btn pri ge-primary" data-act="bl-start" data-mode="ai">${kinds[t]} 시작하기</button>`}</section>
  <section data-entry-panel="opponent" hidden>${nine?`<a class="btn pri ge-primary" href="${nineLink(-1)}">한 기기에서 둘이 시작하기</a>`:`${await ln(Object.keys(Zo),t,t==='pool8'?'브레이크':'흰 공',entry)}<details class="ge-more"><summary>같은 기기에서 둘이 하기</summary><button class="btn ge-secondary" data-act="bl-start" data-mode="local">둘이서 시작하기</button></details>`}</section>
  <label class="bl-opening">오프닝<select data-bl-opening><option value="once">첫 경기만 보기</option><option value="1" ${opening==='1'?'selected':''}>매번 보기</option><option value="0" ${opening==='0'?'selected':''}>바로 시작</option></select></label>
- <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d120">9볼 투어 · 라이벌 5인 도전</a>
- <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d120">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d120">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
+ <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d121">9볼 투어 · 라이벌 5인 도전</a>
+ <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d121">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d121">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
  <details class="ge-more"><summary>게임 방법${t.startsWith('carom')?' · 목표 점수':''}</summary><p>${r.rules}</p>${t.startsWith('carom')?`<div class="seg bd-seg">${[3,5,10].map(l=>`<button class="${o===l?'on':''}" data-act="bl-target" data-v="${l}" aria-pressed="${o===l}">${l}점</button>`).join('')}</div>`:''}</details></div>`;
 }
 document.addEventListener('change',event=>{

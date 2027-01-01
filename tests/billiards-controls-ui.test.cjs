@@ -66,6 +66,27 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    if(reduced)assert.equal(values.length,1);
    else assert(values.length>=2,kind+' should render both strike and contact');
    console.log(kind,reduced?'reduced':'full','spatial sounds',values.length);
+   if(reduced){
+    const state=()=>page.evaluate(()=>JSON.stringify(window.billiardTest.state().st));
+    const before=await state();
+    await f.locator('#menu').click();
+    await f.locator('#shotShelf summary').click({timeout:3500});
+    const row=f.locator('#savedShots li').first();
+    await row.locator('button').first().click({timeout:3000});
+    await f.locator('#savedGroup').selectOption('pinned');
+    await row.getByText('재생',{exact:true}).click({timeout:3000});
+    await f.locator('#stopReplay').click({timeout:3500});
+    await row.getByText('다시 치기',{exact:true}).click({timeout:3000});
+    await btn.evaluate(el=>el.click());
+    await f.locator('#strength').fill('5');
+    await f.locator('#precisionShoot').click();
+    await f.locator('#backToMatch:enabled').click({timeout:6500});
+    assert.equal(await state(),before);
+    await f.locator('#savedGroup').selectOption('recent');
+    assert.equal(await f.locator('#savedShots li').count(),1);
+    await f.locator('#resume').click();
+    console.log(kind,'pinned replay and review preserve the entire match')
+   }
    await f.locator('#leave').click();await page.locator('[data-exit-leave]').click({timeout:3000});
    await page.locator('#gov').waitFor({state:'detached',timeout:3000});console.log(kind,'OK');
    }
@@ -432,6 +453,30 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.locator('#power:disabled').waitFor({timeout:2000});
   await flat.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:15000});
   assert.deepEqual(errors,[]);console.log('WebGL-disabled fallback aim, zoom and shot OK');
+  // Try an earlier local miss against the adaptive opponent without changing their record.
+  await flat.setViewportSize({width:320,height:568});
+  await flat.locator('#menu').click();
+  await flat.selectOption('#level','adaptive');
+  await flat.locator('#new').click();
+  await flat.locator('#power:enabled').waitFor();
+  await flat.locator('#menu').click();
+  const rival=()=>flat.locator('#new').textContent();
+  const rivalRecord=()=>flat.evaluate(()=>localStorage.getItem('ojjuda.billiards.matchup.v1.9'));
+  const opponent=await rival(),priorRecord=await rivalRecord();
+  assert.match(opponent,/대결/);
+  await flat.locator('#shotShelf summary').click();
+  await flat.selectOption('#savedGroup','recent');
+  await flat.locator('#savedShots li').first().getByText('다시 치기',{exact:true}).click({timeout:3500});
+  await flat.locator('#power').click();
+  await flat.locator('#strength').fill('5');
+  await flat.locator('#precisionShoot').click();
+  await flat.locator('#backToMatch:enabled').waitFor({timeout:6500});
+  assert.equal(await flat.locator('#matchup').isVisible(),false);
+  await flat.locator('#backToMatch').click();
+  assert.equal(await rival(),opponent);
+  assert.equal(await rivalRecord(),priorRecord);
+  assert.equal(await flat.locator('#matchup').isVisible(),true);
+  console.log('saved shot retry preserves adaptive opponent and record');
   // Test the film preference in a separate tab, including keyboard skip,
   // a repeated visit without a movie request and the existing explicit on/off values.
   const entry=await context.newPage();

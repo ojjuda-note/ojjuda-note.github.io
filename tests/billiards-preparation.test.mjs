@@ -76,3 +76,52 @@ for(const kind of ['pool8','carom4','carom3'])test(kind+' prepared tape is singl
  game.mode='online';const count=steps;
  assert(!club.prepare(...expect));club.hit(...expect);assert(!received);assert.equal(steps,count)
 });
+
+import {snapshot,notebook,rebuild} from '../games/billiards/notebook.mjs';
+test('notebook keeps three recent tries, three misses and six explicitly pinned shots per mode',()=>{
+ const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+ const n=notebook('nine',storage),base=rack(9);
+ const row=snapshot(base,'nine',.002,.8,[0,0,0]);
+ for(let j=0;j<8;j++){
+  const r={...row,shots:j};
+  n.record(r,j%2);assert.equal(n.pin(r),j<6)
+ }
+ assert.deepEqual(n.read('recent').map(r=>r.shots),[7,6,5]);
+ assert.deepEqual(n.read('miss').map(r=>r.shots),[6,4,2]);
+ assert.equal(n.read('pinned').length,6);
+ n.unpin(row);assert(!n.pinned(row));assert.equal(n.read('pinned').length,5);
+ assert.equal(notebook('eight',storage).read('miss').length,0);
+ assert(!snapshot({...base,online:true},'nine',0,.8,[0,0,0]));
+ assert(!snapshot({...base,missionPocket:[25,0]},'nine',0,.8,[0,0,0]));
+ for(const bad of [{power:0},{contact:[1,1,0]},{angle:Infinity},{balls:[]},{turn:2},{raw:[{}]}]){
+  assert(!rebuild({...row,...bad},'nine'))
+ }
+ const fallback=notebook('nine',null);fallback.record(row,false);assert(!fallback.saved);assert(fallback.pin(row));
+ assert.equal(fallback.read('pinned').length,1);
+ const restored=rebuild(row,'nine');
+ assert.notEqual(restored.balls,base.balls);
+ assert.deepEqual(shoot(restored,.002,.8).frames,shoot(base,.002,.8).frames)
+});
+for(const kind of ['carom4','carom3','pool8'])test(kind+' saved positions recreate exact physics without invoking a match or changing the turn',()=>{
+ const a=world.indexOf(' let prepared=null;'),b=world.indexOf(" frame.src='/games/billiards/club.html",a);
+ const make=Function('game','kr',world.slice(world.indexOf('var uh=500'),world.indexOf('var H0={}'))+
+  ';let k=game,frame={};'+world.slice(a,b)+';return {club:frame.club,Ke,blLocalSpeed}');
+ const game={kind,st:engine.make(kind),names:{},mode:'local'};
+ const {club,Ke,blLocalSpeed}=make(game,()=>false);
+ for(const [turn,p,h] of [['p1',.64,0],['p2',.67,26]]){
+  const st=game.st,carom=kind!=='pool8',cue=Number(carom&&turn==='p2');
+  st.turn=turn;st.balls[1].x+=.003456789;
+  const state={rule:8,points:carom?[0,0]:null,hand:st.inHand,turn:Number(turn==='p2'),team:[0,0],shots:0,
+   embedded:true,winner:null,balls:st.balls.map(b=>({n:b.id,x:b.x/10-25,z:b.y/10-50,out:!b.on}))};
+  const before=structuredClone(game),angle=.013,contact=[.1,.2,h];
+  const row=snapshot(state,kind,angle,p,contact,st);
+  const saved=rebuild(JSON.parse(JSON.stringify(row)),kind,club.review);
+  const live=engine.full(st,Ke(Math.sin(angle),-Math.cos(angle),blLocalSpeed(p),.2,.1,{},40),true,false,tableStroke(p,...contact));
+  const trial=club.review(saved,angle,p,.1,.2,tableStroke(p,...contact));
+  assert.equal(saved.cue,cue);assert.deepEqual(trial.frames,live.frames);
+  assert.deepEqual(trial.events,live.events);
+  assert.equal(trial.foul,!!engine.judge(st,live).foul);
+  assert.deepEqual(game,before)
+ }
+ game.mode='online';assert.equal(club.review({},0,.5,0,0,null),undefined)
+});
