@@ -1,0 +1,37 @@
+name: Transfer verified date batch 20270101 (one-time)
+on:
+  push:
+    branches: ['transfer/date-20270101-batch97']
+    paths: ['.github/workflows/date-transfer-20270101.yml']
+permissions:
+  contents: write
+jobs:
+  validate-and-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate pinned inputs and update data only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp ops/date-transfer-20270101.json "$RUNNER_TEMP/spec.json"
+          cp ops/date-transfer-20270101.mjs "$RUNNER_TEMP/transfer.mjs"
+          git checkout --detach 1aaff52af41ff67a66e231d3ec9f3e2f4fca7400
+          node "$RUNNER_TEMP/transfer.mjs" "$RUNNER_TEMP/spec.json"
+          node features/date-guide/validate.mjs
+          node --test tests/date-guide/*.cjs
+          node scripts/check-source-layout.mjs
+          git diff --check
+          git add -- features/date-guide/places.json features/doori/walks.json features/date-guide/exclusions.json ops/date-guide-audit.json
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add verified nationwide date courses (2027-01-01)'
+          git push origin HEAD:refs/heads/date/user-20270101-97
+          git rev-parse HEAD
