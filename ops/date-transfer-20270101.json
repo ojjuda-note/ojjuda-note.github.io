@@ -1,12 +1,12 @@
 {
   "date": "2027-01-01",
-  "base": "1aaff52af41ff67a66e231d3ec9f3e2f4fca7400",
+  "base": "8dd6e52fecbd735aba2b3c0b4648dbbf1a214e3a",
   "inputs": {
     "features/date-guide/places.json": "2abaf079b19373e096590bc0d63d03fe5b5e08d7",
     "features/doori/walks.json": "399932427f11b1fe4586d8e6c06236a043a3c236",
     "features/date-guide/drives.json": "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb",
     "games/certified-restaurants/restaurants.json": "cfe153920d3794e2b2406403155057fd67960717",
-    "games/festival-schedule/events.json": "42d06128a0250d571ca8050d755a4a76f526984f",
+    "games/festival-schedule/events.json": "f2a4c83db594b6145fe45a354d0aecc4abfb0cac",
     "ops/date-guide-audit.json": "0bf4b567b1f7d46e6068cce0f54010930ee18e50",
     "features/date-guide/model.js": "3a8197bad84d794263a889768e95f43d569ced01"
   },
