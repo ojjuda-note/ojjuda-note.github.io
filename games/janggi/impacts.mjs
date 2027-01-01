@@ -1,4 +1,6 @@
-import {timeAt,beatTime,landing,guardContact,cartPose} from './cinema-time.mjs?v=20270102-sfx3';
+import {timeAt,beatTime,landing,guardContact,cartPose,cueWindow} from './cinema-time.mjs?v=20270102-jg28';
+import {lines,reply} from './royal-dialogue.mjs?v=20270102-jg28';
+import {soundtrack,retreatSounds} from './field-sound.mjs?v=20270102-jg28';
 // All layers use the game's existing recorded stone, mixed through its
 // existing effects bus. No music state or system volume is changed.
 // [pitch, shelf frequency, shelf gain, tail, capture rebound, fragment resonance].
@@ -91,7 +93,13 @@ export function battleTrack(film,material,rate=24000,layer='all'){
   }else wind(.026,.36,.098);
  }
  if(film.shot&&!intro){
-  switch(film.type){
+  if(['cyber','plastic','jade','classic'].includes(material)){
+   soundtrack(material,film,{hit,impulse,wind,friction,next});
+   if(film.type==='C'&&film.target==='C'){
+    impulse(hit(.335),.31,.214,111,.58);
+    impulse(hit(.451),.284,.224,97,.66);
+   }
+  }else switch(film.type){
    case 'C':{
     const launch=film.launch/1000;
     if(film.take===2)for(const earlier of [.054,.027]){
@@ -189,9 +197,9 @@ export function battleTrack(film,material,rate=24000,layer='all'){
   }else wind(contact+.085,.38,.18);
  }
  if(!intro)for(const [i,cue] of film.cues.entries()){
-  const at=(film.cueAt+i*(film.span+film.pause))/1000;
-  const stamp=x=>at+beatTime(cue,x,film.span)/1000;
-  wind(at,Math.min(2.1,film.span*.00048),.24);
+  const {start,span}=cueWindow(film,i),at=start/1000;
+  const stamp=x=>at+beatTime(cue,x,span)/1000;
+  wind(at,Math.min(2.1,span*.00048),.24);
   impulse(stamp(cue==='mate'?.088:.185),.39,cue==='mate'?.35:.19,cue==='escape'?148:85,.28);
   const take=film.calls?.[i]||0;
   if(cue==='escape'){
@@ -214,6 +222,7 @@ export function battleTrack(film,material,rate=24000,layer='all'){
    }
   }
   if(cue==='mate'){
+   retreatSounds(material,stamp,{friction,wind,impulse,next},take);
    // Near boots, then several loose waves of footsteps. The rear ranks
    // begin late and recede into a low rumble underneath the straggler.
    const rush=stamp(.282),fade=stamp(.669);
@@ -248,13 +257,15 @@ export function battleTrack(film,material,rate=24000,layer='all'){
    impulse(stamp(.52),.177,.1,162,.62);
    impulse(stamp(.599),.074,.078,824,.21);
    impulse(stamp(.662),.09,.062,685,.24);
-   const sword=stamp(.705);
+   if(material!=='cyber'&&material!=='plastic'){
+   const sword=stamp(material==='flat'?.731:.705);
    friction(sword,.24,.172,.121);
    impulse(sword,.186,.17,367,.74);
    impulse(sword+.016,.55,.074,1034,.19);
    impulse(sword+.016,.47,.037,1962,.27);
    impulse(sword+.081,.21,.063,782,.43);
    impulse(stamp(.741),.115,.081,462,.53);
+   }
    for(const move of [.756,.807,.847,.884]){
     const flutter=stamp(move);
     wind(flutter-.071,.477+.083*next(),.126);
@@ -287,14 +298,21 @@ export function orders(film,stone){
  const side=cue=>cue==='mate'?(attack==='c'?'h':'c'):attack;
  return film.cues.map((cue,i)=>{
   const voice=side(cue),[start,length]=clips[voice][cue];
-  const time=film.cueAt+i*(film.span+film.pause)+(cue==='mate'?640:Math.min(325,film.span*.128));
+  const window=cueWindow(film,i);
+  const offset=cue==='mate'?640:cue==='escape'?34:Math.min(325,window.span*.128);
+  const time=window.start+offset;
   const rate=cue==='mate'?1:(film.calls[i]===1?1.028:film.calls[i]===2?.974:1);
-  return {cue,voice,start,length,rate,delay:time/1000};
+  // Keep the original low voice. Only the room tail is shortened and
+  // faded for a short defence, with no speed-up or raised pitch.
+  const duration=cue==='escape'?Math.min(length,(window.span-offset-22)*rate/1000):length;
+  return {cue,voice,start,length:duration,rate,delay:time/1000};
  });
 }
 
 export function createTableSound(){
  const active=new Set();
+ const callsFile=()=>new URL('./calls.mp3?v=20270101-voices1',import.meta.url);
+ const replyFile=material=>new URL('./replies-'+material+'.mp3?v=20270102-jg28',import.meta.url);
  let cancelRender=null;
  let buffer,loading,cancelled=0,failedAt=0;
  function prepare(context){
@@ -302,7 +320,7 @@ export function createTableSound(){
   if(buffer)return Promise.resolve(buffer);
   if(loading)return loading;
   if(Date.now()-failedAt<30000)return Promise.resolve(null);
-  loading=fetch(new URL('./calls.mp3?v=20270101-voices1',import.meta.url))
+  loading=fetch(callsFile())
    .then(response=>{
     if(!response.ok)throw Error('voice asset unavailable');
     return response.arrayBuffer();
@@ -311,6 +329,23 @@ export function createTableSound(){
    .catch(()=>{failedAt=Date.now();return null})
    .finally(()=>{loading=null});
   return loading;
+ }
+ // Load just the selected era, and only when a checkmate is played.
+ // Only the latest bank is retained, even if two decodes finish out of order.
+ let era;
+ function prepareReply(context,material){
+  if(!context||context.state==='closed'||!Object.hasOwn(lines,material))return Promise.resolve(null);
+  if(era?.material===material)return era.pending;
+  const entry={material};
+  entry.pending=fetch(replyFile(material))
+   .then(response=>{
+    if(!response.ok)throw Error('reply asset unavailable');
+    return response.arrayBuffer();
+   }).then(raw=>context.decodeAudioData(raw))
+   .then(clip=>{entry.clip=clip;return clip})
+   .catch(()=>{if(era===entry)era=null;return null});
+  era=entry;
+  return entry.pending;
  }
  function track(source,...nodes){
   while(active.size>=10){
@@ -325,18 +360,39 @@ export function createTableSound(){
   }};
   active.add(voice);source.onended=voice.release;
  }
- function scheduleCalls(context,bus,film,stone,now){
+ function scheduleCalls(context,bus,film,stone,material,now){
   if(!film.cues.length)return;
   const epoch=cancelled;
+  const calls=orders(film,stone);
+  const mate=calls.find(call=>call.cue==='mate');
+  const line=mate&&reply(film,mate.voice,material);
+  if(line){
+   const answer=clip=>{
+    const at=now+line.delay;
+    if(!clip||epoch!==cancelled||context.state==='closed'||at<context.currentTime-.08)return;
+    if(line.start+line.length>clip.duration+.02)return;
+    const source=context.createBufferSource();
+    source.buffer=clip;source.connect(bus);track(source);
+    source.start(at,line.start,line.length);
+   };
+   if(era?.material===material&&era.clip)answer(era.clip);
+   else if(!context.startRendering)void prepareReply(context,material).then(answer);
+  }
   const playCalls=clip=>{
    if(!clip||epoch!==cancelled||context.state==='closed')return;
-   for(const {start,length,delay,rate} of orders(film,stone)){
+   for(const {cue,start,length,delay,rate} of calls){
     // A slow connection must never replay an old shout in the next position.
     const at=now+delay;
     if(at<context.currentTime-.08||start+length>clip.duration+.02)continue;
     const source=context.createBufferSource();
     source.buffer=clip;source.playbackRate.value=rate;
-    source.connect(bus);track(source);source.start(at,start,length);
+    if(cue==='escape'){
+     const gain=context.createGain(),end=at+length/rate;
+     gain.gain.setValueAtTime(1,end-.113);
+     gain.gain.exponentialRampToValueAtTime(.0001,end);
+     source.connect(gain);gain.connect(bus);track(source,gain);
+    }else{source.connect(bus);track(source)}
+    source.start(at,start,length);
    }
   };
   if(buffer)playCalls(buffer);
@@ -378,14 +434,98 @@ export function createTableSound(){
   }
   cancelRender=end;
   try{
-   worker=new Worker(new URL('./foley-worker.mjs?v=20270102-sfx3',import.meta.url),{type:'module',name:'janggi-foley'});
+   worker=new Worker(new URL('./foley-worker.mjs?v=20270102-jg28',import.meta.url),{type:'module',name:'janggi-foley'});
    worker.onmessage=({data})=>{if(end())use(data)};
    worker.onerror=worker.onmessageerror=fallback;
    timer=setTimeout(fallback,1600);
    worker.postMessage({film,material});
   }catch{fallback()}
  }
+ // Some embedded browsers can play MP3 but have no Web Audio. Schedule
+ // separate elements so seeking the reply cannot interrupt the command.
+ const players=new Set();
+ function media(url,{start=0,delay=0,length},level,tail=0){
+  const audio=new Audio();
+  if(!audio.canPlayType('audio/mpeg'))return;
+  const at=performance.now()+delay*1000;
+  let launch,fade,deadline;
+  function release(){
+   if(!players.delete(release))return;
+   clearTimeout(launch);clearTimeout(deadline);clearInterval(fade);
+   audio.onerror=audio.onended=audio.onloadedmetadata=audio.onplaying=audio.onseeked=null;
+   audio.pause();
+  }
+  function begin(){
+   if(!players.has(release))return;
+   if(document.hidden||performance.now()>at+160)return release();
+   try{
+    // Media stacks may report the old cursor until playback actually
+    // begins. Do not allow a failed seek to speak another army's line.
+    audio.volume=0;
+    if(start&&audio.volume!==0)return release();
+    audio.onplaying=()=>{
+     const now=performance.now();
+     if(document.hidden||now>at+200||audio.currentTime<start-.06||audio.currentTime>start+.22)return release();
+     audio.onplaying=null;
+     audio.volume=level;
+     clearTimeout(deadline);
+     const span=Math.min(length,start+length-audio.currentTime)*1000;
+     const end=now+span;
+     deadline=setTimeout(release,span);
+     if(tail)fade=setInterval(()=>{
+      const left=end-performance.now();
+      if(left<=0)return release();
+      if(left<tail)audio.volume=level*(left/tail)**2;
+     },22);
+    };
+    audio.play()?.catch(release);
+   }catch{release()}
+  }
+  function ready(){
+   audio.onseeked=null;
+   const wait=at-performance.now();
+   if(wait>0)launch=setTimeout(begin,wait);
+   else begin();
+  }
+  while(players.size>=10)players.values().next().value();
+  players.add(release);
+  deadline=setTimeout(release,delay*1000+210);
+  audio.onerror=audio.onended=release;
+  try{
+   audio.preload='auto';
+   if(!start){audio.src=url.href;return ready()}
+   audio.onloadedmetadata=()=>{
+    audio.onloadedmetadata=null;
+    if(start+length>audio.duration+.02)return release();
+    audio.onseeked=ready;
+    try{audio.currentTime=start}catch{release()}
+   };
+   audio.src=url.href;
+  }catch{release()}
+ }
+ function playMedia(options){
+  if(typeof Audio!=='function'||document.hidden)return;
+  const {film,stone,material,event}=options;
+  if(film?.cues?.length){
+   for(const call of orders(film,stone)){
+    media(callsFile(),call,.81,call.cue==='escape'?113:0);
+    if(call.cue!=='mate')continue;
+    const answer=reply(film,call.voice,material);
+    if(answer)media(replyFile(material),answer,.81);
+   }
+  }
+  const decay=event==='select' ? .082 : profile(material)[3];
+  for(const [dt,level,rate] of contacts(options)){
+   const offset=film?.cues?.length&&dt>.15?film.cueAt/1000:(options.delay||0);
+   // Native MP3 stacks can skip an entire short clip on a rate change.
+   // Convey size and material with the original attack and a shorter tail.
+   const length=Math.min(.44,decay/rate);
+   media(new URL('./stone.mp3?v=20270102-jg28',import.meta.url),
+    {delay:dt+offset,length},level*(film?.shot ? .59 : .77)/Math.sqrt(rate),length*420);
+  }
+ }
  function stop(){
+  for(const release of players)release();
   cancelled++;
   cancelRender?.();
   for(const voice of active){
@@ -399,7 +539,7 @@ export function createTableSound(){
   const now=context.currentTime;
   const start=now+(options.delay||0);
   if(options.film){
-   scheduleCalls(context,bus,options.film,options.stone,now);
+   scheduleCalls(context,bus,options.film,options.stone,options.material,now);
    scheduleBattle(context,bus,options,now);
   }
   const [,hz,brightness,decay]=profile(options.material);
@@ -421,5 +561,5 @@ export function createTableSound(){
   }
   return true;
  }
- return {play,stop,prepare,get ready(){return !!buffer},get size(){return active.size}};
+ return {play,playMedia,stop,prepare,prepareReply,get ready(){return !!buffer},get size(){return active.size+players.size}};
 }

@@ -1,32 +1,12 @@
-import {flight} from './effects.mjs?v=20270102-fx2';
+import {flight} from './effects.mjs?v=20270102-jg28';
 // The first letter is the attacking piece, the second is its target.
 // CC, AA and KA are explicitly fictional gallery-only matchups. This
 // module receives poses, never applies a move and never awards a result.
 import {colors,ramp,half,sides,gold,brass,steel,bronze,iron,ivory,
- rod,wheel,standard,cannon,shield} from './miniatures.mjs?v=20270102-fx2';
+ rod,wheel,standard,cannon,shield} from './miniatures.mjs?v=20270102-jg28';
 const {sin,cos,PI,max,min}=Math;
 
-export const duels=Object.freeze({
- CC:'두 포탄의 정면승부',CR:'차축을 꿰뚫은 포탄',CH:'포화 속의 도약',
- CE:'포탄을 걷어 올린 코',CA:'갈라지는 방패',CP:'포탄보다 빠르게',
- RC:'포대를 들이받다',RR:'두 전차의 결투',RH:'마지막 추월',
- RE:'상아와 수레바퀴',RA:'성문을 부순 전차',RP:'창벽을 돌파하다',
- HC:'포신을 뛰어넘다',HR:'끊어진 고삐',HH:'엇갈린 두 검',
- HE:'등 위로 날아오른 기수',HA:'방패를 넘는 일격',HP:'말발굽 앞의 창',
- EC:'발밑에 깔린 포대',ER:'전차를 들어 던지다',EH:'놀라서 일어선 군마',
- EE:'상아가 맞물리는 순간',EA:'방패를 낚아채다',EP:'흔들리는 대지',
- AC:'포구를 봉쇄하다',AR:'바퀴에 꽂힌 방패',AH:'말머리를 돌리다',
- AE:'상아를 흘려내다',AA:'쌍방패 대결',AP:'창끝을 되받다',
- PC:'도화선을 끊다',PR:'바퀴 틈으로',PH:'창대에 막힌 기병',
- PE:'상아 사이를 찌르다',PA:'방패의 빈틈',PP:'마지막 창싸움',
- KC:'왕명이 멎게 한 포성',KR:'왕의 검문',KH:'왕 앞에 멈춘 말',
- KE:'무릎 꿇은 거상',KA:'임금과 호위무사',KP:'내려놓은 창'
-});
-const names={C:'포',R:'차',H:'마',E:'상',A:'사',K:'궁',P:'졸',p:'병'};
-export function matchup(attacker,victim){
- const a=attacker.toUpperCase(),b=victim.toUpperCase();
- return (names[attacker]||names[a])+' × '+(names[victim]||names[b])+'  ·  '+duels[a+b];
-}
+export {duels,matchup} from './battle-plan.mjs?v=20270102-jg28';
 
 // Change the defender's actual body mechanics, even when the same random
 // reaction (flee, brace, dive or stand) is drawn for two different opponents.

@@ -1,6 +1,6 @@
 // The DOM stays on the UI thread. Only pixels, the camera and the frame
 // clock live here. A view can detach or skip a move while a shader compiles.
-import { createProjection,paint } from './board-3d.mjs?v=20270102-fx2';
+import { createProjection,paint } from './board-3d.mjs?v=20270102-jg28';
 
 let canvas,gl,renderer,frame=0,version,pose,depth,previous,finish,error=0,closed=false;
 function end(error){
@@ -30,6 +30,10 @@ self.onmessage=({data})=>{
  if(closed)return;
  try{
   if(data.type==='close'){end(false);return}
+  if(data.type==='prime'){
+   renderer.prime().then(ok=>{if(!closed)postMessage({type:'primed',ok})});
+   return;
+  }
   if(data.type==='canvas'){
    canvas=data.canvas;
    canvas.addEventListener('webglcontextlost',()=>end(true));

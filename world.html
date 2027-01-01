@@ -149,7 +149,7 @@
 <script src="config.js?v=20261211-member-settings1" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261201-message-apps1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261205-received-coupon1" defer></script>
-<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20270102-jg27" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20270102-jg28" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/games/janggi/replay.css?v=20261110-janggi-replay1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261129-mole-garden1"></script>
@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270102-jg27" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270102-jg28" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -617,7 +617,7 @@ body:has(.space-arcade, #bd-menu, #gov, #yut-entry, .tour-game-dialog[open]) #oj
 // Optional game engines load when selected. A missing engine must not block World.
 let janggiProAiPromise = null;
 function ensureJanggiProAi() {
- return janggiProAiPromise ??= import('/games/janggi/pro-ai.mjs?v=20270102-jg27').then(module => {
+ return janggiProAiPromise ??= import('/games/janggi/pro-ai.mjs?v=20270102-jg28').then(module => {
   if (typeof module.chooseJanggiProMove !== 'function') throw new Error('Janggi Pro AI export is missing');
   return module.chooseJanggiProMove;
  }).catch(error => { janggiProAiPromise = null; throw error; });
@@ -1779,7 +1779,7 @@ function jgMasterThink(state,level,grade){
  clearTimeout(jgIdleTimer);
  return new Promise((resolve,reject)=>{
   try{
-   jgWorker??=new Worker('/games/janggi/master-worker.mjs?v=20270102-jg27',{type:'module'});
+   jgWorker??=new Worker('/games/janggi/master-worker.mjs?v=20270102-jg28',{type:'module'});
    const id=crypto.randomUUID();
    jgPending={id,reject,timer:setTimeout(jgStopWorker,grade>=20?12000:10000)};
    jgWorker.onerror=event=>{event.preventDefault();jgStopWorker()};
@@ -1832,14 +1832,26 @@ function jgPaceControl(){
   [['slow','더 느리게'],['normal','영화 속도'],['quick','짧게']].map(([id,text])=>
     '<option value="'+id+'"'+(id===jgPace?' selected':'')+'>'+text+'</option>').join('')+'</select>';
 }
-let jgRenderModule,jgCinema=true;
+const jgTheaters={flat:'수묵극',oak:'전통 무장전',jade:'수호신전',cyber:'미래 우주전',classic:'공성전',plastic:'현대전'};
+let jgRenderModule,jgCinema=true,jgPaperEnabled=false,jgInkModule,jgInkLoading;
+try{jgPaperEnabled=localStorage.getItem('jg.ink')==='on'}catch{}
+function jgLoadInk(){
+ if(qt||!jgPaperEnabled||jgStyle!=='flat')return;
+ return jgInkLoading??=import('/games/janggi/ink-battle.mjs?v=20270102-jg28')
+  .then(module=>jgInkModule=module).catch(()=>{jgInkLoading=null});
+}
+function jgInterludeActive(){return jgStyle==='flat'?jgPaperEnabled:jgCinema}
 try{jgCinema=localStorage.getItem('jg.cinema')!=='off'}catch{}
+let jgGradeFilms=jgCinema;
+try{const value=localStorage.getItem('jg.gradeFilms');if(value)jgGradeFilms=value==='on'}catch{}
 function jgPrepareFilm(game){
  const motion=game.anim;
- if(!motion||!jgCinema||qt||!jgRenderModule||!document.querySelector('#bd-root .jg-projected'))return;
- const film=jgRenderModule.sequence(motion,game.st,game.cuts??={},jgPace);
+ if(!motion||qt||!jgInterludeActive())return;
+ const flat=jgStyle==='flat',player=flat?jgInkModule:jgRenderModule;
+ if(!player||(!flat&&!document.querySelector('#bd-root .jg-projected')))return;
+ const film=player.sequence(motion,game.st,game.cuts??={},jgPace);
  if(!film)return;
- film.title=jgRenderModule.story(game,film);
+ film.title=player.story(game,film,jgStyle);
  motion.film=film;
  motion.duration=film.total;
  motion.endsAt=performance.now()+film.total;
@@ -1874,16 +1886,23 @@ function jgNoProjection(svg){
 }
 function jgLostProjection(event){jgNoProjection(event.target)}
 function jgProjectBoard(svg,motion){
- if(!svg||svg.dataset.surface==='flat')return;
+ if(!svg)return;
+ if(svg.dataset.surface==='flat'){
+  if(motion?.film&&jgInkModule){
+   try{if(!jgInkModule.project(svg,motion))motion.skip?.()}catch{motion.skip?.()}
+  }else jgLoadInk();
+  return;
+ }
  if(E?.noProjection&&svg.closest('#bd-root .bd-play')){jgNoProjection(svg);return}
  const paint=module=>{
   if(!svg.isConnected)return;
   svg.addEventListener('jg-projection-lost',jgLostProjection);
-  const result=module.project(svg,motion);
+  const prepare=!motion&&!qt&&jgCinema&&!!svg.closest('#bd-root .bd-play');
+  const result=module.project(svg,motion,prepare);
   if(result!==true)Promise.resolve(result).then(ready=>{if(!ready)jgNoProjection(svg)});
  };
  if(jgRenderModule){paint(jgRenderModule);return}
- import('/games/janggi/board-3d.mjs?v=20270102-fx2').then(module=>{
+ import('/games/janggi/board-3d.mjs?v=20270102-jg28').then(module=>{
   jgRenderModule=module;
   paint(module);
  }).catch(()=>jgNoProjection(svg));
@@ -1901,8 +1920,14 @@ document.addEventListener('change',event=>{
   return;
  }
  if(event.target.matches?.('.jg-cinema')){
-  jgCinema=event.target.checked;
-  try{localStorage.setItem('jg.cinema',jgCinema?'on':'off')}catch{}
+  if(jgStyle==='flat'){
+   jgPaperEnabled=event.target.checked;
+   try{localStorage.setItem('jg.ink',jgPaperEnabled?'on':'off')}catch{}
+   jgLoadInk();
+  }else{
+   jgCinema=event.target.checked;
+   try{localStorage.setItem('jg.cinema',jgCinema?'on':'off')}catch{}
+  }
   return;
  }
  if(event.target.matches?.('.jg-turn-view')){
@@ -1918,14 +1943,50 @@ document.addEventListener('change',event=>{
  const wrap=event.target.closest('.jg-look');
  if(wrap){
   wrap.dataset.finish=jgStyle;
-  wrap.querySelector('.jg-cinema').disabled=jgStyle==='flat';
+  wrap.querySelector('.jg-cinema').checked=jgInterludeActive();
+  wrap.querySelector('.jg-campaign').textContent=jgTheaters[jgStyle]+' 연출';
+  jgLoadInk();
  }
 });
 let jgSessions,jgPendingSessions;
 function jgOwner(){return D.online&&D.user?.id||null}
 function jgLoadSessions(){
- return jgPendingSessions??=import('/games/janggi/session.mjs?v=20270102-jg27').then(module=>jgSessions=module)
-  .catch(()=>{jgPendingSessions=null;return null});
+ return jgPendingSessions??=import('/games/janggi/session.mjs?v=20270102-jg28').then(module=>{
+  jgSessions=module;
+  window.addEventListener('online',jgGradesOnline);
+  window.addEventListener('storage',jgGradeChanged);
+  return module;
+ }).catch(()=>{jgPendingSessions=null;return null});
+}
+function jgGradesOnline(){
+ const owner=jgOwner();
+ if(!owner||!jgSessions)return;
+ // Preserve the original round ID. Saving again is safe even if the first
+ // response was lost after the server committed the result.
+ const seat=E?.kind==='janggi'&&E.owner===owner&&!E.closing?E:null;
+ if(seat?.over&&jgGradeEligible(seat)&&seat.streakRound&&!seat.streakRound.saved){
+  if(!seat.streakRound.pending)void savePracticeStreak(seat,seat.over.result);
+  return;
+ }
+ const menu=document.querySelector('#bd-menu[data-world-board="janggi"]');
+ if(menu?.jgSeat?.owner===owner&&(menu.dataset.gradeOffline==='1'||jgSessions.gradePending(owner))){
+  void jgFetchGrade(menu);
+ }
+}
+function jgGradeChanged(event){
+ const owner=jgOwner();
+ if(!jgSessions?.changedGrade(owner,event)||g.bdKind!=='janggi')return;
+ const menu=document.querySelector('#bd-menu[data-world-board="janggi"]');
+ if(!menu?.jgSeat||(menu.jgSeat.owner||null)!==owner||menu.jgSeat.online!==D.online)return;
+ const saved=jgSessions.myGrade(owner);
+ if(saved.revision<=(g.jgProfile?.revision??-1))return;
+ jgApplyGrade(menu,saved);
+}
+function jgApplyGrade(menu,saved){
+ g.jgProfile=saved;
+ if(!g.jgPicked){g.bdGrade=saved.grade;g.bdLevel=jgSessions.gradeLevel(saved.grade)}
+ menu.removeAttribute('data-grade-offline');
+ jgSyncGrade(menu);
 }
 function jgRemember(){
  if(jgSessions)return jgSessions.save(E,jgOwner());
@@ -1935,20 +1996,109 @@ function jgRemember(){
 }
 // The six presets remain the stored streak categories. A finer setting
 // belongs to the last preset reached by the selected grade.
+// A manual opponent lasts for this visit. Returning to the menu always
+// starts from the player's own grade, including after promotion or demotion.
 function jgRestoreGrade(){
  if(!jgSessions)return;
- let stored;
- try{stored=Number(localStorage.getItem(arcadeDifficultyKey('board:janggi')+':grade'))}catch{}
- g.bdGrade=jgSessions.normalizeGrade(g.bdLevel,stored);
+ g.jgPicked=false;
+ g.jgProfile=jgSessions.myGrade(jgOwner());
+ g.bdGrade=g.jgProfile.grade;
+ g.bdLevel=jgSessions.gradeLevel(g.bdGrade);
 }
 function jgSelectGrade(grade){
  const level=jgSessions?.gradeLevel(grade);
  if(!level||g.bdKind!=='janggi')return;
+ g.jgPicked=true;
  g.bdGrade=grade;
  g.bdLevel=level;
- arcadeDifficultySave('board:janggi',level,boardDifficulties('janggi'));
- try{localStorage.setItem(arcadeDifficultyKey('board:janggi')+':grade',String(grade))}catch{}
  Tp('janggi');
+}
+async function jgFetchGrade(menu){
+ const owner=jgOwner();
+ if(!owner||!jgSessions||!S?.rpc||menu.jgFetching)return;
+ const current=()=>jgOwner()===owner;
+ const valid=()=>current()&&menu.isConnected&&menu.jgSeat?.owner===owner&&g.bdKind==='janggi';
+ menu.jgFetching=true;
+ try{
+  const saved=await jgSessions.refreshGrade(owner,(method,args)=>S.rpc(method,args),current);
+  if(!valid()||!saved)return;
+  jgApplyGrade(menu,saved);
+ }catch{
+  if(valid()){menu.dataset.gradeOffline='1';jgSyncGrade(menu)}
+ }finally{menu.jgFetching=false}
+}
+function jgGradeHeader(){
+ return '<div class="jg-grade-head"><label class="ge-label" for="jg-grade">상대 급수</label>'+
+  '<button type="button" class="jg-grade-self" aria-expanded="false" aria-controls="jg-grade-help"></button></div>'+
+  '<div id="jg-grade-help" hidden><p class="jg-grade-help-line"></p>'+
+  '<p>동급부터 두 단계 위까지는 3연승하면 한 단계 올라가요. <strong>세 단계 이상 높은 상대는 한 번만 이겨도 한 단계 올라가요.</strong></p>'+
+  '<p>한 번 지면 연승이 끊기고 2연패하면 한 단계 내려가요. 무승부는 그대로예요. 낮은 상대를 이기면 연패만 끝나요.</p>'+
+  '<p>날짜가 바뀌어도 이어집니다. 다시 들어오면 내 급수로 시작해요. 월간 순위와 구간별 연승은 별도로 집계해요.</p>'+
+  '<button type="button" class="btn sm jg-resync" hidden>기록 다시 불러오기</button>'+
+  '<button type="button" class="btn sm jg-challenge" hidden></button>'+
+  '<div class="jg-self-previews">'+
+  '<label class="jg-grade-auto"><input type="checkbox" aria-label="승급 축하와 강등 응원 자동 재생">자동 재생</label>'+
+  '<button type="button" class="btn sm" data-jg-promo="up">승급 미리보기</button>'+
+  '<button type="button" class="btn sm" data-jg-promo="down">강등 미리보기</button></div></div>';
+}
+function jgSyncPersonalGrade(menu,grade){
+ const badge=menu.querySelector('.jg-grade-self'),help=menu.querySelector('#jg-grade-help');
+ if(!badge||!help)return;
+ const owner=jgOwner(),p=g.jgProfile||jgSessions.myGrade(owner),name=jgSessions.gradeText(p.grade);
+ const own=p.grade===grade,top=p.grade===jgSessions.MAX_GRADE;
+ const status=p.losses?'1패':top?'최고 단계':'승급까지 '+(3-p.wins)+'승';
+ const info=menu.dataset.gradeOffline==='1'?'저장 확인':status;
+ badge.innerHTML='<strong>내 '+name+'</strong><span class="jg-seals" aria-hidden="true">'+
+  [1,2,3].map(k=>'<i'+(k<=p.wins?' class="filled"':'')+'></i>').join('')+'</span>'+
+  '<span>'+(own?info:'내 급수로')+'</span><i class="jg-fold" aria-hidden="true">'+(own?'▾':'↶')+'</i>';
+ badge.setAttribute('aria-label','내 급수 '+name+' · '+(own?info+' · 승급 조건 보기':'상대도 '+name+'으로 맞추기'));
+ badge.classList.toggle('jg-return-grade',!own);
+ if(!own)help.hidden=true;
+ badge.setAttribute('aria-expanded',String(!help.hidden));
+ badge.onclick=()=>{
+  if(!own){jgSelectGrade(p.grade);return}
+  help.hidden=!help.hidden;badge.setAttribute('aria-expanded',String(!help.hidden));
+ };
+ const failed=menu.dataset.gradeOffline==='1';
+ help.querySelector('.jg-grade-help-line').textContent=failed?
+  '저장된 급수를 확인하지 못했어요. 연결 후 다시 시도해 주세요.':
+  '내 급수 '+name+' · '+(p.losses?'1패':p.wins+'연승')+(owner?' · 계정에 저장':' · 이 기기에 저장');
+ const retry=help.querySelector('.jg-resync');
+ retry.hidden=!failed;retry.onclick=()=>jgFetchGrade(menu);
+ const challenge=help.querySelector('.jg-challenge'),target=p.grade+3;
+ challenge.hidden=failed||target>jgSessions.MAX_GRADE;
+ if(!challenge.hidden){
+  challenge.textContent=jgSessions.gradeText(target)+' 선택 · 이기면 '+jgSessions.gradeText(p.grade+1)+' 즉시 승급';
+  challenge.onclick=()=>jgSelectGrade(target);
+ }
+ const auto=help.querySelector('.jg-grade-auto input');
+ auto.checked=jgGradeFilms&&!qt;auto.disabled=!!qt;
+ auto.onchange=()=>{
+  jgGradeFilms=auto.checked;
+  try{localStorage.setItem('jg.gradeFilms',jgGradeFilms?'on':'off')}catch{}
+ };
+ for(const button of help.querySelectorAll('[data-jg-promo]')){
+  button.onclick=async()=>{
+   const up=button.dataset.jgPromo==='up';
+   const from=up?Math.min(jgSessions.MAX_GRADE-1,p.grade):Math.max(2,p.grade);
+   const current=()=>button.isConnected&&!help.hidden&&!document.hidden&&jgOwner()===owner;
+   button.disabled=true;
+   try{
+    const sound=jgCeremonySound();
+    const module=await import('/games/janggi/grade-scene.mjs?v=20270102-jg28');
+    if(current())await module.present(button,{
+     up,side:g.bdSide==='second'?'h':'c',from:jgSessions.gradeText(from),to:jgSessions.gradeText(from+(up?1:-1)),
+     surface:jgStyle,pace:jgPace,current,sound,preview:true
+    });
+   }catch{if(current())help.querySelector('.jg-grade-help-line').textContent='연출을 불러오지 못했어요. 다시 시도해 주세요.'}
+   finally{button.disabled=false}
+  };
+ }
+}
+function jgCeremonySound(){
+ if(!kr())return null;
+ const context=Gi();
+ return context&&Ye?{context,bus:Ye}:null;
 }
 function jgGradeGroups(){
  const tiers=[...Rp,...JG_EXTRA_LEVELS];
@@ -1969,7 +2119,7 @@ function jgGradeMarkup(){
   });
   return '<optgroup label="'+range+'" data-level="'+level+'">'+options.join('')+'</optgroup>';
  });
- return '<label class="ge-label" for="jg-grade">컴퓨터 난이도</label>'+
+ return jgGradeHeader()+
   '<div class="jg-grade-controls" role="group" aria-label="급·단 조절">'+
   '<button type="button" data-act="jg-grade-step" data-step="-1" aria-label="한 단계 쉽게"'+(grade===1?' disabled':'')+'>−</button>'+
   '<select id="jg-grade" class="jg-grade" aria-describedby="jg-grade-goal jg-grade-note">'+groups.join('')+'</select>'+
@@ -1999,7 +2149,13 @@ function jgSyncGrade(menu){
  pick.previousElementSibling.disabled=grade===1;
  pick.nextElementSibling.disabled=grade===jgSessions.MAX_GRADE;
  menu.querySelector('.jg-grade-note').textContent=jgGradeNote();
- menu.querySelector('#jg-grade-goal').textContent=jgGradeGoal(grade);
+ const mine=g.jgProfile?.grade;
+ const goal=menu.querySelector('#jg-grade-goal');
+ const instant=jgSessions.instantPromotion(mine,grade);
+ goal.textContent=instant?'이기면 즉시 승급':mine&&grade<mine?'승급 미반영':mine&&grade>mine?'이기면 1승':jgGradeGoal(grade);
+ goal.classList.toggle('jg-instant',instant);
+ pick.title=jgGradeGoal(grade);
+ jgSyncPersonalGrade(menu,grade);
 }
 function jgContinueButtons(){
  const owner=jgOwner(),records=jgSessions?.list(owner)||[];
@@ -2208,20 +2364,27 @@ function jgWhy(s,m){
 let jgTableAudio,jgAudioLoading;
 function jgLoadTableAudio(){
  const warm=()=>{
-  if(kr()&&Y&&jgCinema&&jgStyle!=='flat'&&!qt)void jgTableAudio?.prepare(Y);
+  if(kr()&&Y&&jgInterludeActive()&&!qt)void jgTableAudio?.prepare(Y);
  };
  if(jgTableAudio){warm();return}
  if(jgAudioLoading)return;
- jgAudioLoading=import('/games/janggi/impacts.mjs?v=20270102-sfx3').then(module=>{
-  jgTableAudio=module.createTableSound();warm();
+ jgAudioLoading=import('/games/janggi/impacts.mjs?v=20270102-jg28').then(module=>{
+  jgTableAudio=module.createTableSound();
+  const quiet=()=>jgTableAudio.stop();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
+  window.addEventListener('pagehide',quiet);
+  warm();
  }).catch(()=>{jgAudioLoading=null});
 }
 function jgSound(event,options={}){
- if(!kr())return true;
+ if(!kr()||typeof document!=='undefined'&&document.hidden)return true;
  const context=Gi();
- if(!context)return true;
+ if(!context){
+  jgTableAudio?.playMedia({event,material:jgStyle,...options});
+  return true;
+ }
  if(!Ra.janggi)Zd(['janggi']);
- if(jgCinema&&!qt&&(jgStyle!=='flat'||options.film))void jgTableAudio?.prepare(context);
+ if(!qt&&(options.film||jgInterludeActive()))void jgTableAudio?.prepare(context);
  return jgTableAudio?.play(context,Ye,Ra.janggi,{event,material:jgStyle,...options})||false;
 }
 function jgResultSound(session){
@@ -2253,7 +2416,7 @@ function jgSnapshot(root){
 function jgPatchBoard(root){
  const old=root?.jgBoard;
  if(!old||old.game!==E||old.side!==xl()||E.watching||E.over||E.undoPending||E.undoBusy||
-    E.anim?.film||E.anim?.cap||!old.svg.isConnected||old.svg.dataset.surface!==jgStyle||
+    E.anim?.film||E.anim?.rewind||E.anim?.cap||!old.svg.isConnected||old.svg.dataset.surface!==jgStyle||
     old.tiles.length!==90||root.querySelector('.bd-undo-request,.jg-filming'))return false;
  const {svg,tiles}=old,changed=old.state!==E.s;
  if(!changed&&old.sel===E.sel)return false;
@@ -2339,7 +2502,7 @@ let jgReviewLoader,jgReviewAttempt=0;
 function jgLoadReview(){
  if(!jgReviewLoader){
   const suffix=jgReviewAttempt?'&retry='+jgReviewAttempt:'';
-  jgReviewLoader=import('/games/janggi/review.mjs?v=20270102-jg27'+suffix).catch(error=>{
+  jgReviewLoader=import('/games/janggi/review.mjs?v=20270102-jg28'+suffix).catch(error=>{
    jgReviewLoader=null;jgReviewAttempt++;throw error;
   });
  }
@@ -2349,17 +2512,32 @@ function jgArchiveCurrent(){
  if(!E||E.kind!=='janggi'||!E.over||E.reviewArchive||E.replayArchived)return;
  const record={at:Date.now(),mode:E.mode,me:E.me,level:E.level,grade:E.grade,layout:E.layout,watching:!!E.watching,
   moves:E.moves.slice(),over:{...E.over},names:Op()};
- try{localStorage.setItem(jgReplayStorageKey(),JSON.stringify([record,...jgRecentReplays()].slice(0,10)));E.replayArchived=true}
+ const prior=jgRecentReplays();
+ if(E.mode==='online'&&E.online?.id){
+  // Multiple tabs, late responses and a reopened room all refer to one
+  // completed game. Do not coalesce two different rooms with the same moves.
+  record.roomId=E.online.id;
+  if(prior.some(item=>item.mode==='online'&&item.roomId===record.roomId)){
+   E.replayArchived=true;return;
+  }
+ }
+ try{localStorage.setItem(jgReplayStorageKey(),JSON.stringify([record,...prior].slice(0,10)));E.replayArchived=true}
  catch(error){console.warn('장기 기보를 이 기기에 저장하지 못했어요',error)}
 }
-function jgReplayReason(){
+function jgReplayReason(onResult=false){
  const result=E.over||{},names=E.archiveNames||Op(),winner=names[result.result]||Xe.janggi.side[result.result]||'';
  const score=result.reason==='points'?(result.points||{c:Fn(E.s.b,'c'),h:Fn(E.s.b,'h')}):null;
- const why=result.reason==='checkmate'?'외통 · 장군을 피할 수 있는 수가 없어요':
+ const verdict=result.result==='draw'?'무승부':winner==='나'&&E.me===result.result?'내가 이겼어요':`${winner} 승리`;
+ if(result.reason==='checkmate'){
+  const trapped=result.result==='c'?'한은':'초는';
+  return verdict+(onResult?'\n':' · 외통 · ')+trapped+' 장군을 피할 길이 없어요.';
+ }
+ if(result.reason==='bikjang')return '같은 빅장 3회로 무승부';
+ const why=
   result.reason==='points'?`점수 판정 · 초 ${score.c}점 / 한 ${score.h}점`:
-  result.reason==='bikjang'?'빅장 3회로 무승부':result.reason==='resign'?'기권':result.reason==='repetition'?'반복 수':
+  result.reason==='resign'?'기권':result.reason==='repetition'?'반복 수':
   result.reason?Lp[result.reason]||'결과 사유 미확인':'결과 사유 미확인';
- return`${result.result==='draw'?'무승부':`${winner} 승리`} · ${why}`;
+ return`${verdict} · ${why}`;
 }
 function jgMoveText(state,move,index){
  const side=state.t,party=Xe.janggi.side[side];
@@ -2387,13 +2565,29 @@ function jgReplayBoard(){
    .replaceAll('role="button"','role="img"').replaceAll('tabindex="0"','tabindex="-1"');
  }finally{Object.assign(E,saved)}
 }
+// Read the same move list used for the board, including the actual initial layout.
+function jgReviewCut(session,step){
+ if(!session?.over||session.kind!=='janggi'||!Number.isInteger(step)||step<1||step>session.moves.length)return;
+ const prior=y2('janggi',session.moves.slice(0,step-1),session.layout||{});
+ if(prior.bad)return;
+ const move=session.moves[step-1],state=prior.s;
+ let cue='';
+ if(!move.pass&&(typeof qt==='undefined'||!qt)){
+  const next=Mp(ca(state,move));
+  cue=next.reason==='checkmate'?'외통':hl(state)?'멍군':next.check?'장군':state.b[move.t]?'잡기':'';
+ }
+ return {state,move,cue};
+}
 function jgReplayMarkup(){
  const step=E.reviewStep,total=E.moves.length,names=E.archiveNames||Op();
  const note=E.reviewCache?.get(step);
- const active=step?'실전 · '+jgMoveText(y2('janggi',E.moves.slice(0,step-1),E.layout||{}).s,E.moves[step-1],step-1):'초기 배치';
+ const cut=jgReviewCut(E,step);
+ const active=cut?'실전 · '+jgMoveText(cut.state,cut.move,step-1):'초기 배치';
+ const reel=cut?.cue?'<button type="button" class="btn sm" data-act="jg-review-scene">▶ '+cut.cue+' 연출</button>':'';
  const analysis=note?'<div class="jg-comparison jg-explained" role="status">'+
   '<strong>'+w(note.estimate)+'</strong><p>'+w(note.why)+'</p></div>':
-  '<button class="btn sm" data-act="bd-review-ai">이 수 AI 분석</button><p class="jg-comparison" role="status"></p>';
+  '<p class="jg-comparison" role="status"></p>';
+ const actions=reel+(!note?'<button class="btn sm" data-act="bd-review-ai">이 수 AI 분석</button>':'');
  const player=(key,side)=>!names[key]||names[key]===side?side:w(names[key])+' ('+side+')';
  return`<div id="bd-root" class="bd-root jg-review" data-world-board="janggi"><div class="mhead"><h3>🀄 장기 기보 · 복기</h3><button class="btn sm ghost" data-act="bd-review-back">돌아가기</button></div>
  <div class="jg-review-board">${jgReplayBoard()}</div>
@@ -2402,7 +2596,7 @@ function jgReplayMarkup(){
  <p class="jg-review-players"><span>${player('c','초')}</span> · <span>${player('h','한')}</span></p>
  <p class="jg-review-current"><strong>${step} / ${total}수</strong> ${w(active)}</p>
  <div class="jg-review-controls"><button class="btn sm" data-act="bd-review-step" data-i="0"${step===0?' disabled':''}>처음</button><button class="btn sm" data-act="bd-review-step" data-i="${step-1}"${step===0?' disabled':''}>◀ 이전</button><button class="btn sm" data-act="bd-review-step" data-i="${step+1}"${step===total?' disabled':''}>다음 ▶</button><button class="btn sm" data-act="bd-review-step" data-i="${total}"${step===total?' disabled':''}>끝</button></div>
- ${step?analysis:''}
+ ${step?(actions?'<div class="jg-review-tools">'+actions+'</div>':'')+analysis:''}
  <div class="jg-review-moves" role="group" aria-label="장기 수순 목록"><button type="button" data-act="bd-review-step" data-i="0" aria-pressed="${step===0}" class="jg-review-move${step===0?' on':''}">0 · 처음 배치</button>${jgReplayMoves()}</div>
  <p class="note">수를 누르면 그때의 장기판으로 돌아가요. 최근 10판은 이 기기에 저장돼요.</p></div></div>`;
 }
@@ -2425,6 +2619,60 @@ function jgOpenSavedReplay(index){
  if(record.mode==='online')E.online={p1n:record.names?.c,p2n:record.names?.h};
  Je();
 }
+function jgGradeEligible(game){
+ return game?.kind==='janggi'&&game.mode==='ai'&&!game.watching&&!game.reviewArchive&&!game.hints&&
+  typeof jgSessions!=='undefined'&&!!jgSessions&&Number.isInteger(game.grade)&&jgSessions.gradeLevel(game.grade)===game.level;
+}
+function jgGradeReceipt(game){
+ if(!jgGradeEligible(game)||game.owner!==jgOwner())return '';
+ const record=game.gradeRecord;
+ if(!record)return game.owner?'급수 기록을 저장하고 있어요…':'';
+ if(record.local===false)return '이 기기에 급수를 저장할 수 없어요.';
+ if(record.counted===false)return '급수 변동 없음';
+ return jgSessions.gradeReceipt(record);
+}
+function jgGradeExtras(game){
+ if(!jgGradeEligible(game))return '';
+ return '<p class="jg-grade-receipt" role="status" data-jg-grade-receipt>'+w(jgGradeReceipt(game))+'</p>';
+}
+function jgGuestGrade(game,winner){
+ if(!jgGradeEligible(game)||game.owner||jgOwner()||game.gradeRecord||!winner)return;
+ game.gradeRecord=jgSessions.saveGuestGrade(game.grade,winner==='draw'?'draw':winner===game.me?'win':'loss');
+}
+function jgUpdateReceipt(session){
+ if(E!==session||!session.over||!jgGradeEligible(session)||session.owner!==jgOwner()||session.closing)return;
+ const receipt=document.querySelector('#bd-root [data-jg-grade-receipt]');
+ if(!receipt)return;
+ receipt.textContent=jgGradeReceipt(session);
+ const change=session.gradeRecord?.change;
+ if(!change||change.revision!==session.gradeRecord.progress.revision)return;
+ const up=change.to>change.from;
+ receipt.dataset.change=up?'up':'down';
+ // A trial opens sign-in 1.6 s after the result. Show the new rank
+ // immediately, without a long modal in front of the score or replay.
+ if(!session.owner&&window.OjjudaGuestAccess?.isGuest?.()){
+  const extra=receipt.closest('.game-result-extra');
+  const actions=extra?.parentElement.querySelector(':scope > .game-result-actions');
+  if(actions)actions.before(extra);
+  if(!qt&&jgGradeFilms&&!document.hidden){
+   const greeting=document.createElement('strong');
+   greeting.textContent=up?'승급을 축하해요!':'다음 판도 함께해요!';
+   receipt.classList.add('jg-trial-award');
+   receipt.prepend(greeting);
+  }
+  return;
+ }
+ if(session.gradeShown||qt||!jgGradeFilms||document.hidden)return;
+ session.gradeShown=true;
+ const current=()=>E===session&&!session.closing&&session.owner===jgOwner()&&receipt.isConnected&&
+  !document.hidden&&!Number.isInteger(session.reviewStep);
+ import('/games/janggi/grade-scene.mjs?v=20270102-jg28').then(module=>{
+  if(current())module.present(receipt,{
+   up,side:session.me,from:jgSessions.gradeText(change.from),to:jgSessions.gradeText(change.to),
+   surface:jgStyle,pace:jgPace,current,sound:jgCeremonySound(),instant:change.instant===true
+  });
+ }).catch(()=>{}); // The result and controls always stand on their own.
+}
 function jgStreakReceipt(session){
  const streak=session.streakRound?.streak;
  if(!streak||session.owner!==D.user?.id)return '';
@@ -2435,8 +2683,9 @@ function worldBoardResultMarkup(){
  const result=E.over,draw=result.result==='draw',won=!draw&&(E.mode==='local'||result.result===E.me),names=Op();
  const title=E.kind!=='janggi'?undefined:draw?'무승부':result.reason==='checkmate'?'외통!':
   E.watching||E.mode==='local'?'대국 종료':won?'승리':'패배';
- const metric=E.kind==='janggi'&&typeof jgReplayReason==='function'?jgReplayReason():draw?(result.reason==='bikjang'?'같은 빅장 3회':''):E.mode==='local'?`${names[result.result]||ze().side[result.result]} 승리`:result.reason==='checkmate'?(E.kind==='chess'?'체크메이트':'외통'):'';
- return `<div id="bd-root" class="bd-root bd-result-root" data-world-board="${E.kind}"${E.kind==="janggi"&&result.reason==="checkmate"?' data-ending="checkmate"':""}>${worldGameResultMarkup({game:E.kind,title,outcome:draw?'draw':E.watching?'complete':won?'success':'failure',metric,key:worldGameResultKey(E,'end'),extra:E.kind==='janggi'&&E.streakRound&&!E.reviewArchive?`<p data-jg-streak-receipt role="status">${w(jgStreakReceipt(E))}</p>`:'',actions:`${E.kind==='janggi'?'<div><button class="btn" data-act="bd-review-open">기보 보기</button></div>':''}<div class="game-result-navigation"><button class="btn" data-act="close" data-game-result-action="exit">나가기</button><button class="btn pri" data-act="bd-again" data-game-result-action="primary" data-game-result-play>${E.mode==='online'?'목록으로':'계속하기'}</button></div>`})}</div>`;
+ const metric=E.kind==='janggi'&&typeof jgReplayReason==='function'?jgReplayReason(true):draw?(result.reason==='bikjang'?'같은 빅장 3회':''):E.mode==='local'?`${names[result.result]||ze().side[result.result]} 승리`:result.reason==='checkmate'?(E.kind==='chess'?'체크메이트':'외통'):'';
+ return `<div id="bd-root" class="bd-root bd-result-root" data-world-board="${E.kind}"${E.kind==="janggi"&&result.reason==="checkmate"?' data-ending="checkmate"':""}>${worldGameResultMarkup({game:E.kind,title,outcome:draw?'draw':E.watching?'complete':won?'success':'failure',metric,key:worldGameResultKey(E,'end'),extra:E.kind==='janggi'&&!E.reviewArchive?
+    (typeof jgGradeExtras==='function'?jgGradeExtras(E):'')+(E.streakRound?`<p data-jg-streak-receipt role="status">${w(jgStreakReceipt(E))}</p>`:''):'',actions:`${E.kind==='janggi'?'<div><button class="btn" data-act="bd-review-open">기보 보기</button></div>':''}<div class="game-result-navigation"><button class="btn" data-act="close" data-game-result-action="exit">나가기</button><button class="btn pri" data-act="bd-again" data-game-result-action="primary" data-game-result-play>${E.mode==='online'?'목록으로':'계속하기'}</button></div>`})}</div>`;
 }
 var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{w:"♘",b:"♞"}};function qp(){if(E.over&&!E.anim?.film)return worldBoardResultMarkup();let t=ze(),e=Op(),o=xl(),r=da(o),a=E.st||{},i=E.watching?"AI 관전":E.mode==="ai"?"컴퓨터와":E.mode==="local"?(E.kind==="janggi"?"같은 기기":"같은 폰에서 둘이"):"온라인",l=d=>`<div class="bd-who${!E.over&&E.s.t===d?" on":""}"><span class="bd-dot" style="background:${E.kind==="chess"?d==="w"?"#FFFFFF":"#2E2E3A":Ip[d]}"></span><b>${w(e[d])}</b>${E.kind==="janggi"&&(E.watching||e[d]===t.side[d])?"":`<span class="note">${t.side[d]}</span>`}${!E.watching&&(E.mode!=="ai"||d===E.me)?`<span class="note">무르기 ${bU(d)}회 남음</span>`:""}${m2(d)}${E.kind==="janggi"?jgPlayerInfo(d):""}</div>`,s=[];E.over?s.push(`<button class="btn sm pri" data-act="bd-again">${E.mode==="online"?"목록으로":"새 판"}</button>`):(s.push(`<button class="btn sm" data-act="bd-undo"${vU()?"":" disabled"}>무르기</button>`),E.kind==="janggi"&&s.push(`<button class="btn sm" data-act="bd-pass"${$l()&&Za(E.s)?"":" disabled"}>한 수 쉬기</button>`),s.push(`<button class="btn sm ghost danger" data-act="bd-resign"${E.thinking||E.kind==="janggi"&&(E.online?.moveBusy||E.online?.syncing)?" disabled":""}>기권</button>`));let u=E.mode==="online"&&E.online?.undoRequestedBy?{by:E.online.undoRequestedBy===E.online.p1?t.first:t.second,mine:E.online.undoRequestedBy===D.user?.id}:E.mode==="local"?E.undoPending:null,n=u?`<div class="bd-undo-request" role="status"><span>${E.mode==="online"&&u.mine?"무르기를 요청했어요. 상대의 답을 기다려요.":`${t.side[u.by]}의 무르기 요청이에요. 상대가 결정해 주세요.`}</span>${E.mode==="online"&&u.mine?`<button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>요청 취소</button>`:`<span class="row"><button class="btn sm pri" data-act="bd-undo-answer" data-accept="1"${E.undoBusy?" disabled":""}>승인</button><button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>거부</button></span>`}</div>`:"";let c=E.promo?`<div class="bd-promo" role="dialog" aria-label="승진할 말 고르기"><p>폰이 끝까지 왔어요! 무엇으로 바꿀까요?</p><div class="row">${[["q","퀸"],["r","룩"],["b","비숍"],["n","나이트"]].map(([d,p])=>`<button class="btn" data-act="bd-promo" data-p="${d}"><span class="bd-glyph" aria-hidden="true">${cPromoGlyph[d]?.[E.s.t]||d.toUpperCase()}</span> ${p}</button>`).join("")}</div></div>`:"";return`<div id="bd-root" class="bd-root" data-world-board="${E.kind}" data-music-game="${E.kind}"><div class="mhead"><h3>${t.emoji} ${t.name}${E.kind==="janggi"?`<span class="jg-mode">${i}</span>`:` · ${i}`}${worldArcadeCaption(E.online?.id)}</h3><span class="bd-headbtns"><button type="button" data-arcade-music-toggle data-compact class="btn sm ghost" aria-label="배경음악 켜기·끄기">♫</button>${E.kind==="janggi"?`<select class="btn sm ghost jg-turn-view" aria-label="장기판 시점과 소재 바꾸기" ${E.over?"disabled":""}>${jgOptions(true)}</select>`:""}${Wi()?`<button class="btn sm ghost" data-act="bd-sound" aria-label="효과음 켜기·끄기">${Wr()}</button>`:""}<button class="btn sm ghost" data-act="close">닫기</button></span></div>
     <div class="bd-match"><div class="bd-table">${l(r)}<div class="bd-play"><div class="bd-wrap">${E.kind==="chess"?c2():p2()}${c}</div></div>${l(o)}</div><div class="bd-tools">
@@ -2530,6 +2779,11 @@ function Je(){
    if(notice&&/^(상대가 )?무르기를 /.test(notice.textContent))notice.classList.remove('show');
   }
   jgArchiveCurrent();
+  // Save a completed guest round before its optional film. Closing the
+  // tab during the retreat must not throw away a promotion.
+  if(E.kind==='janggi'&&!E.owner&&E.anim?.film&&!E.watching&&typeof jgGuestGrade==='function'){
+   jgGuestGrade(E,E.over.result);
+  }
   if(E.owner||!E.anim?.film){
    if(!E.watching)void savePracticeStreak(E,E.over.result);
    else if(!E.owner)window.OjjudaGuestAccess?.finished();
@@ -2560,12 +2814,45 @@ function Je(){
  fitWorldBoardScreen();u2();
  if(E.kind==='janggi'){jgProjectBoard(document.querySelector('#bd-root .bd-svg'),E.anim);jgKeyboard(document.querySelector('#bd-root .bd-play'));
   if(typeof jgSnapshot==='function')jgSnapshot(document.getElementById('bd-root'));
+  if(E.over&&typeof jgUpdateReceipt==='function')jgUpdateReceipt(E);
  }
 }
 var wn=520;
 function jgMoveDuration(move){
  const [fx,fy]=kn(move.f),[tx,ty]=kn(move.t);
  return Math.min(820, 460 + 60 * Math.hypot(tx-fx, ty-fy));
+}
+// An undo changes the authoritative position once. The tape only owns the
+// picture and the short effects source, never the rules or the undo quota.
+function jgPrepareRewind(previous){
+ if(!previous||qt||document.hidden||!jgSessions?.rewindPlan)return;
+ const game=E;
+ try{
+  const tape=jgSessions.rewindPlan(game,previous,Xe.janggi,jgPace);
+  if(!tape)return;
+  tape.endsAt=performance.now()+tape.duration;
+  tape.cancel=()=>{
+   tape.endsAt=0;
+   tape.detach?.();tape.detach=null;
+   try{tape.silence?.()}catch{}
+   tape.silence=null;
+  };
+  tape.skip=()=>{
+   tape.cancel();
+   if(game!==E||game.anim!==tape)return;
+   game.anim=null;
+   const svg=document.querySelector('#bd-root .bd-play .bd-svg');
+   if(svg&&!game.noProjection)jgProjectBoard(svg,null);
+  };
+  game.anim=tape;
+ }catch{game.anim=null}
+}
+function jgShowRewind(svg,tape){
+ try{
+  const sound=jgCeremonySound();
+  if(sound)sound.sample=Ra.janggi;
+  jgSessions.showRewind(svg,tape,sound,tape.skip);
+ }catch{tape.skip()}
 }
 function jgAnimateMove(motion,svg){
  const now=performance.now();
@@ -2583,7 +2870,7 @@ function jgAnimateMove(motion,svg){
  // Keep the moving stone above the other pieces, below the tap targets.
  const destinations=svg.getElementsByClassName?.('jg-destinations')[0];
  svg.insertBefore(piece.parentNode,destinations||svg.querySelector('[data-act="bd-sq"]'));
- const timing={duration:motion.duration,delay:-elapsed,fill:'both'};
+ const timing={duration:motion.film?.action||motion.duration,delay:-elapsed,fill:'both'};
  piece.animate([{transform:`translate(${dx}px, ${dy}px)`},
   {offset:.48,transform:`translate(${dx*.49}px, ${dy*.49-4}px) scale(1.038)`},
   {offset:.83,transform:'translate(0px, 0px) scale(.978)'},{transform:'translate(0px, 0px)'}],
@@ -2593,10 +2880,16 @@ function jgAnimateMove(motion,svg){
 function u2(){let t=E&&E.anim;
  if(E?.kind==='janggi'){
   const svg=t&&!qt&&document.querySelector('#bd-root .bd-play .bd-svg');
-  if(svg)jgAnimateMove(t,svg);
+  if(svg&&t.rewind)jgShowRewind(svg,t);
+  else if(svg)jgAnimateMove(t,svg);
   return;
  }
-if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");if(e)for(let o of t.moves){let r=e.querySelector(`.bd-pc[data-sq="${o.t}"]`),a=e.querySelector(`[data-act="bd-sq"][data-i="${o.f}"]`),i=e.querySelector(`[data-act="bd-sq"][data-i="${o.t}"]`);if(!r||!a||!i)continue;let l=h=>h.tagName==="circle"?[+h.getAttribute("cx"),+h.getAttribute("cy")]:[+h.getAttribute("x")+ +h.getAttribute("width")/2,+h.getAttribute("y")+ +h.getAttribute("height")/2],[s,c]=l(a),[d,p]=l(i),f=s-d,m=c-p;r.animate&&r.animate([{transform:`translate(${f}px, ${m}px) scale(1)`},{transform:`translate(${f*.45}px, ${m*.45}px) scale(1.12)`,offset:.5},{transform:"translate(0px, 0px) scale(1)"}],{duration:wn,easing:"cubic-bezier(.45,.05,.3,1)"})}}function Ka(t,e){if(!e&&E.kind==="janggi"&&jgRepeats(E.s,t)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}let o=ze();if(E.anim?.film)jgStopMotion(E);E.anim=null;if(E.hist.push({s:E.s,last:E.last,moves:E.moves.slice()}),!t.pass){let r=[{f:t.f,t:t.t}];E.kind==="chess"&&t.k&&r.push({f:t.f+3,t:t.f+1}),E.kind==="chess"&&t.q&&r.push({f:t.f-4,t:t.f-1});let a=E.kind==="chess"&&t.e?t.t+(E.s.t==="w"?8:-8):t.t;E.anim={moves:r,cap:E.s.b[a]?{sq:a,p:E.s.b[a]}:null};if(E.kind==="janggi")E.anim.duration=jgMoveDuration(t),E.anim.stone=E.s.b[t.f],E.anim.escaped=E.st?.check}E.s=o.apply(E.s,t),E.last=t,E.moves.push(t.pass?{pass:1}:E.kind==="chess"?{f:t.f,t:t.t,...t.p?{p:t.p}:{}}:{f:t.f,t:t.t}),E.sel=-1,E.targets=[],E.promo=null,pa();{
+if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");if(e)for(let o of t.moves){let r=e.querySelector(`.bd-pc[data-sq="${o.t}"]`),a=e.querySelector(`[data-act="bd-sq"][data-i="${o.f}"]`),i=e.querySelector(`[data-act="bd-sq"][data-i="${o.t}"]`);if(!r||!a||!i)continue;let l=h=>h.tagName==="circle"?[+h.getAttribute("cx"),+h.getAttribute("cy")]:[+h.getAttribute("x")+ +h.getAttribute("width")/2,+h.getAttribute("y")+ +h.getAttribute("height")/2],[s,c]=l(a),[d,p]=l(i),f=s-d,m=c-p;r.animate&&r.animate([{transform:`translate(${f}px, ${m}px) scale(1)`},{transform:`translate(${f*.45}px, ${m*.45}px) scale(1.12)`,offset:.5},{transform:"translate(0px, 0px) scale(1)"}],{duration:wn,easing:"cubic-bezier(.45,.05,.3,1)"})}}function Ka(t,e){if(!e&&E.kind==="janggi"&&jgRepeats(E.s,t)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}let o=ze();if(E.anim?.film||E.anim?.rewind)jgStopMotion(E);E.anim=null;if(E.hist.push({s:E.s,last:E.last,moves:E.moves.slice()}),!t.pass){let r=[{f:t.f,t:t.t}];E.kind==="chess"&&t.k&&r.push({f:t.f+3,t:t.f+1}),E.kind==="chess"&&t.q&&r.push({f:t.f-4,t:t.f-1});let a=E.kind==="chess"&&t.e?t.t+(E.s.t==="w"?8:-8):t.t;E.anim={moves:r,cap:E.s.b[a]?{sq:a,p:E.s.b[a]}:null};if(E.kind==="janggi")E.anim.duration=jgMoveDuration(t),E.anim.stone=E.s.b[t.f],E.anim.escaped=E.st?.check}E.s=o.apply(E.s,t),E.last=t,E.moves.push(t.pass?{pass:1}:E.kind==="chess"?{f:t.f,t:t.t,...t.p?{p:t.p}:{}}:{f:t.f,t:t.t}),E.sel=-1,E.targets=[],E.promo=null,pa();
+ // Only the last online Janggi turn needs a commit before playing its
+ // effects. A rejected move must never announce a victory or a retreat.
+ if(E.kind!=='janggi'||E.mode!=='online'||e||!E.over)worldBoardMoveEffects(t);
+ E.mode==="online"&&!e&&$2(E.moves[E.moves.length-1],E.moves.length-1),E.over&&E.mode==="online"&&F2(),Je(),E.mode==="ai"&&!E.over&&E.s.t!==E.me&&Fl()}
+function worldBoardMoveEffects(t){
  if(E.kind==='janggi'&&E.anim&&typeof jgPrepareFilm==='function')jgPrepareFilm(E);
  let r=qt?0:(E.anim?.film?.contact??(E.anim?.duration||wn)*.8)/1e3;
  if(E.kind==='janggi'&&E.anim?.cap&&!qt){
@@ -2604,7 +2897,8 @@ if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");
  setTimeout(()=>{if(E===current&&E.anim===land&&document.visibilityState==='visible')navigator.vibrate?.(14)},r*1000)
 }
 t.pass||(E.kind==='janggi'&&jgImpact(E.anim?.stone,r,!!E.anim?.cap,E.anim?.escaped)!==false)||(E.anim&&E.anim.cap?gt.capture(E.kind,r):gt.place(E.kind,r)),E.kind!=="janggi"&&E.st&&E.st.check&&!E.over&&gt.check(r+.12);const endingSession=E;E.over&&setTimeout(()=>{if(endingSession.kind==="janggi"&&E!==endingSession)return;let a=E&&E.over;if(a&&E.kind==='janggi'){jgResultSound(E);return}
-a&&(a.result==="draw"?gt.lose():E.mode==="local"||a.result===E.me?gt.win():gt.lose())},(E.anim?.duration||wn)+100)}E.mode==="online"&&!e&&$2(E.moves[E.moves.length-1],E.moves.length-1),E.over&&E.mode==="online"&&F2(),Je(),E.mode==="ai"&&!E.over&&E.s.t!==E.me&&Fl()}function h2(){let t=document.querySelector("#bd-root .bd-status");t&&(t.textContent=Pp()),document.querySelectorAll('#bd-root [data-act="bd-undo"], #bd-root [data-act="bd-resign"], #bd-root [data-act="bd-pass"]').forEach(e=>{e.disabled=E.thinking||e.disabled})}function Fl(){
+a&&(a.result==="draw"?gt.lose():E.mode==="local"||a.result===E.me?gt.win():gt.lose())},(E.anim?.duration||wn)+100)}
+function h2(){let t=document.querySelector("#bd-root .bd-status");t&&(t.textContent=Pp()),document.querySelectorAll('#bd-root [data-act="bd-undo"], #bd-root [data-act="bd-resign"], #bd-root [data-act="bd-pass"]').forEach(e=>{e.disabled=E.thinking||e.disabled})}function Fl(){
  E.thinking = true;
  h2();
  const session = E, position = session.s;
@@ -2670,10 +2964,14 @@ function g2(t){if(!E||E.watching||E.over||E.promo||E.thinking)return;
 if(E.kind==='janggi'&&E.anim?.film&&E.anim.endsAt>performance.now())return;if(!$l()){M(E.kind==="janggi"&&E.mode==="online"&&!E.online?.layoutReady?"양쪽 배치가 정해지길 기다려 주세요":E.mode==="online"?"상대가 둘 차례예요":"컴퓨터가 둘 차례예요");return}let e=ze(),o=E.s.b[t],r=o&&(E.kind==="chess"?o===o.toUpperCase()?"w":"b":ue(o))===E.s.t;if(E.kind==="janggi"&&E.sel>=0&&jgRepeats(E.s,{f:E.sel,t})&&Dp(E.s,{f:E.sel,t},true)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}if(E.sel>=0&&E.targets.includes(t)){let a=(E.st&&E.st.moves?E.st.moves:e.moves(E.s)).filter(i=>i.f===E.sel&&i.t===t);if(E.kind==="chess"&&a.length>1){E.promo={f:E.sel,t},Je();return}if(a[0]){Ka(a[0]);return}}r?E.sel===t?(E.sel=-1,E.targets=[]):(E.kind==="janggi"?jgSound("select",{stone:o}):gt.select(),E.sel=t,E.targets=[...new Set((E.st&&E.st.moves?E.st.moves:e.moves(E.s)).filter(a=>a.f===t).map(a=>a.t))]):(E.sel=-1,E.targets=[]),Je()}function zp(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;E=jp(t,e,o),pa(),Je(),e==="ai"&&E.s.t!==E.me&&Fl()}function b2(t){let e=Xe[t.kind];return t.p1===D.user.id?e.first:e.second}function y2(t,e,l){let o=Xe[t],r=o.init(l||{}),a=null;for(let i of e){let l=o.find(r,i,true);if(!l)return{bad:!0,s:r,last:a};r=o.apply(r,l),a=l}return{s:r,last:a}}function kl(t){let l=t.kind==="janggi"?t.janggi_layout||{}:{},e=y2(t.kind,t.moves||[],l);E=jp(t.kind,"online",{me:b2(t),layout:l,online:{id:t.id,p1:t.p1,p2:t.p2,p1n:worldComputerName(t,'p1'),p2n:worldComputerName(t,'p2'),computerSeats:t.computer_seats||[],status:t.status,layoutReady:t.kind!=="janggi"||jgReady(l),undoRequestedBy:t.undo_requested_by||null,undoRequestedPly:t.undo_requested_ply??null,undoP1Count:Number(t.undo_p1_count)||0,undoP2Count:Number(t.undo_p2_count)||0,updatedAt:t.updated_at||null}}),E.s=e.s,E.last=e.last,E.moves=(t.moves||[]).slice(),pa(),t.status==="done"&&(E.over=Np(t)),e.bad&&M("상대의 수를 확인하지 못했어요. 판을 다시 불러와 주세요"),dt(),Je(),cn(t.id,x2,()=>!!document.getElementById("bd-root")&&E&&E.mode==="online"&&!E.over,t)}function Np(t){let e=Xe[t.kind];return{over:!0,result:t.result==="draw"?"draw":t.result==="p1"?e.first:e.second,reason:t.reason||""}}function aU(t){let e=String(t||"").match(/^(.+?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/);return e?Date.parse(e[1]+e[3])*1e3+Number((e[2]||"").padEnd(6,"0").slice(0,6)):Date.parse(t)*1e3}
 function x2(t){if(!E||E.mode!=="online"||E.online.id!==t.id)return;let e=t.moves||[],o=E.online,r=Number(t.undo_p1_count)||0,a=Number(t.undo_p2_count)||0,i=(o.undoP1Count||0)+(o.undoP2Count||0),l=r+a;
 if(l<i||o.updatedAt&&t.updated_at&&aU(t.updated_at)<aU(o.updatedAt))return;
-if(E.kind==="janggi"&&o.syncing&&!o.moveBusy){jgRestoreServerGame(t);return}
-let s=o.undoRequestedBy===D.user?.id,f=o.undoRequestedBy,c=t.undo_requested_by||null,d=JSON.stringify(o.computerSeats||[])!==JSON.stringify(t.computer_seats||[]);o.computerSeats=t.computer_seats||[];o.p1n=worldComputerName(t,'p1');o.p2n=worldComputerName(t,'p2');
+const acknowledged=E.kind==="janggi"&&o.confirmMove?.(t);
+if(acknowledged)o.syncing=false;
+else if(E.kind==="janggi"&&(o.syncing&&!o.moveBusy||o.confirmMove&&(t.status==="done"||l>i||e.length>=E.moves.length))){
+ jgRestoreServerGame(t);return;
+}
+let s=o.undoRequestedBy===D.user?.id,f=o.undoRequestedBy,c=t.undo_requested_by||null,d=acknowledged||JSON.stringify(o.computerSeats||[])!==JSON.stringify(t.computer_seats||[]);o.computerSeats=t.computer_seats||[];o.p1n=worldComputerName(t,'p1');o.p2n=worldComputerName(t,'p2');
 if(E.kind==="janggi"){let n=t.janggi_layout||{},f={c:jgLayout(n.c,"c"),h:jgLayout(n.h,"h")},p=jgReady(n);if(!E.moves.length&&(E.layout.c!==f.c||E.layout.h!==f.h))E.layout=f,E.s=vp(f),E.sel=-1,E.targets=[],pa(),d=!0;o.layoutReady!==p&&(o.layoutReady=p,d=!0)}
-if(l>i){let n=y2(E.kind,e,E.layout||{});if(n.bad){M("무르기 뒤 판을 확인하지 못했어요. 다시 열어 주세요");return}if(E.kind==="janggi")jgStopMotion(E);E.s=n.s,E.last=n.last,E.moves=e.slice(),E.hist=[],E.sel=-1,E.targets=[],E.promo=null,E.anim=null,E.over=null,pa(),d=!0}
+if(l>i){let n=y2(E.kind,e,E.layout||{});if(n.bad){M("무르기 뒤 판을 확인하지 못했어요. 다시 열어 주세요");return}const previous=E.kind==="janggi"?{s:E.s,moves:E.moves}:null;if(previous)jgStopMotion(E);E.s=n.s,E.last=n.last,E.moves=e.slice(),E.hist=[],E.sel=-1,E.targets=[],E.promo=null,E.anim=null,E.over=null,pa(),d=!0;if(previous&&t.status!=='done'&&typeof jgPrepareRewind==='function')jgPrepareRewind(previous)}
 else if(e.length>E.moves.length){let n=ze();for(let f of e.slice(E.moves.length)){let p=n.find(E.s,f,true);if(!p){M("상대의 수가 규칙에 맞지 않아요");break}Ka(p,!0)}}
 o.undoP1Count=r,o.undoP2Count=a,o.undoRequestedBy=c,o.undoRequestedPly=t.undo_requested_ply??null,o.updatedAt=t.updated_at||o.updatedAt;
 if(s&&!c&&!(E.kind==="janggi"&&t.status==="done"))M(l>i?"상대가 무르기를 승인했어요":"상대가 무르기를 거부했어요. 대국을 계속해 주세요");
@@ -2748,26 +3046,64 @@ async function jgOnlineResign(game){
 function jgSubmitMove(game,move,ply){
  const online=game.online,owner=D.user?.id,client=S;
  const current=()=>E===game&&D.online&&D.user?.id===owner&&S===client&&!game.closing;
- const predicted=game.over;
- if(predicted)game.over=null;
+ const predicted=game.over,finishingMotion=predicted&&game.anim;
+ const expected=!predicted?null:predicted.result==='draw'?'draw':predicted.result==='c'?'p1':'p2';
+ if(predicted){game.over=null;game.anim=null}
+ const finish=()=>{
+  if(!predicted||game.over)return;
+  game.over=predicted;
+  if(!document.hidden){
+   game.anim=finishingMotion;
+   worldBoardMoveEffects(move);
+   if(!game.anim?.film)jgResultSound(game);
+  }
+ };
  online.moveBusy=true;
+ // Realtime and the HTTP reply are independent. A row with the complete
+ // submitted line can arrive first, including an opponent's next move.
+ // Never use a stale row or an earlier game with the same ply as a receipt.
+ let committed=false,settle;
+ const delivered=new Promise(resolve=>{settle=resolve});
+ const prefix=game.moves.slice(0,ply+1);
+ const sameMove=(a,b)=>!!b&&(a.pass?!!b.pass:!b.pass&&a.f===b.f&&a.t===b.t);
+ const confirm=row=>{
+  if(!current()||row.id!==online.id||row.kind!=='janggi'||row.p1!==online.p1||row.p2!==online.p2||
+     !['playing','done'].includes(row.status)||!Array.isArray(row.moves)||
+     (Number(row.undo_p1_count)||0)!==(online.undoP1Count||0)||
+     (Number(row.undo_p2_count)||0)!==(online.undoP2Count||0)||
+     row.janggi_layout?.c!==game.layout.c||row.janggi_layout?.h!==game.layout.h||
+     predicted&&(row.status!=='done'||row.result!==expected||row.reason!==predicted.reason)||
+     prefix.length!==ply+1||!prefix.every((m,i)=>sameMove(m,row.moves[i])))return false;
+  committed=true;
+  finish();
+  online.confirmMove=null;
+  settle({error:null});
+  return true;
+ };
+ online.confirmMove=confirm;
  const request=verifiedGameCall('game_move',{p_id:online.id,p_ply:ply,p_move:move});
  let timeout;
  game.pendingAction=(async()=>{
   try{
-   const result=await Promise.race([request,new Promise((_,reject)=>{
+   const result=await Promise.race([request,delivered,new Promise((_,reject)=>{
     timeout=setTimeout(()=>reject(Error('janggi_move_timeout')),12000);
    })]);
-   if(result.error)throw result.error;
    if(!current())return;
+   if(!committed){
+    if(result.error)throw result.error;
+    if(!result.data?.ok||!sameMove(move,result.data.move)||result.data.result!==expected)
+     throw Error('janggi_move_receipt');
+   }
    online.moveBusy=false;
-   if(predicted&&!game.over)game.over=predicted;
-   if(game.over&&!game.anim?.film)jgResultSound(game);
+   if(online.confirmMove===confirm)online.confirmMove=null;
+   finish();
    Je();
   }catch{
    if(!current())return;
-   online.moveBusy=false;online.syncing=true;
-   jgStopMotion(game);game.sel=-1;game.targets=[];
+   online.moveBusy=false;
+   if(committed){Je();return}
+   online.syncing=true;
+   game.sel=-1;game.targets=[];
    Je();
    M('서버에 기록된 수를 다시 확인할게요.');
    try{
@@ -2783,8 +3119,11 @@ function jgRestoreServerGame(record){
  const replay=y2('janggi',moves,record.janggi_layout||{});
  if(replay.bad||moves.length>200)return;
  const previous=E.moves.length;
+ // Replace the local animation only if the submitted line really differs.
+ jgStopMotion(E);
+ E.online.confirmMove=null;
  kl(record);
- M(moves.length<previous?'전송되지 않은 수가 있어요. 다시 두세요.':'대국을 다시 연결했어요.');
+ if(record.status!=='done')M(moves.length<previous?'전송되지 않은 수가 있어요. 다시 두세요.':'대국을 다시 연결했어요.');
 }
 function $2(t,e){if(E.kind==="janggi")return jgSubmitMove(E,t,e);let o=E.online.id,r=E;r.online.moveBusy=!0,r.pendingAction=verifiedGameCall("game_move",{p_id:o,p_ply:e,p_move:t}).then(({error:a})=>{if(a)M(Wa(a)),Yo(o).then(i=>{i&&E===r&&!r.closing&&kl(i)}).catch(()=>{});else if(E===r){r.online.moveBusy=!1;if(!r.closing)Je()}}).catch(a=>{console.error(a),M("수를 보내지 못했어요"),Yo(o).then(i=>{i&&E===r&&!r.closing&&kl(i)}).catch(()=>{})})}async function verifiedGameCall(action,args){const owner=D.user?.id;let result=await S.functions.invoke("game-action",{body:{action,...args}});if(result.error){try{let d=await result.error.context.json();result.error=new Error(d.error||"game_unavailable")}catch{}}if(!result.error&&result.data?.ok&&result.data.result)notifyStreakSaved(owner);return result}function F2(){}Va("chess",{name:"체스",emoji:"♟️",open:kl});Va("janggi",{name:"장기",emoji:"🀄",open:kl});function jgChooser(){return`<details class="ge-more jg-deploy"><summary>상·마 배치 변경<span class="jg-formation">${jgFormation()}</span></summary><div class="bd-layout" role="group" aria-label="시작 전 상·마 배치"><div class="jg-setup-heading"><strong>상·마 배치</strong><span>각 진영에서 보는 왼쪽부터</span></div><div class="jg-layout-sides">${[["c","초 배치"],["h","한 배치"]].map(([e,o])=>`<div class="bd-layout-row" data-side="${e}"><strong>${o}</strong><div class="bd-layout-grid">${JG_LAYOUTS.map(([r,a])=>{let i=jgLayout(e==="c"?g.bdLayoutC:g.bdLayoutH,e)===r;return`<button class="${i?"on":""}" data-act="bd-layout" data-k="janggi" data-side="${e}" data-v="${r}" aria-pressed="${i}">${a}</button>`}).join("")}</div></div>`).join("")}</div></div></details>`}
 function jgFormation(){
@@ -2797,10 +3136,13 @@ function jgFormation(){
 async function Hp(t,entry={}){
 function jgSurface(){
  const style=typeof jgStyle==='string'?jgStyle:'flat';
+ const enabled=typeof jgInterludeActive==='function'&&jgInterludeActive();
+ if(typeof jgLoadInk==='function')jgLoadInk();
+ const era=typeof jgTheaters==='undefined'?'전투':jgTheaters[style];
  return '<div class="jg-look" data-finish="'+style+'"><label class="jg-surface">'+
   '<span class="jg-swatch" aria-hidden="true"><i>楚</i><i>漢</i></span>장기판과 말 <select aria-label="장기판 시점과 소재" class="jg-material">'+
   (typeof jgOptions==='function'?jgOptions():'<option value="flat">2D 기본</option>')+'</select></label>'+
-  '<div class="jg-films"><label><input type="checkbox" class="jg-cinema"'+(typeof jgCinema==="undefined"||jgCinema?' checked':'')+(style==='flat'?' disabled':'')+'>3D 전투 연출</label>'+
+  '<div class="jg-films"><label><input type="checkbox" class="jg-cinema"'+(enabled?' checked':'')+'><span class="jg-campaign">'+era+' 연출</span></label>'+
   (typeof jgPaceControl==='function'?jgPaceControl():'')+
   '<button type="button" class="jg-preview" data-act="jg-preview">▶ 연출 보기</button></div></div>';
 }
@@ -2812,7 +3154,7 @@ function jgSurface(){
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" aria-pressed="false">상대와 하기</button></div>
  ${t==='janggi'?jgChooser()+jgSurface():''}
  <section data-entry-panel="computer">${t==='janggi'?'<div class="jg-entry-settings"><div class="jg-entry-difficulty">':''}${gradeChoice||`<span class="ge-label">난이도</span><div class="seg bd-seg${t==='janggi'?' jg-level-grid':''}">${(t==='janggi'?[...Rp,...JG_EXTRA_LEVELS]:Rp).map(([l,s])=>`<button class="${o===l?'on':''}" data-act="bd-lv" data-v="${l}" data-k="${t}" aria-pressed="${o===l}">${s}</button>`).join('')}</div>`}
- ${t==='janggi'?'<p class="note jg-ai-note"><span id="jg-grade-goal">'+(gradeChoice?jgGradeGoal(jgSessions.normalizeGrade(g.bdLevel,g.bdGrade)):'')+'</span> · <span class="jg-grade-note" id="jg-grade-note" aria-live="polite">'+(typeof jgGradeNote==='function'?jgGradeNote():'')+'</span> · <a href="/games/janggi/ai.html?v=20270102-jg27" target="_blank" rel="noopener">AI 정보</a></p></div>':''}
+ ${t==='janggi'?'<p class="note jg-ai-note"><span id="jg-grade-goal" aria-live="polite">'+(gradeChoice?jgGradeGoal(jgSessions.normalizeGrade(g.bdLevel,g.bdGrade)):'')+'</span> · <span class="jg-grade-note" id="jg-grade-note" aria-live="polite">'+(typeof jgGradeNote==='function'?jgGradeNote():'')+'</span> · <a href="/games/janggi/ai.html?v=20270102-jg28" target="_blank" rel="noopener">AI 정보</a></p></div>':''}
  ${t==='janggi'?`<div class="ge-janggi-colors" role="group" aria-label="내 장기 진영 색상"><div class="jg-colour-title"><span class="ge-label">내 말 색상</span><p class="ge-color-note">파랑(초)이 먼저, 빨강(한)은 나중에 둬요.</p></div><div class="seg bd-seg jg-color-choices">${[['first','파랑 · 초','blue'],['second','빨강 · 한','red']].map(([side,label,color])=>`<button type="button" class="${r===side?'on':''}" data-act="bd-side" data-v="${side}" data-k="janggi" aria-pressed="${r===side}"><span class="jg-color-dot ${color}" aria-hidden="true"></span>${label}</button>`).join('')}</div></div>`:''}
  ${t==='janggi'?'</div>':''}
  ${t==='janggi'?(typeof jgContinueButtons==="function"?jgContinueButtons():""):''}<button class="btn pri ge-primary" data-act="bd-start" data-k="${t}" data-mode="ai">시작하기</button>
@@ -2876,7 +3218,11 @@ async function renderBoardMenu(menu,kind){
    const content=await Hp(kind,{...entry,opponentsPending:!!opponents});
    if(!current())return;
    menu.innerHTML=content;
-   if(opponents){menu.jgSeat={owner,online};if(typeof jgSyncGrade==='function')jgSyncGrade(menu)}
+   if(opponents){
+    menu.jgSeat={owner,online};
+    if(typeof jgSyncGrade==='function')jgSyncGrade(menu);
+    if(typeof jgFetchGrade==='function')void jgFetchGrade(menu);
+   }
   }
   const panel=menu.querySelector('.jg-streaks');
   if(panel){
@@ -2909,7 +3255,7 @@ var Qp={"bd-open"(t){vn(t.v)},"bd-lv"(t){
  if(t.mode==='ai'){options.level=g.bdLevel||'normal';options.me=(g.bdSide||'first')==='first'?game.first:game.second;}
  if(t.k==='janggi'&&t.mode==='ai'&&typeof jgSessions!=='undefined'&&jgSessions)options.grade=jgSessions.normalizeGrade(options.level,g.bdGrade);
  zp(t.k,t.mode,options);
-},"bd-sq"(t){g2(+t.i)},"bd-sound"(t,e){if(E?.kind==="janggi"){if(Vi(true))jgSound("select");else jgTableAudio?.stop()}else Vi();if(e)e.textContent=Wr()},"bd-promo"(t){if(!E||!E.promo)return;let e=(E.st.moves||ze().moves(E.s)).find(o=>o.f===E.promo.f&&o.t===E.promo.t&&o.p===t.p);if(!e){M("승진할 말을 다시 골라 주세요");return}E.promo=null,Ka(e)},"bd-undo"(){if(!vU())return;if(E.kind==="janggi")jgStopMotion(E);if(E.mode==="online"){wU("game_undo_request",{p_id:E.online.id});return}if(E.mode==="local"){E.undoPending={by:da(E.s.t),ply:E.moves.length},Je();return}let t=E.mode==="ai"&&E.s.t===E.me?2:1;t=Math.min(t,E.hist.length);let e=null;for(let o=0;o<t;o++)e=E.hist.pop();E.s=e.s,E.last=e.last,E.moves=e.moves,E.undoUsed[E.me]=(E.undoUsed[E.me]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa(),Je()},"bd-undo-answer"(t){if(!E||E.undoBusy)return;let e=t.accept==="1";if(E.mode==="online"){let o=E.online.undoRequestedBy;if(!o||e&&o===D.user?.id)return;wU("game_undo_answer",{p_id:E.online.id,p_accept:e});return}let o=E.undoPending;if(E.mode!=="local"||!o)return;if(o.ply!==E.moves.length){E.undoPending=null,Je();return}if(e){let r=E.hist.pop();if(!r){E.undoPending=null,Je();return}E.s=r.s,E.last=r.last,E.moves=r.moves,E.undoUsed[o.by]=(E.undoUsed[o.by]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa()}E.undoPending=null,Je(),M(e?"무르기를 승인했어요":"무르기를 거부했어요. 대국을 계속해 주세요")},"bd-pass"(){!E||E.kind!=="janggi"||!$l()||!Za(E.s)||Ka({pass:1})},"bd-resign"(){if(!E||E.watching||E.over)return;if(E.kind==="janggi")return jgAskResign(E);let t=E,e=E.mode==="local"?E.s.t:E.me;Tt("정말 기권할까요?","기권",()=>{E=t,E.over={over:!0,result:da(e),reason:"resign"},E.mode==="local"||da(e)===E.me?gt.win():gt.lose(),E.mode==="online"&&S.rpc("game_resign",{p_id:E.online.id}).then(({error})=>{if(error)M('기권 결과를 저장하지 못했어요. 다시 확인해 주세요.');else notifyStreakSaved(t.owner)},()=>M('기권 결과를 저장하지 못했어요.')),Je()})},"bd-again"(){if(E){if(window.OjjudaGuestAccess?.canPlay()===false)return;if(E.mode==="online"){Uo(),vn(E.kind);return}E.kind==="janggi"?vn(E.kind):zp(E.kind,E.mode,{level:E.level,me:E.me,layout:E.layout})}}};function Tp(t){let e=document.getElementById("bd-menu");e&&(e.querySelectorAll('[data-act="bd-lv"]').forEach(o=>{let r=o.dataset.v===(g.bdLevel||"normal");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-side"]').forEach(o=>{let r=o.dataset.v===(g.bdSide||"first");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-layout"]').forEach(o=>{let r=o.dataset.v===jgLayout(o.dataset.side==="c"?g.bdLayoutC:g.bdLayoutH,o.dataset.side);o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}));
+},"bd-sq"(t){g2(+t.i)},"bd-sound"(t,e){if(E?.kind==="janggi"){if(Vi(true))jgSound("select");else{jgTableAudio?.stop();if(E.anim?.rewind)E.anim.silence?.()}}else Vi();if(e)e.textContent=Wr()},"bd-promo"(t){if(!E||!E.promo)return;let e=(E.st.moves||ze().moves(E.s)).find(o=>o.f===E.promo.f&&o.t===E.promo.t&&o.p===t.p);if(!e){M("승진할 말을 다시 골라 주세요");return}E.promo=null,Ka(e)},"bd-undo"(){if(!vU())return;if(E.kind==="janggi")jgStopMotion(E);if(E.mode==="online"){wU("game_undo_request",{p_id:E.online.id});return}if(E.mode==="local"){E.undoPending={by:da(E.s.t),ply:E.moves.length},Je();return}let t=E.mode==="ai"&&E.s.t===E.me?2:1;t=Math.min(t,E.hist.length);const previous=E.kind==='janggi'?{s:E.s,moves:E.moves}:null;let e=null;for(let o=0;o<t;o++)e=E.hist.pop();E.s=e.s,E.last=e.last,E.moves=e.moves,E.undoUsed[E.me]=(E.undoUsed[E.me]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa();if(previous&&typeof jgPrepareRewind==='function')jgPrepareRewind(previous);Je()},"bd-undo-answer"(t){if(!E||E.undoBusy)return;let e=t.accept==="1";if(E.mode==="online"){let o=E.online.undoRequestedBy;if(!o||e&&o===D.user?.id)return;wU("game_undo_answer",{p_id:E.online.id,p_accept:e});return}let o=E.undoPending;if(E.mode!=="local"||!o)return;if(o.ply!==E.moves.length){E.undoPending=null,Je();return}if(e){const previous=E.kind==='janggi'?{s:E.s,moves:E.moves}:null;let r=E.hist.pop();if(!r){E.undoPending=null,Je();return}E.s=r.s,E.last=r.last,E.moves=r.moves,E.undoUsed[o.by]=(E.undoUsed[o.by]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa();if(previous&&typeof jgPrepareRewind==='function')jgPrepareRewind(previous)}E.undoPending=null,Je(),M(e?"무르기를 승인했어요":"무르기를 거부했어요. 대국을 계속해 주세요")},"bd-pass"(){!E||E.kind!=="janggi"||!$l()||!Za(E.s)||Ka({pass:1})},"bd-resign"(){if(!E||E.watching||E.over)return;if(E.kind==="janggi")return jgAskResign(E);let t=E,e=E.mode==="local"?E.s.t:E.me;Tt("정말 기권할까요?","기권",()=>{E=t,E.over={over:!0,result:da(e),reason:"resign"},E.mode==="local"||da(e)===E.me?gt.win():gt.lose(),E.mode==="online"&&S.rpc("game_resign",{p_id:E.online.id}).then(({error})=>{if(error)M('기권 결과를 저장하지 못했어요. 다시 확인해 주세요.');else notifyStreakSaved(t.owner)},()=>M('기권 결과를 저장하지 못했어요.')),Je()})},"bd-again"(){if(E){if(window.OjjudaGuestAccess?.canPlay()===false)return;if(E.mode==="online"){Uo(),vn(E.kind);return}E.kind==="janggi"?vn(E.kind):zp(E.kind,E.mode,{level:E.level,me:E.me,layout:E.layout})}}};function Tp(t){let e=document.getElementById("bd-menu");e&&(e.querySelectorAll('[data-act="bd-lv"]').forEach(o=>{let r=o.dataset.v===(g.bdLevel||"normal");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-side"]').forEach(o=>{let r=o.dataset.v===(g.bdSide||"first");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-layout"]').forEach(o=>{let r=o.dataset.v===jgLayout(o.dataset.side==="c"?g.bdLayoutC:g.bdLayoutH,o.dataset.side);o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}));
  if(t==='janggi'&&e?.querySelector&&typeof jgSyncGrade==='function')jgSyncGrade(e);
  const formation=e?.querySelector?.('.jg-formation');
  if(formation)formation.innerHTML=jgFormation();
@@ -2938,10 +3284,10 @@ Qp['jg-preview']=async()=>{
  if(qt||document.querySelector('.jg-demo')||!document.querySelector('#bd-menu[data-world-board="janggi"]'))return;
  if(kr()){Gi();Zd(['janggi']);jgLoadTableAudio()}
  try{
-  const demo=await import('/games/janggi/capture-preview.mjs?v=20270102-fx2');
+  const demo=await import('/games/janggi/capture-preview.mjs?v=20270102-jg28');
   if(!document.querySelector('.jg-demo')&&document.querySelector('#bd-menu[data-world-board="janggi"]')){
    if(kr()&&Y)void jgTableAudio?.prepare(Y);
-   demo.preview({diagram:jgDiagram,rules:Xe.janggi,paceControl:jgPaceControl,material:jgStyle==='flat'?'oak':jgStyle,
+   demo.preview({diagram:jgDiagram,rules:Xe.janggi,paceControl:jgPaceControl,material:jgStyle,
     sound:jgSound,silence:()=>jgTableAudio?.stop()});
   }
  }catch{M('연출을 불러오지 못했어요. 다시 시도해 주세요.')}
@@ -2958,6 +3304,29 @@ Qp['jg-lessons']=async()=>{
  }catch{M('묘수 풀이를 열지 못했어요. 다시 시도해 주세요.')}
  finally{delete target.dataset.course}
 };
+Qp['jg-review-scene']=async()=>{
+ const game=E,step=game?.reviewStep;
+ const available=()=>game===E&&game?.reviewStep===step&&!game?.closing&&!document.hidden&&
+  !qt&&!document.querySelector('.jg-demo')&&document.querySelector('#bd-root.jg-review');
+ if(!available())return;
+ const cut=jgReviewCut(game,step);
+ if(!cut?.cue)return;
+ if(kr()){Gi();Zd(['janggi']);jgLoadTableAudio()}
+ try{
+  const demo=await import('/games/janggi/capture-preview.mjs?v=20270102-jg28');
+  if(!available())return;
+  const rules=Xe.janggi,record=demo.replayCut(rules,cut.state,cut.move);
+  if(!record)return;
+  if(kr()&&Y)void jgTableAudio?.prepare(Y);
+  demo.preview({diagram:jgDiagram,rules,paceControl:jgPaceControl,material:jgStyle,
+   sound:jgSound,silence:()=>jgTableAudio?.stop(),record,flipped:xl()==='h',
+   onClose:()=>{
+    if(E!==game||game.reviewStep!==step||game.closing)return;
+    // Give the shared renderer back without rebuilding the record or losing scroll.
+    jgProjectBoard(document.querySelector('#bd-root.jg-review .bd-svg'),null);
+   }});
+ }catch{M('이 수의 연출을 불러오지 못했어요. 다시 시도해 주세요.')}
+};
 Qp['bd-review-ai']=async()=>{
  const session=E,step=session?.reviewStep,out=document.querySelector('.jg-comparison');
  if(session?.kind!=='janggi'||!step||!out||!session.over||out.dataset.busy||session.reviewCache?.has(step))return;
@@ -2966,11 +3335,11 @@ Qp['bd-review-ai']=async()=>{
   const record=y2('janggi',session.moves.slice(0,step-1),session.layout||{});
   if(record.bad)throw Error();
   const current=()=>session===E&&!session.closing&&out.isConnected&&session.reviewStep===step;
-  const {describePly}=await jgLoadReview();
+  const {reviewPly}=await jgLoadReview();
   if(!current())return;
-  const actual=session.moves[step-1],estimate=describePly(record.s,actual);
+  const actual=session.moves[step-1],{estimate,why}=reviewPly(record.s,actual);
   session.reviewCache??=new Map();
-  session.reviewCache.set(step,{estimate,why:jgWhy(record.s,actual)});
+  session.reviewCache.set(step,{estimate,why:why||jgWhy(record.s,actual)});
   Je();
  }catch{out.textContent='분석을 마치지 못했어요. 다시 시도해 주세요.';delete out.dataset.busy}
 };
@@ -4776,17 +5145,25 @@ function notifyStreakSaved(owner){if(owner&&D.online&&D.user?.id===owner)window.
 function newPracticeStreakRound(mode){return mode==='ai'&&D.online&&D.user?.id?{id:crypto.randomUUID(),owner:D.user.id,saved:false,pending:false}:null;}
 async function savePracticeStreak(session,winner){
  if(session?.hints)return;
- if(winner!=null&&session&&!session.owner)window.OjjudaGuestAccess?.finished();
+ if(winner!=null&&session&&!session.owner){
+  if(session.kind==='janggi'&&typeof jgGuestGrade==='function')jgGuestGrade(session,winner);
+  window.OjjudaGuestAccess?.finished();
+ }
  const round=session?.streakRound;
  if(!round||round.saved||round.pending||!D.online||D.user?.id!==round.owner)return;
  if(!winner)return;
  round.pending=true;
  try{
   const difficulty=session.kind==='janggi'&&session.level==='hard'?'hard_exact':session.level;
-  const {data,error}=await S.rpc('record_practice_game_result',{p_game:session.kind,p_round:round.id,p_outcome:winner==='draw'?'draw':winner===session.me?'win':'loss',p_difficulty:difficulty});
+  const outcome=winner==='draw'?'draw':winner===session.me?'win':'loss';
+  const ranked=session.kind==='janggi'&&typeof jgGradeEligible==='function'&&jgGradeEligible(session);
+  const {data,error}=ranked?{data:await jgSessions.saveMemberGrade(round.owner,round.id,session.grade,outcome,
+   (method,args)=>S.rpc(method,args),()=>D.online&&D.user?.id===round.owner)}:
+   await S.rpc('record_practice_game_result',{p_game:session.kind,p_round:round.id,p_outcome:outcome,p_difficulty:difficulty});
   if(error||!data?.ok)throw error||new Error('result_not_saved');
   round.saved=true;
   round.retry?.remove();notifyStreakSaved(round.owner);
+  if(ranked){session.gradeRecord=data;jgUpdateReceipt(session)}
   if(session.kind==='janggi'&&data.streak){
    round.streak=data.streak;
    if(D.user?.id===round.owner&&E===session){
@@ -4800,6 +5177,10 @@ async function savePracticeStreak(session,winner){
    await Promise.resolve();
    if(!D.online||D.user?.id!==round.owner)return;
    const host=session===k?session.ov?.querySelector('.world-billiards-result .game-result-extra')||session.ov?.querySelector('.bl-ctrl'):session===E?document.querySelector('#bd-root .game-result-extra')||document.querySelector('#bd-root .bd-acts'):null;
+   if(host&&session.kind==='janggi'){
+    const receipt=document.querySelector('#bd-root [data-jg-grade-receipt]');
+    if(receipt)receipt.textContent='급수 저장 대기 중 · 다시 시도해 주세요.';
+   }
    if(host){const retry=document.createElement('button');retry.type='button';retry.className='btn sm';retry.textContent='기록 다시 저장';retry.onclick=()=>{retry.remove();void savePracticeStreak(session,winner)};round.retry?.remove();round.retry=retry;host.append(retry);}
    M('연승 기록을 저장하지 못했어요. 결과 화면에서 다시 저장해 주세요.');
   }

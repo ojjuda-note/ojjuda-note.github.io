@@ -248,6 +248,18 @@ test('Janggi starts in 2D without 3D downloads and stays playable while the rend
     return serve(route);
   });
   await page.goto(origin + '/world.html?game=janggi', { waitUntil: 'domcontentloaded' });
+  // A returning guest has one win at 11급. Trying a higher opponent
+  // must not overwrite that grade or fetch a renderer before play.
+  await page.evaluate(() => localStorage.setItem('ojjuda:janggi:grade:v1:guest',
+    JSON.stringify({grade:2,wins:1,losses:0,revision:4})));
+  await page.reload({ waitUntil:'domcontentloaded' });
+  const grade = page.locator('#jg-grade');
+  assert.equal(await grade.inputValue(),'2');
+  assert.equal(await page.locator('.jg-seals .filled').count(),1);
+  await grade.selectOption('5');
+  assert.equal(await page.locator('#jg-grade-goal').innerText(),'이기면 즉시 승급');
+  await page.locator('.jg-grade-self').click();
+  assert.equal(await grade.inputValue(),'2');
   await page.locator('.jg-material').selectOption('flat');
   await page.locator('[data-act="bd-start"][data-mode="ai"]:not([data-hints])').click();
   await page.locator('.bd-svg[data-surface="flat"]').waitFor();

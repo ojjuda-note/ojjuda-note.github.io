@@ -36,7 +36,7 @@ if(game===undefined){
  mkdirSync(dir,{recursive:true});
  const digests={};
  const source=fileURLToPath(new URL('../games/janggi/',import.meta.url));
- for(const f of ['master-worker.mjs','strength.mjs','search-rules.mjs','master-ai.mjs','worker-rules.mjs','opening-book.mjs','neural-player.mjs'].map(x=>join(source,x)).concat(
+ for(const f of ['master-worker.mjs','strength.mjs','search-rules.mjs','master-ai.mjs','worker-rules.mjs','opening-book.mjs','neural-player.mjs','training.mjs','training-data.mjs'].map(x=>join(source,x)).concat(
   join(root,BOOK_FILE),...['stockfish.js','stockfish.wasm','janggi-9991472750de.nnue'].map(x=>join(engineDir,x)))){
   digests[basename(f)]=createHash('sha256').update(readFileSync(f)).digest('hex');
  }

@@ -1,4 +1,5 @@
-import {makeArmy} from './army.mjs?v=20270102-fx2';
+import {linkArmy,makeArmy} from './army.mjs?v=20270102-jg28';
+import {skies} from './battle-skies.mjs?v=20270102-jg28';
 // Shared camera and renderer for the seven capture vignettes. Dimensions are
 // in board units. Static geometry stays on the GPU, including the cut faces of
 // the victim. The CPU only uploads transforms and materials for each instance.
@@ -105,6 +106,7 @@ uniform int objectType;
 uniform bool shadow;
 uniform int finish;
 uniform bool field;
+uniform float seconds;
 in vec3 pt;
 in vec3 dir;
 in vec3 local;
@@ -137,7 +139,7 @@ vec3 hills(){
  color+=.023*noise(gl_FragCoord.xy/251.);
  return color;
 }
-
+${skies}
 void main(){
  if(shadow){
   if(!field&&(pt.x<6.||pt.x>350.||pt.y<6.||pt.y>388.))discard;
@@ -210,7 +212,8 @@ void main(){
   }else if(detail.z>=0.){
    // Woven insignia use the same calligraphy as the actual king. Ensure
    // it stays upright on both sides when the pennant turns in the wind.
-   vec2 q=vec2(local.x*1.59*(gl_FrontFacing?1.:-1.),-local.z);
+   // The flag mesh winds clockwise in the +X right, +Z up view.
+   vec2 q=vec2(local.x*1.59*(gl_FrontFacing?-1.:1.),-local.z);
    float r=length(q);
    vec2 cell=vec2(mod(detail.z,4.),floor(detail.z/4.));
    float stamp=texture(glyphs,(cell+.5+clamp(q*.56,-.485,.485))*.25).r;
@@ -223,8 +226,8 @@ void main(){
   if(lens.y>.001){
    vec2 st=gl_FragCoord.xy/lens.zw;
    float horizon=.5+.5*camera.x*lens.y*focus.w/(197.*max(.0001,lens.x)*camera.y);
-   vec3 backdrop=hills();
-   if(field)backdrop=mix(vec3(.92,.711,.512),backdrop,smoothstep(horizon-.018,horizon+.115,st.y));
+   vec3 backdrop=eraSky(st);
+   if(field)backdrop=mix(haze(),backdrop,smoothstep(horizon-.018,horizon+(finish==2?.046:.115),st.y));
    if(field&&st.y<horizon){
     float distanceToSky=horizon-st.y;
     // Intersect each camera ray with the stage floor at z=0. Lock the
@@ -238,7 +241,7 @@ void main(){
     float grain=.47*grit+.31*dune+.22*rill;
     vec3 dust=mix(vec3(.455,.254,.131),vec3(1.,.793,.481),grain);
     dust+=vec3(.056,.043,.022)*smoothstep(.55,.89,dune);
-    backdrop=mix(vec3(.92,.711,.512),dust,smoothstep(0.,.22,distanceToSky));
+    backdrop=mix(haze(),eraFloor(dust,grain,soil,rill,seconds),smoothstep(0.,.22,distanceToSky));
    }
    pixel=vec4(grade(backdrop,pt),field?1.:lens.y);
    return;
@@ -256,7 +259,7 @@ void main(){
  vec3 v=normalize(eyeAxis()-(pt-focus.xyz)*lens.x);
  vec3 a=normalize(vec3(-.48,-.64,1.));
  vec3 b=normalize(vec3(.76,-.46,.34));
- vec3 tint=vec3(1.,.943,.83);
+ vec3 tint=finish==2?vec3(.836,.964,1.):finish==1?vec3(1.,1.,.94):finish==4?vec3(.99,.99,.95):vec3(1.,.943,.83);
  float light=max(0.,dot(n,a)),back=max(0.,dot(n,b));
  float rim=pow(max(0.,1.-abs(dot(v,n))),3.);
  float highlight=pow(max(0.,dot(n,normalize(a+v))),mix(140.,27.,rough));
@@ -269,7 +272,8 @@ void main(){
  vec3 color=base*(.55+.69*light*tint+.29*back)*ao;
  color+=coat*metal*(.47*sky+.56*band-.23);
  color+=mix(.13,1.35,metal)*tint*(highlight+.46*top);
- color+=(.05+.23*metal)*rim*vec3(1.,.84,.59);
+ color+=(.05+.23*metal)*rim*(finish==2?vec3(.24,.83,1.63):vec3(1.,.84,.59));
+ if(finish==2)color+=vec3(.043,.138,.254)*back*(.42+metal);
  color+=base*detail.x;
  if(objectType==3&&detail.z==-2.){
   float fold=.5+.5*dot(n,normalize(vec3(-.71,.13,.65)));
@@ -296,6 +300,18 @@ function geometry(){
  for(let i=0;i<3;i++)for(const s of [-1,1]){
   const point=(u,v)=>[s,u*s,v].map((_,j)=>[s,u*s,v][(3+j-i)%3]);
   box.face(point(-1,-1),point(1,-1),point(1,1),point(-1,1));
+ }
+ // Asymmetric swept hull with a sharp nose and chamfered chines.
+ const skiff=make('skiff');
+ const rings=[[-1,.52,.64],[-.65,1,.93],[-.18,.92,1],[.54,.47,.56],[1,.087,.081]];
+ const plate=(i,j)=>{
+  const [x,w,h]=rings[i],theta=(j+.5)*TAU/8;
+  return [x,w*cos(theta),h*sin(theta)];
+ };
+ for(let j=0;j<8;j++){
+  skiff.face([-1,0,0],plate(0,j+1),plate(0,j));
+  for(let i=0;i<4;i++)skiff.face(plate(i,j),plate(i,j+1),plate(i+1,j+1),plate(i+1,j));
+  skiff.face([1,0,0],plate(4,j),plate(4,j+1));
  }
  // Revolution about the local x axis. The profile is a list of x/r pairs.
  function lathe(name,profile,count=18,smooth=false){
@@ -380,10 +396,13 @@ function rot(u,v,a){
 }
 
 export function batchCapacity(key){
- return key==='cloud'?320:key==='ball'?224:key==='box'||key==='shaft'?128:key.startsWith('chip')?1:80;
+ if(key==='cloud')return 320;
+ if(key==='ball'||key==='box')return 288;
+ if(key==='shaft'||key==='axle')return 208;
+ return key==='chiplet'?88:key.startsWith('chip')?1:112;
 }
 
-export function createStage(gl){
+function linkStage(gl){
  const program=gl.createProgram();
  for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
   const shader=gl.createShader(type);
@@ -391,6 +410,60 @@ export function createStage(gl){
   gl.attachShader(program,shader);gl.deleteShader(shader);
  }
  gl.linkProgram(program);
+ return program;
+}
+
+// Request both links before querying either status. A cold driver can take
+// hundreds of milliseconds to compile the sky and the distant army. Keep
+// meshes and instance buffers lazy, and let interactive play continue.
+export function primeStage(gl,crowd=true){
+ const queue=new Map();
+ let timer,finish,asyncLink,fence,polls=0;
+ const ready=new Promise(resolve=>{finish=resolve});
+ function dispose(){
+  clearTimeout(timer);
+  if(fence){gl.deleteSync(fence);fence=null}
+  for(const program of queue.values())gl.deleteProgram(program);
+  queue.clear();
+  finish(false);
+ }
+ function poll(){
+  try{
+   if(gl.isContextLost()||++polls>400){dispose();return}
+   if(fence){
+    if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+     timer=setTimeout(poll,16);
+     return;
+    }
+    gl.deleteSync(fence);fence=null;
+   }
+   for(const program of queue.values()){
+    if(asyncLink&&!gl.getProgramParameter(program,asyncLink.COMPLETION_STATUS_KHR)){
+     timer=setTimeout(poll,16);
+     return;
+    }
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)){dispose();return}
+   }
+   finish(true);
+  }catch{dispose()}
+ }
+ function take(key){
+  const program=queue.get(key);
+  queue.delete(key);
+  return program;
+ }
+ try{
+  asyncLink=gl.getExtension('KHR_parallel_shader_compile');
+  queue.set('scene',linkStage(gl));
+  if(crowd)queue.set('army',linkArmy(gl,projectionSource));
+  if(!asyncLink)fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  gl.flush();
+  timer=setTimeout(poll,16);
+ }catch{dispose()}
+ return {ready,take,dispose};
+}
+export function createStage(gl,ticket){
+ const program=ticket?.take('scene')??linkStage(gl);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
   const message=gl.getProgramInfoLog(program)+' '+gl.getAttachedShaders(program).map(s=>gl.getShaderInfoLog(s)).join('\n');
   gl.deleteProgram(program);
@@ -446,7 +519,7 @@ export function createStage(gl){
   put('cloud',new Pose(p).scale(w,h,1),color,0,0,opacity,type,angle);
  }
  function draw(view,time,stone){
-  if(view.field&&!army)army=makeArmy(gl,projectionSource,setupLens);
+  if(view.field&&!army)army=makeArmy(gl,projectionSource,setupLens,ticket?.take('army'));
   gl.useProgram(program);lens(view);
   gl.uniform1i(field,view.field?1:0);
   gl.uniform1i(finish,stone);gl.uniform1f(seconds,time);
@@ -460,7 +533,7 @@ export function createStage(gl){
   gl.enable(gl.BLEND);
   render(meshes.ground);
   if(view.field&&view.field[2]<.72){
-   army.draw(view);
+   army.draw(view,stone);
    gl.useProgram(program);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   }
   // The contact plane must be shaded once per pixel. Depth alone is not

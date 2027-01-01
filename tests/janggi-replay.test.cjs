@@ -58,6 +58,20 @@ test('a completed game saves once and can be reopened from the board menu',()=>{
  assert.equal(context.jgRecentReplays().length,0,'other accounts on the same device cannot see these replays');
 });
 
+test('mate tells whose palace is trapped and never claims an opponent named 나 was the viewer',()=>{
+ const {context}=fixture();
+ const game=context.E;
+ game.over={result:'c',reason:'checkmate',over:true};
+ assert.equal(context.jgReplayReason(true),'내가 이겼어요\n한은 장군을 피할 길이 없어요.');
+ assert.match(context.jgReplayReason(),/외통 · 한은/);
+ game.over.result='h';
+ game.archiveNames={c:'친구',h:'나'};
+ assert.doesNotMatch(context.jgReplayReason(true),/내가 이겼어요/);
+ assert.match(context.jgReplayReason(),/외통 · 초는/);
+ game.over={result:'draw',reason:'bikjang',over:true};
+ assert.equal(context.jgReplayReason(),'같은 빅장 3회로 무승부');
+});
+
 test('replay shows each board position, all moves and an explicit defeat reason',()=>{
  const{context}=fixture();
  context.E.reviewStep=0;

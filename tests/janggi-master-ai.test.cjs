@@ -5,8 +5,9 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 
 const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'world.html'), 'utf8');
-const workerSource = fs.readFileSync(path.join(root, 'games/janggi/worker-rules.mjs'), 'utf8');
+// A Windows merge may rewrite just one of the two files with CRLF.
+const source = fs.readFileSync(path.join(root, 'world.html'), 'utf8').replaceAll('\r\n', '\n');
+const workerSource = fs.readFileSync(path.join(root, 'games/janggi/worker-rules.mjs'), 'utf8').replaceAll('\r\n', '\n');
 const plain = item => JSON.parse(JSON.stringify(item));
 
 test('background Janggi rules stay identical to the live board rules', async () => {
@@ -127,7 +128,7 @@ test('background AI turn applies a verified move and ignores an abandoned match'
 test('advanced tiers load the revised worker with the independent Janggi release', () => {
  const revision = JSON.parse(fs.readFileSync(path.join(root, 'game-release.json'), 'utf8')).revision;
  const assets = fs.readFileSync(path.join(root, 'shared/games/world-game-assets.js'), 'utf8');
- assert.ok(source.includes('master-worker.mjs?v=20270102-jg27'));
+ assert.ok(source.includes('master-worker.mjs?v=20270102-jg28'));
  assert.ok(source.includes(`world-game-assets.js?v=${revision}`));
  assert.ok(assets.includes(`const revision='${revision}'`));
  const version = assets.match(/janggi:'(\d+)\.(\d+)\.(\d+)'/)?.slice(1).map(Number);

@@ -1,7 +1,7 @@
 // Recovery for blocked/failed module workers. Use a separate entry point
 // without the neural engine and its imports. No shared game/seat state.
-import { analyzeJanggiMasterMove } from './master-ai.mjs?v=20270102-jg27';
-import { searchProfile } from './strength.mjs?v=20270102-jg27';
+import { analyzeJanggiMasterMove } from './master-ai.mjs?v=20270102-jg28';
+import { searchProfile } from './strength.mjs?v=20270102-jg28';
 import { searchRules } from './search-rules.mjs?v=20270101-jg26';
 import { warmOpeningBook } from './opening-book.mjs?v=20261115-janggi-book1';
 
@@ -10,7 +10,7 @@ function handle(port){
   try{
    const profile=searchProfile(level,grade);
    if(profile?.openingMargin&&state.n<16)void warmOpeningBook();
-   const analysis=analyzeJanggiMasterMove(state,searchRules,{level,budgetMs,profile});
+   const analysis=analyzeJanggiMasterMove(state,searchRules,{level,grade,budgetMs,profile});
    port.postMessage({ok:true,value:analysis.move});
   }catch{port.postMessage({ok:false})}
  };
@@ -52,6 +52,6 @@ export async function recoverMove(state,level,budgetMs,current=()=>true,grade){
    if(shared)port?.close();else worker?.terminate();
   }
  }
- const {slicedSearch}=await import('./cooperative.mjs?v=20270102-jg27');
+ const {slicedSearch}=await import('./cooperative.mjs?v=20270102-jg28');
  return slicedSearch(state,level,limit,current,grade);
 }

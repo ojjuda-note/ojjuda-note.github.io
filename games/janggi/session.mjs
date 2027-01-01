@@ -2,8 +2,10 @@
 // settings are persisted. The state and undo stack are rebuilt by the arbiter.
 import {createJanggiStart,janggiRules as rules,JG_PLY_LIMIT} from './worker-rules.mjs?v=20261128-janggi-one-side1';
 
-import {normalizeGrade,baseGrade} from './strength.mjs?v=20270102-jg27';
-export {MAX_GRADE,baseGrade,gradeLevel,gradeText,normalizeGrade} from './strength.mjs?v=20270102-jg27';
+import {normalizeGrade,baseGrade} from './strength.mjs?v=20270102-jg28';
+export {MAX_GRADE,baseGrade,gradeLevel,gradeText,normalizeGrade} from './strength.mjs?v=20270102-jg28';
+export {rewindPlan,showRewind} from './rewind.mjs?v=20270102-jg28';
+export {instantPromotion,myGrade,saveGuestGrade,saveMemberGrade,gradeReceipt,refreshGrade,gradePending,changedGrade} from './grade-progress.mjs?v=20270102-jg28';
 const layouts=['eheh','ehhe','heeh','hehe'];
 const slot=(owner,mode)=>'ojjuda:janggi:active:v1:'+(owner||'guest')+':'+mode;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-const source = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8').replaceAll('\r\n', '\n');
 const rules = vm.createContext({ Date, Math });
 vm.runInContext(source.slice(source.indexOf('var Yh='), source.indexOf('var Xe=')), rules);
 const api = {

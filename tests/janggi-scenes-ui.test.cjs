@@ -14,8 +14,64 @@ function instrument(){
  assert.ok(start>0);
  return page.slice(0,start)+`
  window.testSeat={
-  get session(){return E},
+  get session(){return E},refresh:Je,
   get rules(){return Xe.janggi},
+  async connectGrade(id){
+   D.online=true;D.user={id};g.bdKind='janggi';
+   S={rpc:async(name,args)=>{
+    if(['get_janggi_grade','record_janggi_grade_result'].includes(name))
+     return window.gradeRpc(name,args);
+    if(name==='buy_janggi_round_hints'||name==='record_practice_game_result')
+     throw Error('unexpected second ledger call');
+    return {data:[]};
+   }};
+   await vn('janggi');
+  },
+  finishWon(){
+   // Local result fixture. Use a legal recorded move for the review.
+   if(!E||E.over||E.mode!=='ai'||E.me!==E.s.t)throw Error('no AI session');
+   const m=this.rules.find(E.s,{f:54,t:45},true);
+   E.hist.push({s:E.s,last:null,moves:[]});
+   E.s=this.rules.apply(E.s,m);E.last=m;E.moves.push(m);pa();
+   E.over={over:true,result:E.me,reason:'resign'};Je();
+  },
+  onlineRound(){
+   this.member();
+   const other='00000000-0000-4000-8000-000000000728';
+   const layout={c:'eheh',h:'hehe'};
+   const row={id:'room',p1:D.user.id,p2:other,kind:'janggi',status:'active',
+    undo_p1_count:0,undo_p2_count:0,moves:[{f:54,t:45}],janggi_layout:layout};
+   E=jp('janggi','online',{me:'c',layout,online:{id:row.id,p1:row.p1,p2:other,layoutReady:true,
+    status:'active',undoP1Count:0,undoP2Count:0,undoRequestedBy:D.user.id,undoRequestedPly:1}});
+   E.moves=row.moves.slice();E.last=E.moves[0];E.s=this.rules.apply(E.s,E.last);pa();Je();
+   this.row=row;
+  },
+  answer(yes){
+   const update=yes?{...this.row,undo_p1_count:1,moves:[]}:this.row;
+   x2(update);
+  },
+  async guestMate(){
+   const {sample}=await import('/games/janggi/capture-preview.mjs?v=20270102-jg28');
+   await jgLoadInk();
+   if(!E||E.owner||E.me!=='c'||E.s.n!==0)throw Error('new guest seat expected');
+   const {prior,move}=sample(this.rules,'c',9);
+   E.s=prior;pa();Je();
+   Ka(move);
+   return {result:E.over?.result,reason:E.over?.reason,film:E.anim?.film?.cues,record:E.gradeRecord};
+  },
+  activeSounds(){return jgTableAudio?.size||0},
+  finalRecord(moves){
+   this.member();
+   E=jp('janggi','local',{layout:{c:'hehe',h:'eheh'}});
+   for(const [f,t] of moves){
+    const m=this.rules.find(E.s,{f,t});
+    if(!m)throw Error('Invalid fixture at '+E.s.n);
+    E.s=this.rules.apply(E.s,m);E.moves.push(m);E.last=m;
+   }
+   pa();E.over=this.rules.status(E.s);
+   if(E.over.reason!=='checkmate')throw Error('checkmate expected');
+   Je();
+  },
   async readyForReview(){await jgLoadReview()},
   checkDuringFlight(moves){
    for(const [f,t] of moves){
@@ -44,7 +100,8 @@ async function open(t){
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  t.after(()=>browser.close());
- const page=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844},serviceWorkers:'block'});
+ const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},serviceWorkers:'block'});
+ const page=await context.newPage();
  page.setDefaultTimeout(19000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -63,15 +120,311 @@ async function open(t){
  return {page,act,errors};
 }
 
+test('a guest promotion shows the new rank immediately without deferring the trial sign-in',{timeout:48000},async t=>{
+ const {page:p,errors}=await open(t);
+ await p.locator('.jg-material').selectOption('flat');
+ await p.locator('.jg-cinema').check();
+ await p.locator('#jg-grade').selectOption('4');
+ await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
+ await p.locator('.bd-svg').waitFor();
+ await p.setViewportSize({width:568,height:320});
+ const finished=await p.evaluate(()=>testSeat.guestMate());
+ assert.equal(finished.record.progress.grade,2);
+ assert.equal(finished.result,'c');
+ const login=p.waitForRequest(r=>r.isNavigationRequest()&&new URL(r.url()).searchParams.get('auth')==='login',{timeout:5200});
+ await p.locator('.jg-skip').first().tap();
+ const data=await p.evaluate(()=>{
+  const receipt=document.querySelector('[data-jg-grade-receipt]');
+  const b=receipt.getBoundingClientRect();
+  return {
+   text:receipt.innerText,stamp:!!receipt.querySelector('strong'),
+   used:sessionStorage.getItem('ojjuda.guest-round-completed.v1'),
+   modal:!!document.querySelector('dialog.jg-ceremony'),bounds:[b.x,b.y,b.right,b.bottom],
+   overflow:receipt.scrollWidth>receipt.clientWidth+1,
+   saved:JSON.parse(localStorage.getItem('ojjuda:janggi:grade:v1:guest'))
+  };
+ });
+ assert.equal(data.used,'1');
+ assert.ok(data.stamp&&!data.modal);
+ assert.equal(data.overflow,false);
+ assert.ok(data.bounds[1]>0&&data.bounds[3]<=320,'grade fits a short screen');
+ assert.match(data.text,/축하/);assert.match(data.text,/12급.*11급/);
+ assert.deepEqual(data.saved,finished.record.progress);
+ assert.equal(new URL((await login).url()).searchParams.get('next'),'world');
+ assert.deepEqual(errors,[]);
+});
+
+test('a guest mate commits one promotion before closing a running film',{timeout:48000},async t=>{
+ const {page:p,errors}=await open(t);
+ await p.locator('.jg-material').selectOption('flat');
+ await p.locator('.jg-cinema').check();
+ await p.locator('#jg-grade').selectOption('4');
+ await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
+ await p.locator('.bd-svg').waitFor();
+ const result=await p.evaluate(()=>testSeat.guestMate());
+ assert.equal(result.result,'c');assert.equal(result.reason,'checkmate');
+ assert.deepEqual(result.film,['mate']);
+ assert.deepEqual(result.record.progress,{grade:2,wins:0,losses:0,revision:1});
+ await p.locator('.jg-ink-scene').waitFor();
+ await p.evaluate(()=>testSeat.refresh());
+ // The guest trial may redirect a second visit to the login screen.
+ // Inspect the persisted grade from another page on the same test origin.
+ const context=p.context();await p.close();
+ const next=await context.newPage();
+ await next.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>local</title>'}));
+ await next.goto(base+'/receipt');
+ const saved=await next.evaluate(()=>JSON.parse(localStorage.getItem('ojjuda:janggi:grade:v1:guest')));
+ assert.deepEqual(saved,result.record.progress);
+ assert.deepEqual(errors,[]);
+});
+
+test('a new tab can update my grade without erasing an opponent I picked',{timeout:48000},async t=>{
+ const {page:p,errors}=await open(t);
+ const other=await p.context().newPage();
+ await other.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>local</title>'}));
+ await other.goto(base+'/other');
+ const store=(grade,revision)=>other.evaluate(([grade,revision])=>{
+  localStorage.setItem('ojjuda:janggi:grade:v1:guest',JSON.stringify({grade,wins:0,losses:0,revision}));
+ },[grade,revision]);
+ await store(3,1);
+ await p.waitForFunction(()=>document.querySelector('#jg-grade')?.value==='3');
+ await p.locator('#jg-grade').selectOption('11');
+ await store(4,2);
+ await p.waitForFunction(()=>document.querySelector('.jg-grade-self')?.textContent.includes('9급'));
+ assert.equal(await p.locator('#jg-grade').inputValue(),'11');
+ await p.locator('.jg-grade-self').tap();
+ assert.equal(await p.locator('#jg-grade').inputValue(),'4');
+ await other.close();assert.deepEqual(errors,[]);
+});
+
+test('the ink board can celebrate and encourage without a GL context, including after returning',{timeout:70000},async t=>{
+ const {page:p,errors}=await open(t);
+ const dependencies=[];
+ p.on('request',request=>dependencies.push(new URL(request.url()).pathname));
+ await p.locator('.jg-material').selectOption('flat');
+ await p.locator('.jg-grade-self').tap();
+ const auto=p.locator('.jg-grade-auto input');
+ assert.ok(await auto.isChecked());
+ await auto.uncheck();
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.locator('.jg-grade-self').tap();
+ assert.equal(await auto.isChecked(),false);
+ assert.equal(await p.locator('.jg-material').inputValue(),'flat');
+ // Explicit previews remain usable with automatic playback turned off.
+ for(const mode of ['up','down']){
+  await p.locator('[data-jg-promo="'+mode+'"]').tap();
+  const box=p.locator('dialog.jg-ceremony[open]');
+  await box.waitFor();
+  assert.equal(await box.getAttribute('data-change'),mode);
+  await p.waitForTimeout(600);
+  const drawn=await box.locator('canvas').nth(1).evaluate(el=>{
+   const c=el.getContext('2d');
+   return !!c&&!el.hidden&&c.getImageData(0,0,el.width,el.height).data.some((ch,i)=>i%4===3&&ch>100);
+  });
+  assert.ok(drawn);
+  await box.locator('.jg-ceremony-skip').tap();
+  await box.waitFor({state:'detached'});
+ }
+ assert.ok(!dependencies.some(url=>/(board-3d|capture-3d|honor-guard|miniatures|render-worker)\.mjs/.test(url)));
+ await auto.check();
+ assert.equal(await p.evaluate(()=>localStorage.getItem('jg.gradeFilms')),'on');
+ assert.equal(await p.locator('.jg-grade').inputValue(),'1');
+ assert.deepEqual(errors,[]);
+});
+
+test('2D ink remains opt-in, works without the 3D player and gives the live hit map back',{timeout:80000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ const dependencies=[];
+ p.on('request',request=>dependencies.push(new URL(request.url()).pathname));
+ await p.locator('.jg-material').selectOption('flat');
+ assert.ok(!await p.locator('.jg-cinema').isChecked());
+ await p.locator('.jg-cinema').check();
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.locator('.jg-cinema').waitFor();
+ assert.ok(await p.locator('.jg-cinema').isChecked());
+ assert.equal(await p.locator('.jg-material').inputValue(),'flat');
+ await act('jg-preview').click();
+ const demo=p.locator('.jg-demo');
+ await demo.locator('canvas.jg-ink-scene').waitFor();
+ await demo.locator('[data-scene="9"]').tap();
+ await demo.locator('.jg-command').waitFor();
+ assert.match(await demo.locator('.jg-command').innerText(),/돌격/);
+ await demo.locator('[data-close]').tap();
+ await p.evaluate(()=>{testSeat.member();testSeat.local()});
+ await p.locator('.bd-svg[data-surface="flat"]').waitFor();
+ const tap=async moves=>{
+  for(const i of moves)await p.locator('[data-act="bd-sq"][data-i="'+i+'"]').tap();
+ };
+ await tap([54,45,27,36,45,36]);
+ await p.locator('#bd-root .jg-ink-scene').waitFor();
+ assert.equal(await p.locator('#bd-root .bd-svg[inert]').count(),1);
+ const size=await p.locator('.jg-ink-scene').evaluate(el=>[el.width,el.height]);
+ assert.ok(size[0]>=356&&size[1]>=394);
+ assert.ok(!dependencies.some(x=>/board-3d|capture-3d|render-worker|miniatures|encounter|royal-retreat/.test(x)));
+ await p.locator('.jg-skip').tap();
+ assert.equal(await p.locator('#bd-root .bd-svg[inert],.jg-ink-scene,.jg-skip').count(),0);
+ assert.equal(await p.locator('.bd-pc[data-sq="36"][data-piece="P"]').count(),1);
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),3);
+ await p.locator('.jg-turn-view').selectOption('cyber');
+ await p.locator('.jg-projected').waitFor();
+ await p.locator('.jg-turn-view').selectOption('flat');
+ await tap([29,38]);
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),4);
+ assert.deepEqual(errors,[]);
+});
+
+test('the gallery switches eras without losing the cast, takes, pace or saved finish',{timeout:100000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ await p.locator('.jg-material').selectOption('plastic');
+ assert.match(await p.locator('.jg-campaign').innerText(),/현대전/);
+ await act('jg-preview').click();
+ const box=p.locator('dialog.jg-demo');
+ await box.locator('[data-side="h"]').tap();
+ await box.locator('[data-scene="2"]').tap();
+ await box.locator('[data-victim="A"]').tap();
+ await box.locator('[data-take]').selectOption('2');
+ await box.locator('[data-reaction]').selectOption('3');
+ const selector=box.locator('[data-era]');
+ const titles=new Set();
+ for(const [finish,width,height] of [['cyber',320,568],['jade',390,844],['flat',768,1024],['classic',844,390],['oak',1280,800],['plastic',360,740]]){
+  await p.setViewportSize({width,height});
+  await selector.selectOption(finish);
+  await box.locator('svg[data-surface="'+finish+'"] ~ .jg-skip').waitFor();
+  assert.equal(await box.locator('[data-reaction]').inputValue(),'3');
+  assert.equal(await box.locator('[data-take]').inputValue(),'2');
+  assert.equal(await box.getAttribute('data-faction'),'h');
+  assert.equal(await box.locator('[data-victim="A"]').getAttribute('aria-pressed'),'true');
+  const status=await box.locator('p[role=status]').textContent();
+  assert.match(status,/마 × 사/);
+  titles.add(status);
+  assert.equal(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,finish+' fits');
+ }
+ assert.deepEqual([...titles].map(title=>title.split('·').at(-1).trim()),[
+  '위성 사이로','꽃잎 사이로','방패를 넘는 말','방패 사이로','방패를 넘는 일격','방공망을 넘어'
+ ]);
+ await box.locator('[data-close]').tap();
+ assert.equal(await p.locator('.jg-material').inputValue(),'plastic');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('jg.material')),'plastic');
+ assert.ok(!await p.evaluate(()=>!!testSeat.session));
+ assert.deepEqual(errors,[]);
+});
+
+test('a cold preview waits for all shaders but a cold board still accepts the first move',{timeout:75000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ await p.locator('.jg-material').selectOption('cyber');
+ await p.locator('.jg-cinema').check();
+ await p.evaluate(()=>{
+  const waiting=window.waiting=[];
+  window.Worker=class extends Worker{
+   constructor(url,options){
+    super(url,options);
+    if(options?.name!=='janggi-3d')return;
+    this.addEventListener('message',event=>{
+     if(event.data.type!=='primed'||event.data.delivered)return;
+     event.stopImmediatePropagation();
+     waiting.push(()=>this.dispatchEvent(new MessageEvent('message',{data:{...event.data,delivered:true}})));
+    });
+   }
+  };
+ });
+ const preview=p.locator('dialog.jg-demo');
+ const waitForKit=()=>p.waitForFunction(()=>window.waiting.length===1);
+ const release=()=>p.evaluate(()=>window.waiting.shift()());
+ await act('jg-preview').tap();
+ await waitForKit();
+ await preview.locator('.jg-position[aria-busy=true]').waitFor();
+ assert.equal(await preview.locator('.jg-skip').count(),0);
+ await preview.locator('[data-close]').tap();
+ await release();
+ await p.waitForTimeout(330);
+ assert.equal(await p.locator('.jg-skip,.jg-position[aria-busy=true]').count(),0);
+ await act('jg-preview').tap();
+ await waitForKit();
+ await preview.locator('[data-scene="9"]').tap();
+ await release();
+ await preview.locator('.jg-skip').waitFor();
+ assert.equal(await preview.locator('[aria-busy=true]').count(),0);
+ assert.match(await preview.locator('p[role=status]').textContent(),/외통/);
+ await preview.locator('[data-close]').tap();
+ await preview.waitFor({state:'detached'});
+ await p.evaluate(()=>{testSeat.member();testSeat.local()});
+ await waitForKit();
+ await p.locator('#bd-root .jg-projected').waitFor();
+ for(const q of [54,45])await p.locator('[data-act="bd-sq"][data-i="'+q+'"]').tap();
+ await p.waitForFunction(()=>testSeat.session?.s.n===1);
+ await release();
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),1);
+ assert.deepEqual(errors,[]);
+});
+
+test('an enlarged preview traverses all 18 distinct retreats without changing the board or saving a result',{timeout:110000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ const material=p.locator('select.jg-material');
+ await material.selectOption('cyber');
+ await act('jg-preview').click();
+ const box=p.locator('.jg-demo'),scale=box.locator('[data-enlarge]');
+ await box.locator('[data-side="h"]').click();
+ await box.locator('[data-scene="9"]').click();
+ await box.locator('[data-take]').selectOption('0');
+ await p.setViewportSize({width:320,height:568});
+ const width=async()=>Math.round((await box.locator('.jg-position').boundingBox()).width);
+ const prior=await width();
+ await scale.click();
+ assert.equal(await scale.getAttribute('aria-expanded'),'true');
+ assert.ok(await width()>prior&&await width()>280);
+ const names=new Set();
+ for(let i=0;i<18;i++){
+  if(i===3)await p.setViewportSize({width:568,height:320});
+  if(i===6)await p.setViewportSize({width:768,height:1024});
+  if(i===12)await p.setViewportSize({width:390,height:844});
+  const theme=await box.locator('[data-era]').inputValue();
+  await box.locator('svg[data-surface="'+theme+'"] ~ .jg-skip').waitFor();
+  assert.equal(await box.locator('[data-take]').inputValue(),String(i%3));
+  assert.equal(await box.getAttribute('data-faction'),'h');
+  const name=await box.locator('p[role=status]').textContent();
+  assert.match(name,/외통/);
+  assert.match(name,/초의 마지막 명령/);
+  names.add(await box.locator('[data-take] option:checked').textContent());
+  assert.equal(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+2),true,theme);
+  await box.locator('[data-advance]').click();
+ }
+ assert.equal(names.size,18);
+ assert.equal(await box.locator('[data-era]').inputValue(),'cyber');
+ await p.keyboard.press('Escape');
+ assert.equal(await scale.getAttribute('aria-expanded'),'false');
+ assert.equal(await box.locator('[data-side="h"]').getAttribute('aria-pressed'),'true');
+ await p.keyboard.press('Escape');
+ await box.waitFor({state:'detached'});
+ assert.equal(await material.inputValue(),'cyber');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('jg.material')),'cyber');
+ assert.equal(await p.evaluate(()=>!!testSeat.session),false);
+ assert.deepEqual(errors,[]);
+});
+
 test('live shaders, faction, replay pace and the imaginary cannon duel stay in a read-only viewer',{timeout:100000},async t=>{
  const {page:p,act,errors}=await open(t);
  await p.locator('.jg-material').selectOption('oak');
  await p.locator('.jg-pace').selectOption('slow');
+ const behind=()=>p.evaluate(()=>['app','modal-root'].map(id=>getComputedStyle(document.getElementById(id)).clipPath));
+ const before=await behind();
  await act('jg-preview').click();
  const demo=p.locator('.jg-demo');
  await demo.locator('svg.jg-filming').waitFor();
  assert.equal(await demo.locator('.jg-pace').inputValue(),'slow');
+ assert.deepEqual(await behind(),['inset(100%)','inset(100%)']);
+ // Inspect the end of the click handler, without waiting an arbitrary
+ // number of frames. The old cut must be inert before the imports resume.
+ const state=await demo.evaluateHandle(el=>{
+  const result={},old=el.querySelector('.jg-skip'),board=el.querySelector('svg.jg-filming');
+  el.addEventListener('click',()=>{
+   result.retired=!old.isConnected&&!board.classList.contains('jg-filming');
+   result.load=el.querySelector('p[role=status]').textContent.includes('가상 결투');
+  },{once:true});
+  return result;
+ });
  await demo.locator('[data-victim="C"]').click();
+ assert.deepEqual(await state.jsonValue(),{retired:true,load:true});
+ await state.dispose();
  await demo.locator('.jg-filming').waitFor();
  assert.match(await demo.locator('p[role=status]').innerText(),/가상 결투.*포는 포를 잡지/);
  const sample=await demo.locator('.jg-scene').evaluate(c=>{
@@ -93,6 +446,7 @@ test('live shaders, faction, replay pace and the imaginary cannon duel stay in a
  assert.equal(await demo.getAttribute('data-faction'),'h');
  await demo.locator('[data-close]').click();
  await demo.waitFor({state:'detached'});
+ assert.deepEqual(await behind(),before);
  assert.equal(await p.locator('.jg-pace').inputValue(),'quick');
  assert.equal(await p.evaluate(()=>localStorage.getItem('jg.pace')),'quick');
  assert.ok(!await p.evaluate(()=>!!testSeat.session?.moves?.length));
@@ -130,7 +484,111 @@ test('completed record analyzes only the actual ply without changing the record'
  assert.deepEqual(errors,[]);
 });
 
-test('21 grades automatically group into six levels, launch at the selected grade, persist and never request payment',{timeout:95000},async t=>{
+test('only the actual capture and checkmate can be restaged from a finished record',{timeout:97000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ // Played with the normal search limits. On move 15 the blue chariot
+ // captures a guard. The red king's retreat follows that capture.
+ const line=[[54,55],[31,30],[87,68],[27,28],[81,0],[19,55],[56,55],[13,12],[0,1],[12,13],[1,2],[8,17],[70,66],[13,4],[2,3]];
+ await p.locator('.jg-material').selectOption('jade');
+ await p.evaluate(moves=>testSeat.finalRecord(moves),line);
+ await act('bd-review-open').click();
+ const review=p.locator('#bd-root.jg-review');
+ await review.locator('.jg-projected').waitFor();
+ const saved=()=>p.evaluate(()=>{
+  const e=testSeat.session;
+  return JSON.stringify({moves:e.moves,s:e.s,over:e.over,step:e.reviewStep,
+   storage:Object.entries(localStorage).filter(([key])=>key.includes('janggi')||key.startsWith('jg.'))});
+ });
+ const start=await saved(),view=p.locator('dialog.jg-recorded');
+ const positions=box=>box.locator('[data-sq]').evaluateAll(es=>es.map(e=>[e.dataset.sq,e.dataset.piece]).sort());
+ const final=await positions(review);
+ assert.equal(final.length,26);
+ assert.match(await act('jg-review-scene').innerText(),/외통/);
+ await act('jg-review-scene').tap();
+ await view.locator('.jg-skip').waitFor();
+ assert.deepEqual(await positions(view),final);
+ assert.equal(await view.locator('[data-side],[data-victim],[data-scene],[data-act=bd-sq]').count(),0);
+ assert.equal(await view.locator('[data-era]').inputValue(),'jade');
+ await view.locator('[data-era]').selectOption('cyber');
+ await view.locator('.jg-filming[data-surface=cyber]').waitFor();
+ assert.match(await view.locator('p[role=status]').innerText(),/15수.*외통.*한/);
+ assert.match(await view.locator('[data-take] option:checked').innerText(),/함대/);
+ await view.locator('[data-advance]').tap();
+ assert.equal(await view.locator('[data-take]').inputValue(),'1');
+ await view.locator('.jg-skip').waitFor();
+ // Simulate the browser backgrounding the tab while a take runs.
+ await p.evaluate(()=>{
+  Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ await view.locator('.jg-skip').waitFor({state:'detached'});
+ assert.match(await view.locator('p[role=status]').innerText(),/멈췄어요/);
+ assert.equal(await p.evaluate(()=>testSeat.activeSounds()),0);
+ await p.evaluate(()=>{
+  delete document.hidden;
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ await p.waitForTimeout(450);
+ assert.equal(await view.locator('.jg-skip').count(),0);
+ await view.locator('[data-play]').tap();
+ await view.locator('.jg-skip').waitFor();
+ await view.locator('[data-era]').selectOption('flat');
+ await view.locator('canvas.jg-ink-scene').waitFor();
+ await p.keyboard.press('Escape');
+ await view.waitFor({state:'detached'});
+ await review.locator('.jg-projected[data-surface=jade]').waitFor();
+ assert.equal(await saved(),start);
+ assert.deepEqual(await positions(review),final);
+ await act('bd-review-step').filter({hasText:'처음'}).first().click();
+ assert.equal(await act('jg-review-scene').count(),0);
+ await p.locator('.jg-review-move[data-i="1"]').tap();
+ assert.equal(await act('jg-review-scene').count(),0);
+ await p.locator('.jg-review-move[data-i="6"]').tap();
+ assert.match(await act('jg-review-scene').innerText(),/잡기/);
+ const middle=await saved();
+ await act('jg-review-scene').tap();
+ await view.locator('.jg-skip').waitFor();
+ assert.equal(await view.getAttribute('data-faction'),'h');
+ assert.match(await view.locator('p[role=status]').innerText(),/6수.*포 × 졸/);
+ await view.locator('[data-close]').tap();
+ await view.waitFor({state:'detached'});
+ await review.locator('.jg-projected[data-surface=jade]').waitFor();
+ assert.equal(await saved(),middle);
+ await act('bd-review-ai').click();
+ await p.locator('.jg-explained').waitFor();
+ assert.equal(await act('jg-review-scene').count(),1);
+ assert.equal(await saved(),middle);
+ await p.locator('.jg-review-move[data-i="15"]').tap();
+ await act('bd-review-ai').click();
+ await p.locator('.jg-explained').waitFor();
+ assert.match(await p.locator('.jg-explained').innerText(),/포가 차를 지키고, 차가 나머지 퇴로를 막아 외통/);
+ assert.equal(await saved(),start);
+ assert.deepEqual(errors,[]);
+});
+
+test('all six campaign names keep preview, pace and the start control accessible on small screens',{timeout:55000},async t=>{
+ const {page,errors}=await open(t);
+ await page.evaluate(()=>document.fonts.ready);
+ for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1024,600]]){
+  await page.setViewportSize({width,height});
+  for(const theme of ['oak','cyber','plastic','jade','flat','classic']){
+   await page.locator('.jg-material').selectOption(theme);
+   const layout=await page.evaluate(()=>{
+    const box=selector=>document.querySelector(selector).getBoundingClientRect();
+    const switcher=box('.jg-films label'),speed=box('.jg-films .jg-pace');
+    const preview=box('.jg-films .jg-preview'),start=box('[data-act=bd-start][data-mode=ai]');
+    return {
+     order:switcher.right<=speed.left+1&&speed.right<=preview.left+1,
+     visible:[switcher,speed,preview,start].every(b=>b.height>=36&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1)
+    };
+   });
+   assert.deepEqual(layout,{order:true,visible:true},theme+' at '+width+'×'+height);
+  }
+ }
+ assert.deepEqual(errors,[]);
+});
+
+test('21 opponents map to six levels, declare an instant promotion, and reset to the personal grade',{timeout:95000},async t=>{
  const {page:p,act,errors}=await open(t);
  const pick=p.locator('select.jg-grade');
  const step=n=>p.locator('[data-act="jg-grade-step"][data-step="'+n+'"]');
@@ -157,7 +615,8 @@ test('21 grades automatically group into six levels, launch at the selected grad
   assert.equal(await p.locator('.jg-grade-note').innerText(),'연승 구간 '+ranges[group]);
   const goal=await p.locator('#jg-grade-goal').innerText();
   assert.ok(goal&&goal.length<=11);
-  goals.add(goal);
+  assert.equal(goal,n>=4?'이기면 즉시 승급':n>1?'이기면 1승':'첫 대국');
+  goals.add(await pick.getAttribute('title'));
  }
  assert.equal(goals.size,21);
  assert.ok(await step(-1).isDisabled());
@@ -165,7 +624,8 @@ test('21 grades automatically group into six levels, launch at the selected grad
  await pick.selectOption('7');
  await p.reload({waitUntil:'domcontentloaded'});
  await pick.waitFor();
- assert.equal(await pick.inputValue(),'7');
+ assert.equal(await pick.inputValue(),'1','opening a new game restores my grade');
+ await pick.selectOption('7');
  await p.locator('.jg-material').selectOption('flat');
  await p.evaluate(()=>testSeat.track());
  await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
@@ -448,4 +908,286 @@ test('a new touch after a drag is handled once, even if the browser emits no com
   await p.evaluate(()=>testSeat.local());
  }
  assert.deepEqual(errors,[]);
+});
+
+test('real local SQL and result controls save an upset once, retry, celebrate, resume and encourage a demotion',{timeout:115000},async t=>{
+ const {gradeFixture}=require('./janggi-grade-fixture.cjs');
+ const {db,a,b,get,claim,record}=await gradeFixture();
+ t.after(()=>db.close());
+ await db.exec('set role authenticated');await claim(a);
+ const {page:p,act,errors}=await open(t);
+ const received=[];
+ let disconnect=false;
+ await p.exposeFunction('gradeRpc',async(name,args)=>{
+  if(name==='get_janggi_grade')return {data:await get(args.p_owner)};
+  received.push(args);
+  const data=await record(args.p_outcome,args.p_grade,args.p_round,args.p_owner);
+  if(disconnect){disconnect=false;return {error:{message:'offline'}}}
+  return {data};
+ });
+ const signIn=async id=>{
+  await claim(id);
+  await p.evaluate(id=>testSeat.connectGrade(id),id);
+  await p.waitForFunction(()=>document.querySelector('#bd-menu')?.jgFetching===false);
+ };
+ const pick=p.locator('#jg-grade'),badge=p.locator('.jg-grade-self'),receipt=p.locator('[data-jg-grade-receipt]');
+ const kickoff=async()=>{
+  await p.locator('.jg-material').selectOption('flat');
+  await p.locator('[data-act="bd-start"][data-mode="ai"]').click();
+  await p.locator('.bd-svg').waitFor();
+ };
+ const over=async()=>{
+  await p.waitForFunction(()=>testSeat.session?.streakRound?.saved);
+  await receipt.waitFor();
+ };
+ const back=async grade=>{
+  await act('bd-again').click();
+  await p.waitForFunction(()=>document.querySelector('#bd-menu')?.jgFetching===false);
+  assert.equal(await pick.inputValue(),String(grade));
+ };
+ await signIn(a);
+ assert.equal(await pick.inputValue(),'1');
+ await badge.click();await p.locator('.jg-challenge').click();
+ assert.equal(await pick.inputValue(),'4');
+ await badge.click();
+ assert.equal(await pick.inputValue(),'1');
+ await pick.selectOption('13');
+ assert.equal(await p.locator('#jg-grade-goal').innerText(),'이기면 즉시 승급');
+ await kickoff();
+ disconnect=true;
+ await p.evaluate(()=>testSeat.finishWon());
+ const retry=p.getByRole('button',{name:'기록 다시 저장'});
+ await retry.waitFor();
+ assert.equal((await get()).progress.grade,2);
+ await retry.click();await over();
+ const dialog=p.locator('.jg-ceremony[open]');
+ await dialog.waitFor();
+ assert.equal(await dialog.getAttribute('data-change'),'up');
+ assert.match(await receipt.innerText(),/즉시 승급 · 12급 → 11급/);
+ assert.equal(received.length,2);assert.equal(received[0].p_round,received[1].p_round);
+ assert.deepEqual((await get()).progress,{grade:2,wins:0,losses:0,revision:1});
+ await dialog.locator('button').click();await dialog.waitFor({state:'detached'});
+ await act('bd-review-open').click();
+ await p.locator('.jg-review').waitFor();
+ await act('bd-review-back').click();
+ assert.equal(await dialog.count(),0);
+ await back(2);
+ await kickoff();
+ disconnect=true;
+ await act('bd-resign').click();await p.locator('[data-give-up]').click();
+ await retry.waitFor();
+ await p.evaluate(()=>{window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('online'))});
+ await over();
+ assert.equal(received.length,4);assert.equal(received[2].p_round,received[3].p_round);
+ assert.equal(await retry.count(),0);
+ assert.deepEqual((await get()).progress,{grade:2,wins:0,losses:1,revision:2});
+ assert.match(await receipt.innerText(),/1패/);assert.equal(await dialog.count(),0);
+ await back(2);
+ await p.reload({waitUntil:'domcontentloaded'});await p.locator('#jg-grade').waitFor();await signIn(a);
+ assert.equal(await pick.inputValue(),'2');assert.match(await badge.innerText(),/1패/);
+ await kickoff();
+ await act('bd-resign').click();await p.locator('[data-give-up]').click();await over();
+ await dialog.waitFor();
+ assert.equal(await dialog.getAttribute('data-change'),'down');
+ assert.match(await dialog.getAttribute('aria-label'),/다시 함께/);
+ await p.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ await back(1);
+ assert.deepEqual((await get()).progress,{grade:1,wins:0,losses:0,revision:3});
+ await p.emulateMedia({reducedMotion:'reduce'});
+ await p.reload({waitUntil:'domcontentloaded'});await p.locator('#jg-grade').waitFor();await signIn(a);
+ for(let i=1;i<=3;i++){
+  await kickoff();await p.evaluate(()=>testSeat.finishWon());await over();
+  assert.equal(await dialog.count(),0);
+  if(i<3)assert.match(await receipt.innerText(),new RegExp('승급까지 '+(3-i)+'승'));
+  else assert.equal(await receipt.innerText(),'승급 · 12급 → 11급');
+  await back(i===3?2:1);
+  assert.equal(await p.locator('.jg-seals .filled').count(),i%3);
+ }
+ await signIn(b);
+ assert.equal(await pick.inputValue(),'1');
+ await signIn(a);assert.equal(await pick.inputValue(),'2');
+ assert.equal(received.length,8);
+ assert.equal(new Set(received.map(x=>x.p_round)).size,6);
+ assert.deepEqual(errors,[]);
+});
+
+test('grade previews are read-only, respect reduced motion and can close without starting a trial',{timeout:55000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ await p.emulateMedia({reducedMotion:'reduce'});
+ await p.locator('.jg-grade-self').click();
+ const initial=await p.evaluate(()=>JSON.stringify(localStorage));
+ for(const change of ['up','down']){
+  await p.locator('[data-jg-promo='+change+']').click();
+  const d=p.locator('dialog.jg-ceremony[open]');await d.waitFor();
+  assert.equal(await d.getAttribute('data-change'),change);
+  assert.match(await d.getAttribute('aria-label'),/미리보기/);
+  assert.equal(await d.locator('button').innerText(),'닫기');
+  await d.locator('button').tap();
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),initial);
+ }
+ assert.equal(await p.locator('#jg-grade').inputValue(),'1');
+ assert.equal(await act('bd-start').first().isVisible(),true);
+ assert.deepEqual(errors,[]);
+});
+
+test('a refused online undo never rewinds and the same accepted revision cannot rewind twice',{timeout:45000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ await p.locator('.jg-material').selectOption('flat');
+ await p.evaluate(()=>testSeat.onlineRound());
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),1);
+ await p.evaluate(()=>testSeat.answer(false));
+ assert.equal(await p.locator('.jg-tape').count(),0);
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),1);
+ const changed=await p.evaluate(()=>{
+  testSeat.answer(true);
+  const s=testSeat.session;
+  return [s.moves.length,s.online.undoP1Count,s.anim?.rewind.length,document.querySelectorAll('.jg-tape').length];
+ });
+ assert.deepEqual(changed,[0,1,1,1]);
+ await p.locator('.jg-tape').waitFor({state:'detached'});
+ const repeated=await p.evaluate(()=>{
+  testSeat.answer(true);testSeat.answer(false);
+  const s=testSeat.session;
+  return [s.moves.length,s.online.undoP1Count,!!s.anim];
+ });
+ assert.deepEqual(repeated,[0,1,false]);
+ assert.equal(await p.locator('.bd-pc').count(),32);
+ assert.equal(await act('bd-sq').count(),90);
+ assert.deepEqual(errors,[]);
+});
+
+test('two AI plies rewind together, including captures, and an immediate tap settles the tape without a stale move',{timeout:60000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ await p.locator('.jg-material').selectOption('oak');
+ await p.evaluate(()=>testSeat.track());
+ await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
+ await p.locator('.jg-projected').waitFor();
+ const restored=await p.evaluate(()=>{
+  const s=testSeat.session;
+  // The active player's soldier and the opponent's chariot capture on
+  // the same square. Neither move is a fabricated grant of a game result.
+  let saved;
+  for(const [f,t] of [[54,45],[27,36],[45,36],[0,36]]){
+   const m=testSeat.rules.find(s.s,{f,t},true);
+   if(!m)throw Error('invalid test position');
+   s.hist.push({s:s.s,last:s.last,moves:s.moves.slice()});
+   s.s=testSeat.rules.apply(s.s,m);s.last=m;s.moves.push(m);
+   s.st=testSeat.rules.status(s.s);
+   if(s.moves.length===2)saved=s.s.b.slice();
+  }
+  return saved;
+ });
+ const frame=await p.evaluate(()=>{
+  const s=testSeat.session;
+  testSeat.refresh();
+  const button=document.querySelector('[data-act="bd-undo"]');
+  if(button.disabled)throw Error('legal undo not available');
+  button.click();
+  return {board:s.s.b,used:s.undoUsed.c,sequence:s.anim?.rewind.map(m=>m.f),
+   pictures:document.querySelectorAll('.jg-tape canvas').length,art:!!document.querySelector('.jg-reverse-art')};
+ });
+ assert.deepEqual(frame,{board:restored,used:1,sequence:[0,45],pictures:1,art:true});
+ await p.locator('[data-act="bd-sq"][data-i="45"]').tap();
+ assert.equal(await p.locator('.jg-tape,.jg-reverse-art').count(),0);
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),2);
+ await p.waitForTimeout(1430);
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),2);
+ assert.equal(await p.locator('.bd-pc').count(),32);
+ assert.equal(await p.locator('.jg-projected').count(),1);
+ assert.deepEqual(errors,[]);
+});
+
+test('a local pass rewinds only after approval, with no snow under reduced motion',{timeout:40000},async t=>{
+ const {page:p,act,errors}=await open(t);
+ await p.emulateMedia({reducedMotion:'reduce'});
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.locator('.jg-material').selectOption('flat');
+ await p.evaluate(()=>{testSeat.member();testSeat.local()});
+ await act('bd-pass').click();
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),1);
+ await act('bd-undo').click();
+ assert.equal(await p.locator('.jg-tape').count(),0);
+ await p.locator('[data-act="bd-undo-answer"][data-accept="1"]').tap();
+ assert.equal(await p.evaluate(()=>testSeat.session.moves.length),0);
+ assert.equal(await p.locator('.jg-tape,.jg-reverse-art').count(),0);
+ assert.equal(await p.locator('.bd-pc').count(),32);
+ assert.deepEqual(errors,[]);
+});
+
+
+test('the ink army buffers only a moving strip and frees every bitmap on skip or worker failure',{timeout:45000},async t=>{
+ const {page:p,errors}=await open(t);
+ const log=await p.evaluate(async()=>{
+  const [ink,cinema,clock]=await Promise.all(['ink-battle','capture-preview','cinema-time'].map(name=>import('/games/janggi/'+name+'.mjs')));
+  const orig=window.Worker,seen=[],positions=[],terminated=[];
+  const host=document.createElement('div'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  host.style='position:absolute;top:0;left:0;width:356px';
+  svg.classList.add('bd-svg');svg.dataset.surface='flat';svg.setAttribute('width',356);svg.setAttribute('height',394);
+  host.append(svg);document.body.append(host);
+  const stats={};
+  let fail=false,next;
+  class Observe extends orig{
+   constructor(url,options){
+    if(fail)throw Error('worker unavailable');
+    super(url,options);
+    this.addEventListener('message',e=>{
+     if(e.data?.frame)seen.push(e.data.frame);
+    });
+   }
+   postMessage(data,...args){
+    if(typeof data==='number')positions.push(data);
+    else stats.keys=Object.keys(data).sort();
+    return super.postMessage(data,...args);
+   }
+   terminate(){terminated.push(1);super.terminate()}
+  }
+  // A deterministic, slow canvas clock exercises the optional worker
+  // even on headless machines with accelerated canvas drawing.
+  const tick=(at,fn)=>{
+   const raf=window.requestAnimationFrame,now=performance.now.bind(performance);
+   try{
+    window.requestAnimationFrame=cb=>{next=cb;return 0};
+    let ms=at;
+    performance.now=()=>{const n=ms;ms+=3;return n};
+    fn();
+   }finally{performance.now=now;window.requestAnimationFrame=raf}
+  };
+  const play=()=>{
+   const {motion}=cinema.sample(testSeat.rules,'c',9,1,0,'','normal','flat');
+   motion.endsAt=motion.duration;
+   tick(0,()=>ink.project(svg,motion));
+   const film=motion.film;
+   const at=t=>tick(film.cueAt+clock.beatTime('mate',t,film.span),next);
+   at(.153);
+   return at;
+  };
+  try{
+   window.Worker=Observe;
+   const show=play();
+   const end=Date.now()+15000;
+   while(seen.length<18&&Date.now()<end)await new Promise(r=>setTimeout(r,20));
+   if(!seen.length)throw Error('no ink background');
+   const probe=document.createElement('canvas');
+   const first=seen[0];
+   probe.width=first.width;probe.height=first.height;
+   const c=probe.getContext('2d');c.drawImage(first,0,0);
+   stats.ink=c.getImageData(0,0,probe.width,probe.height).data.filter((v,i)=>i%4===3&&v>32).length;
+   stats.band=[probe.width,probe.height];stats.prefetch=positions.length;
+   stats.covered=svg.classList.contains('jg-ink-cover')&&svg.hasAttribute('inert');
+   show(.24);show(.43);
+   host.querySelector('.jg-skip').click();
+   await new Promise(r=>setTimeout(r,90));
+   stats.retired=seen.every(b=>b.width===0&&b.height===0)&&terminated.length===1;
+   fail=true;
+   const fallback=play();fallback(.35);fallback(.57);
+   stats.answer=host.querySelector('.jg-command').textContent;
+   host.querySelector('.jg-skip').click();
+   stats.cleared=!svg.hasAttribute('inert')&&!svg.classList.contains('jg-ink-cover')&&!host.querySelector('canvas,button');
+   return stats;
+  }finally{window.Worker=orig;host.querySelector('.jg-skip')?.click();host.remove()}
+ });
+ assert.deepEqual(log.keys,['color','film','first','height','step','take','top','width']);
+ assert.equal(log.prefetch,18);assert.equal(log.band[0],356);assert.ok(log.band[1]<=116);
+ assert.ok(log.ink>1800);assert.ok(log.covered&&log.retired&&log.cleared);
+ assert.match(log.answer,/먹물/);assert.deepEqual(errors,[]);
 });

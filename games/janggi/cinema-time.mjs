@@ -49,31 +49,79 @@ const actionLength={C:6200,R:5500,H:5120,E:5410,A:4830,P:4780,K:5030};
 export function timing(type,travel,capture,cues,pace){
  const rate=paceOf(pace);
  const action=capture?Math.round(actionLength[type]/rate):travel;
- const span=Math.round(cues.includes('mate')?3700+8900/rate:Math.max(2290,2460/rate));
+ // A defence is a short, wide beat. A counter-check can immediately
+ // follow it and keeps the original, longer check camera and voice timing.
+ const speech=Math.round(Math.max(2290,2460/rate));
+ const spans=cues.map(cue=>cue==='mate'?Math.round(3700+replyMs+6500/rate):
+  cue==='escape'?Math.round(Math.max(1170,Math.min(1570,1290/rate))):speech);
+ const span=spans[0]??speech;
  const pause=Math.round(360/rate);
- const cueAt=action+pause;
- const total=cues.length?cueAt+(cues.length-1)*(span+pause)+span:action;
- return {rate,action,span,pause,cueAt,total,contact:action*(capture?timeAt('hit',.57):.8),
+ const cueAt=action+(cues[0]==='escape'?Math.round(128/rate):pause);
+ const total=cues.length?cueAt+spans.reduce((a,b)=>a+b,0)+(cues.length-1)*pause:action;
+ return {rate,action,span,spans,pause,cueAt,total,contact:action*(capture?timeAt('hit',.57):.8),
   launch:capture&&type==='C'?action*timeAt('hit',.312):0};
 }
 
-// Leave the initial order at natural speech speed at every pace.
+export function cueWindow(film,index){
+ let start=film.cueAt;
+ for(let i=0;i<index;i++)start+=(film.spans?.[i]??film.span)+film.pause;
+ return {start,span:film.spans?.[index]??film.span};
+}
+
+// Direction is authored on a 12.6 s track. The first order and the
+// embarrassed reply always run at normal speech speed. Only the chase
+// and surrender expand or contract with the player's speed preference.
+export const replyMs=3000;
+const replyRate=replyMs/2400;
+const march=span=>(span-3700-replyMs)/6500;
+export const replyStart=span=>3700+2600*march(span);
+export const replyPosition=pose=>(timeAt('mate',pose)*12600-6300)*replyRate;
+
+// Integrate a linear velocity ramp at either end of a silent section.
+// No sudden switch of camera velocity between a spoken line and a run.
+function section(ms,total,length,first,last){
+ const edge=258;
+ const speed=(length-edge*(first+last)*.5)/(total-edge);
+ if(ms<edge)return ms*(first+(speed-first)*ms/(2*edge));
+ const left=total-ms;
+ if(left<edge)return length-left*(last+(speed-last)*left/(2*edge));
+ return ms*speed+edge*(first-speed)*.5;
+}
+function orderTime(ms,span){
+ if(ms<=3700)return ms;
+ const rate=march(span),at=replyStart(span);
+ if(ms<6300)return 3700+section(ms-3700,2600,2600*rate,1,replyRate);
+ if(ms<=8700)return at+(ms-6300)*replyRate;
+ return at+replyMs+section(ms-8700,3900,3900*rate,replyRate,rate);
+}
+function orderFrame(ms,span){
+ if(ms<=3700)return ms;
+ const at=replyStart(span);
+ if(ms>=at&&ms<=at+replyMs)return 6300+(ms-at)/replyRate;
+ let lo=ms<at?3700:8700,hi=ms<at?6300:12600;
+ for(let i=0;i<20;i++){
+  const mid=(lo+hi)*.5;
+  if(orderTime(mid,span)<ms)lo=mid;else hi=mid;
+ }
+ return (hi+lo)*.5;
+}
 export function beatTime(cue,pose,span){
  const progress=timeAt(cue,pose);
- if(cue!=='mate')return progress*span;
- const ms=12600*progress;
- return ms<3700?ms:3700+(ms-3700)*(span-3700)/8900;
+ return cue==='mate'?orderTime(progress*12600,span):progress*span;
 }
 
 export function frameAt(film,elapsed){
  if(elapsed<film.action)return {pose:film.shot?poseAt('hit',elapsed/film.action):elapsed/film.action};
- const offset=elapsed-film.cueAt;
- if(offset<0||elapsed>=film.total)return {rest:true};
- const period=film.span+film.pause;
- const index=Math.floor(offset/period),cue=film.cues[index],local=offset-index*period;
- if(local>=film.span||!cue)return {rest:true};
- const progress=cue==='mate'?(local<3700?local:3700+(local-3700)*8900/(film.span-3700))/12600:local/film.span;
- return {cue,pose:poseAt(cue,progress)};
+ if(elapsed<film.cueAt||elapsed>=film.total)return {rest:true};
+ for(let i=0;i<film.cues.length;i++){
+  const cue=film.cues[i],{start,span}=cueWindow(film,i);
+  const local=elapsed-start;
+  if(local<0)return {rest:true};
+  if(local>=span)continue;
+  const progress=cue==='mate'?orderFrame(local,span)/12600:local/span;
+  return {cue,pose:poseAt(cue,progress)};
+ }
+ return {rest:true};
 }
 
 // The render worker and the Web Audio clock use the same impact poses.

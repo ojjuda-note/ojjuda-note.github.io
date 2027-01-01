@@ -1,81 +1,18 @@
-import {flight,shardPath,impactDetail,contactMaterial,cartPose,wheelTrail} from './effects.mjs?v=20270102-fx2';
-import {timing,landing} from './cinema-time.mjs?v=20270102-sfx3';
-import {Pose} from './capture-3d.mjs?v=20270102-fx2';
+import {flight,shardPath,impactDetail,contactMaterial,cartPose,wheelTrail} from './effects.mjs?v=20270102-jg28';
+import {landing} from './cinema-time.mjs?v=20270102-jg28';
+import {Pose} from './capture-3d.mjs?v=20270102-jg28';
 import {colors,half,brass,gold,rust,bronze,steel,iron,black,ivory,oak,smooth,ramp,mix,rnd,sides,
- runner,gunner,rod,wheel,standard,cannon,horse,chariot,soldier,spear,shield,elephant,royal} from './miniatures.mjs?v=20270102-fx2';
+ runner,gunner,rod,wheel,standard,cannon,horse,chariot,soldier,spear,shield,elephant,royal} from './miniatures.mjs?v=20270102-jg28';
 const {PI,sin,cos,atan2,hypot,max,min}=Math;
-import {lastCharge} from './last-charge.mjs?v=20270102-fx2';
-import {siege} from './palace.mjs?v=20270102-fx2';
-import {parry,confrontation,matchup} from './duels.mjs?v=20270102-fx2';
+import {lastCharge} from './last-charge.mjs?v=20270102-jg28';
+import {siege} from './palace.mjs?v=20270102-jg28';
+import {parry,confrontation} from './duels.mjs?v=20270102-jg28';
 
-// Camera, material impact, haptics and audio use the same contact time.
-// Only captures receive a miniature battle. Ordinary moves retain their
-// existing distance-dependent travel time.
-export const variants={
- reaction:['도주','방패 방어','회피','최후의 항전'],
- C:['직사 포격','곡사 포격','세 발 연사'],
- R:['전차 돌진','측면 선회','쌍마 돌파'],
- H:['도약 베기','회전 베기','기마창 돌격'],
- E:['앞발 돌파','코 휘두르기','발 구르기'],
- A:['방패 반격','회전 방패','수비 진형'],
- P:['장창 돌격','낮게 쓸기','도약 찌르기'],
- K:['옥새의 일격','회전 옥새','왕의 칙령'],
- check:['포위','십자 공격','화살비'],
- escape:['방패','회전 방벽','철벽 수비'],
- mate:['사라진 호위대','갈라진 대열','나 홀로 돌격']
-};
+import {signalUnit} from './palace-units.mjs?v=20270102-jg28';
+import {encounter} from './encounter.mjs?v=20270102-jg28';
+import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg28';
 
-// A shuffled bag per piece and per cue. No repeats at a bag boundary.
-// Cosmetic history belongs to this match, never to the rules or the record.
-export function takeNext(history,key,random=Math.random){
- if(!history)return 0;
- const bag=history[key]??={remaining:[],last:-1};
- if(!bag.remaining.length)bag.remaining=variants[key].map((_,i)=>i);
- const choices=bag.remaining.filter(i=>i!==bag.last);
- const next=choices[Math.floor(random()*choices.length)];
- bag.remaining.splice(bag.remaining.indexOf(next),1);bag.last=next;
- return next;
-}
-
-export function sequence(motion,status,history,pace='normal'){
- const type=motion.stone.toUpperCase(),target=motion.cap?.p.toUpperCase();
- const shot=!!motion.cap;
- const cues=[];
- if(motion.escaped&&status.reason!=='checkmate')cues.push('escape');
- if(status.reason==='checkmate')cues.push('mate');
- else if(status.check)cues.push('check');
- if(!shot&&!cues.length)return null;
- const take=shot?takeNext(history,type):0;
- const reaction=shot?takeNext(history,'reaction'):0;
- const calls=cues.map(c=>takeNext(history,c));
- const move=motion.moves?.[0];
- const distance=type==='R'&&shot&&move?38*hypot(move.f%9-move.t%9,Math.floor(move.f/9)-Math.floor(move.t/9)):0;
- return {type,target,take,reaction,calls,shot,cues,distance,...timing(type,motion.duration,shot,cues,pace)};
-}
-
-
-// Story beats depend on played moves, not on a predicted result. A visual
-// title never implies a material gain, a victory or a legal escape.
-export function story(game,film){
- const {cap,moves,stone}=game.anim;
- if(!cap)return '';
- const from=game.hist?.at(-1),prior=game.hist?.at(-2);
- const count=game.s.b.filter(Boolean).length;
- const reply=from?.last?.t===moves[0].t&&prior?.s.b[moves[0].t];
- const hero=stone===stone.toUpperCase()?'초':'한';
- const pawn=hero==='초'?'졸':'병';
- const type=cap.p.toUpperCase();
- const theme=game.st.reason==='checkmate'?'마지막 성문':
-  film.cues.includes('escape')?'궁성 구원':
-  reply?'전우의 복수':
-  film.cues.includes('check')?'왕을 겨눈 일격':
-  film.type==='P'&&['R','C'].includes(type)?pawn+'의 반란':
-  film.type==='K'?'임금의 친정':
-  count===31?'첫 격돌':
-  count<10?'남은 자들의 결전':
-  ['후퇴하는 선봉','방패 너머','한 걸음 차이','최후의 항전'][film.reaction];
- return reply||film.cues.length||count===31?theme+'  ·  '+variants[film.type][film.take]:matchup(stone,cap.p);
-}
+export {sequence,story,variants,takeNext} from './battle-plan.mjs?v=20270102-jg28';
 
 function ground(scene){
  scene.put('ground',new Pose([178,197,-14]).scale(1400,1400,1),0x150b0a);
@@ -376,7 +313,10 @@ export function captureFrame(scene,pose,t,finish='oak'){
  const shake=after>0?1.14*(1-ramp(after,0,.19)):recoil*.39;
  const scale=max(.001,build);
  ground(scene);
- if(cannonShot){
+ const custom=Object.hasOwn(campaigns,finish);
+ if(custom){
+  ({tracking,zoom,flash}=encounter(scene,path,dist,victim,motion,t,finish,team,build));
+ }else if(cannonShot){
   ({tracking,zoom,flash}=salvo(scene,path,dist,t,take,team,build));
  }else if(type==='K'){
   const fall=ramp(t,.372,.57);
@@ -460,8 +400,10 @@ export function captureFrame(scene,pose,t,finish='oak'){
    if(!cart)dust(scene,path.move(position),t,build);
   }
  }
- defender(scene,path,dist,victim,motion,t,after);
- confrontation(scene,path,dist,victim,motion,t,after);
+ if(!custom){
+  defender(scene,path,dist,victim,motion,t,after);
+  confrontation(scene,path,dist,victim,motion,t,after);
+ }
  const reveal=cannonShot?ramp(t,.431,.542):ramp(t,.38,.513);
  const closer=reaction===3?ramp(t,.558,.708):reveal*(1-ramp(t,.56,.695))*(type==='R'?.28:1);
  const lookAhead=reaction===0?11.4*ramp(t,.385,.582):0;
@@ -473,7 +415,7 @@ export function captureFrame(scene,pose,t,finish='oak'){
   tracking=tracking.map((v,i)=>mix(v,middle[i],cross));
   zoom=mix(zoom,2.56,cross);
  }
- if(type==='R'&&reaction!==3&&after>0){
+ if(type==='R'&&(custom||reaction!==3)&&after>0){
   const arc=throwPath(after,true,take);
   const guide=path.at(dist+arc.x*.58-5,arc.y*.62,12+arc.z*.56);
   const track=.91*(1-ramp(after,.53,.795));
@@ -481,6 +423,11 @@ export function captureFrame(scene,pose,t,finish='oak'){
   zoom-=.46*sin(PI*arc.u);
  }
  const camera=focus(tracking,t,power,direction,zoom,shake);
+ if(custom){
+  const side=direction>half?direction-PI:direction< -half?direction+PI:direction;
+  camera.yaw+=.18*side*power;
+  camera.pitch+=(.106-.08*ramp(t,.32,.555))*power;
+ }
  camera.yaw+=power*(take===1?.48*sin(t*PI*1.35):take===2?-.32:0);
  camera.pitch-=take===1?.18*power:0;
  if(t>=.57){
@@ -490,7 +437,7 @@ export function captureFrame(scene,pose,t,finish='oak'){
   flash=[...impact.p,(finish==='cyber'?.54:1.18)*(1-ramp(after,0,.15))];
  }
  camera.flash=flash;
- ambience(scene,new Pose(tracking),power,t);
+ if(!custom||finish==='classic')ambience(scene,new Pose(tracking),power,t);
  const items=shrunk(pose.items,tracking,power);
  const returnToBoard=ramp(t,.644,.841);
  const travel=cannonShot?ramp(t,.334,.759):ramp(t,.145,.762);
@@ -515,10 +462,10 @@ export function captureFrame(scene,pose,t,finish='oak'){
   ejected[3]*=(1-ramp(after,.61,.837))*(type==='R'?1-.18*ramp(after,0,.25):1);ejected[5]=arc.spin;
   if(ejected[3]>.14)items.push(ejected);
  }
- return {camera,items,story:motion.film.title,fade:power};
+ return {camera,items,story:motion.film.title||captionFor(finish,motion.film,motion.stone,motion.cap?.p),fade:power};
 }
 
-export function signalFrame(scene,pose,cue,t){
+export function signalFrame(scene,pose,cue,t,finish='oak'){
  const take=pose.motion.film.calls[pose.motion.film.cues.indexOf(cue)]||0;
  const escape=cue==='escape',mate=cue==='mate';
  const side=pose.motion.stone.toUpperCase()===pose.motion.stone;
@@ -526,24 +473,33 @@ export function signalFrame(scene,pose,cue,t){
  const items=[...pose.items,pose.moving];
  const king=items.find(item=>item[4]===index);
  if(!king)return {camera:{},items};
- if(mate)return lastCharge(scene,king,items,t,take);
+ if(mate)return lastCharge(scene,king,items,t,take,finish);
  const origin=new Pose([king[0],king[1],0]);
  const point=origin.at(0,0,4.25);
  const strength=ramp(t,0,.25)*(1-ramp(t,.74,1));
  const [x,y]=pose.moving;
  const twist=x===king[0]&&y===king[1]?atan2(197-king[1],178-king[0]):atan2(y-king[1],x-king[0]);
+ const team=index===0?colors.c:colors.h;
+ const enemy=index===0?colors.h:colors.c;
+ const parade=Object.hasOwn(campaigns,finish)?signalUnit:siege;
+ if(escape){
+  // Keep every intersection and all pieces exactly where the player saw
+  // them. Only the local shield wall, intercepted arrows and ripples move.
+  const camera={x:178,y:197,z:0,zoom:1,pitch:17*PI/180,yaw:0,depth:0,mix:0};
+  const brace=ramp(t,0,.158)*(1-ramp(t,.722,1));
+  parade(scene,origin.move(0,0,3.9),twist,t,brace,team,enemy,take,true,finish);
+  return {camera,items,title:'멍군',label:cue,alpha:brace};
+ }
  const camera=focus(point,t,strength,0,take===2?3.04:2.83);
  camera.pitch=mix(.2967,take===2?.94:.68,strength);
  camera.yaw+=(take===1?.64*sin(t*PI):take===2?-.26:0)*strength;
- const team=index===0?colors.c:colors.h;
- const enemy=index===0?colors.h:colors.c;
  ground(scene);
  const field=shrunk(items.filter(piece=>piece!==king),point,strength);
  field.push(king);
- siege(scene,origin,twist,t,strength,team,enemy,take,escape);
+ parade(scene,origin,twist,t,strength,team,enemy,take,false,finish);
  const clash=sin(PI*ramp(t,.406,.615));
- camera.flash=[...point,(escape?.14:.38)*clash];
+ camera.flash=[...point,.38*clash];
  camera.zoom*=1+.032*clash;
  ambience(scene,origin,strength,t);
- return {camera,items:field,title:escape?'멍군':'장군',label:cue,alpha:strength};
+ return {camera,items:field,title:'장군',label:cue,alpha:strength};
 }
