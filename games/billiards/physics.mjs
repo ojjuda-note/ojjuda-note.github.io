@@ -172,7 +172,10 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         b[axis]=sign*(limit-R);
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);
-        if(index===sliding)b[w]*=bankFactor(t,impact,b[w]);
+        if(index===sliding){
+          if(capture)Object.defineProperty(frames,'bank',{value:{slot:index,t:t*60,x:b.x,z:b.z}});
+          b[w]*=bankFactor(t,impact,b[w])
+        }
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
         changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});

@@ -12,7 +12,7 @@ import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=23';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=24';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
@@ -20,7 +20,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d64';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d32';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d33';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -1388,6 +1388,21 @@ function frame(base,frames,t,world){
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const out=world?!a[idx+2]:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
+  // A straight chord between the two 60 Hz samples misses the rubber.
+  // Split it at the solver's bank centre. The embedded table records
+  // the initial rack before tick zero. Allow one extra outbound sample.
+  const bank=frames.bank;
+  if(bank?.slot===j&&!out&&!base.online){
+   const low=Math.ceil(bank.t)-1,high=Math.floor(bank.t)+1+(world?1:0);
+   if(t>low&&t<high){
+    const edge=t<bank.t?low:high,f=frames[edge];
+    if(f&&(world?f[idx+2]:!f[idx+2])){
+     const weight=(t-bank.t)/(edge-bank.t);
+     x=bank.x+((world?f[idx]/10-25:f[idx])-bank.x)*weight;
+     z=bank.z+((world?f[idx+1]/10-50:f[idx+1])-bank.z)*weight
+    }
+   }
+  }
   return {...ball,x,z,out,height:j!==(base.cue||0)?0:(a.height||0)+((b.height||0)-(a.height||0))*(t-i)}
  })}
 }

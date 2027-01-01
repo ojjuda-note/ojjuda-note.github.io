@@ -61,7 +61,9 @@ export function contactPoint(base,frames,e,world=false){
   const dz=last?prev[3*b+1]-prev[3*a+1]-last[3*b+1]+last[3*a+1]:0;
   cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
-  if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
+  const bank=frames.bank;
+  if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
+  else if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
   const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
   const mouth=vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
   if(mouth&&!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
@@ -81,8 +83,10 @@ export function contactPoint(base,frames,e,world=false){
 export function visibleContacts(marks,t){
  const out=[];
  for(let i=marks.length-1;i>=0&&out.length<4;i--){
-  const mark=marks[i],age=t-mark.t;
-  if(age<0)continue;
+  const mark=marks[i];
+  // Seeking via seconds can round the exact contact one ulp earlier.
+  if(t+1e-9<mark.t)continue;
+  const age=Math.max(0,t-mark.t);
   if(age>=38)break;
   const q=age/mark.life;
   if(q<1)out.push({...mark,q})

@@ -70,3 +70,32 @@ test('new banks, untagged shots and sliced preparation keep their own trajectori
  do{step=job.next()}while(!step.done);
  assert.deepEqual(step.value,fresh)
 });
+
+const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+const frame=Function(club.slice(club.indexOf('function frame('),club.indexOf('// Frame intervals'))+';return frame')();
+const flair=readFileSync(new URL('../games/billiards/flair.mjs',import.meta.url),'utf8');
+const mark=Function('const clamp=x=>x;'+flair.slice(flair.indexOf('function worldRail'),flair.indexOf('// Keep the newest contacts')).replace('export function','function')+';return contactPoint')();
+for(const host of [false,true])test('bank drawing and impact share the rubber contact in '+(host?'embedded':'standalone')+' pool',()=>{
+ for(let i=0;i<6;i++)for(const v of [80,120,160]){
+  const {state,play}=setup(host,i,v),q=play(state),e=q.events[1],t=host?e.s/10:e.t*60;
+  const base=host?{balls:state.balls.map(b=>({n:b.id}))}:state;
+  const at=k=>frame(base,q.frames,k,host).balls[1];
+  const original=JSON.stringify(q.frames);
+  const impact=mark(base,q.frames,e,host);
+  assert.equal(impact.t,t);
+  assert.ok(Math.abs(at(t).x+(host?1.1:1.12)-25)<1e-6);
+  assert.equal(impact.x,25);
+  assert.ok(Math.abs(impact.z-at(t).z)<1e-6);
+  assert.ok(at(t-.02).x<at(t).x&&at(t+.02).x<at(t).x);
+  assert.ok(Math.abs(at(t/60*60).x-at(t).x)<1e-9);
+  assert.equal(JSON.stringify(q.frames),original);
+  assert.equal(play({...state,bankV:0}).frames.bank,undefined);
+  if(host)assert.equal(play(state,true).frames.bank,undefined)
+ }
+});
+test('a paused cushion marker survives a seconds-to-frame round trip without early flashes',()=>{
+ const visible=Function(flair.slice(flair.indexOf('function visibleContacts'),flair.indexOf('// Count only balls'))+';return visibleContacts')();
+ const marks=[{t:3.7,life:16,kind:'rail'}];
+ assert.equal(visible(marks,3.7/60*60)[0].q,0);
+ assert.equal(visible(marks,3.7-.00001).length,0)
+});
