@@ -130,6 +130,79 @@ function felt(g,w,h,carom){
  g.textAlign='center';g.font='bold 28px Georgia';g.fillStyle='#00142a44';g.fillText('O J J U D A',w/2,h*.58);
  g.font='14px Georgia';g.fillText('B I L L I A R D S    C L U B',w/2,h*.6);
 }
+// Shared table-space strokes. One instanced draw in 3D, matching paths
+// in the lightweight canvas. Coordinates depend on replay time only.
+export function paintContacts(marks,stroke,low=false){
+ const count=Math.min(marks.length,low?2:4);
+ for(let j=0;j<count;j++){
+  const {kind,x,z,angle,cut,energy,q,third}=marks[j];
+  const strength=Math.sqrt(energy),fade=(1-q)**1.5*(.34+.66*strength)/(1+j*.33);
+  const spread=q*(2-q),warm=0xffdf98,cool=0x85efff;
+  const cs=Math.cos(angle),sn=Math.sin(angle);
+  if(kind==='rail'){
+   // A narrow compression band along the rail and a soft returning edge.
+   const reach=.58+strength*1.34+spread*1.6,depth=Math.sin(Math.PI*q)*(.07+.28*strength);
+   const color=third?warm:cool;
+   stroke(x,z,1.51,angle+Math.PI/2,2*reach,.17+depth,color,third?1-q:fade);
+   if(!low)for(const sign of [-1,1]){
+    const d=sign*reach*.61,dist=.08+spread*(.45+strength);
+    stroke(x+cs*dist-sn*d,z+sn*dist+cs*d,.12,angle+Math.PI/2-sign*.24,
+      reach,.14,color,fade*.64)
+   }
+  }else if(kind==='land'){
+   const n=low?6:12;
+   for(let k=0;k<n;k++){
+    const a=k*2.4,d=1+(.4+strength*2.7)*spread*(.5+k%4*.17);
+    stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,.22+q*(1-q)*(1+k%3)*strength,
+     a,.14+.36*strength,.13,0xd4eeff,fade)
+   }
+  }else{
+   // Light contacts stay pin-sized. Head-on impacts send out two arcs.
+   // On a cut the streaks follow the incoming tangent.
+   const radius=.19+.4*strength;
+   stroke(x,z,1.34,angle+Math.PI/2,radius*2,radius,0xfff9de,fade);
+   if(energy<.13)continue;
+   if(Math.abs(cut)>.52){
+    const n=low?2:5;
+    for(let k=0;k<n;k++){
+     const a=angle+Math.sign(cut)*(Math.PI/2+(k-(n-1)/2)*.19);
+     const d=.34+spread*(1.15+strength*(1+k%3));
+     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,1.39+q*.3,a,.38+strength*.63,.12,warm,fade)
+    }
+   }else{
+    const n=low?5:9,r=.75+spread*(1.26+2.35*strength);
+    for(const side of [0,Math.PI])for(let k=0;k<n;k++){
+     const u=(k+.5)/n-.5,a=angle+side+1.7*u;
+     stroke(x+r*Math.cos(a),z+r*Math.sin(a),1.22,a+Math.PI/2,r*1.81/n,
+       .12+.11*strength,cool,fade*(1-2.8*u*u))
+    }
+   }
+  }
+ }
+}
+function contactRenderer(scene){
+ let batch;
+ const stamp=new T.Object3D(),color=new T.Color();
+ function stroke(x,z,y,a,len,w,tint,alpha){
+  if(alpha<.025||batch.count>=80)return;
+  stamp.position.set(x,y,z);stamp.rotation.set(-Math.PI/2,0,-a);
+  stamp.scale.set(len,w,1);stamp.updateMatrix();
+  batch.setMatrixAt(batch.count,stamp.matrix);
+  batch.setColorAt(batch.count++,color.setHex(tint).multiplyScalar(alpha))
+ }
+ return (marks,low)=>{
+  if(!marks?.length){if(batch)batch.visible=false;return}
+  if(!batch){
+   batch=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
+    transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending
+   }),80);
+   batch.frustumCulled=false;scene.add(batch)
+  }
+  batch.count=0;paintContacts(marks,stroke,low);
+  batch.visible=batch.count>0;
+  if(batch.visible)batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true
+ }
+}
 function tint(p){
  if(!p.n)return ['#fff8d7','#ffc333','#ff6b18','#74faff','#9faaff'][p.light];
  return p.light===1?'#fff2c7':colors[p.n>8?p.n-8:p.n]
@@ -453,7 +526,7 @@ export function build(canvas,carom){
   renderer.render(scene,broadcast)
  }
  const broadcast=new T.PerspectiveCamera(39,1,.15,800);
- const flashes=[];
+ const flashes=[],contacts=contactRenderer(scene);
  let halo,plume;
  function glow(points=[]){
   flashes.forEach(m=>m.visible=false);
@@ -835,7 +908,7 @@ export function build(canvas,carom){
    }
    if(!changed&&!dirty)return;dirty=false;
    if(traceSource!==s.trace)practicePaths(s.trace);
-   glow(s.flares);effects(s.particles);
+   glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85);
    let origins;
    if(s.rollFrames){
     origins=rollOrigins.get(s.rollFrames);
@@ -1125,6 +1198,15 @@ export function overhead(canvas,carom){
     light.addColorStop(0,'#ffffffbb');light.addColorStop(.25,'#ffffff00');light.addColorStop(.68,'#00000000');light.addColorStop(1,'#00000072');
     circle(0,0,R,light);
     if(b.drop)circle(0,0,R,'rgba(0,5,12,'+b.drop+')');
+    g.restore()
+   }
+   if(s.marks?.length){
+    g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+    paintContacts(s.marks,(x,z,y,a,len,width,color,alpha)=>{
+     const dx=Math.cos(a)*len/2,dz=Math.sin(a)*len/2;
+     g.globalAlpha=alpha;
+     line(x-dx,z-dz,x+dx,z+dz,width,'#'+color.toString(16))
+    },true);
     g.restore()
    }
    for(const {x,z,q,ember,cold,energy} of s.flares||[]){

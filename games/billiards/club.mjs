@@ -1,10 +1,10 @@
 let lastFrame=null,intervals=[],summary="";
 import {flyBy,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=2';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView} from './flair.mjs?v=8';
+import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=9';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d34';
+import {build,overhead} from './scene.mjs?v=3d35';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
 import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -333,10 +333,11 @@ function sound(type,v,ball){
  }catch{return false}
 }
 // Use the impact frame, not the ball position at the next screen refresh.
-host?.registerImpact?.((kind,speed,positions,id)=>{
+host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  if(!host.sound()||document.hidden)return true;
  if(!positions||!Number.isFinite(positions[id*3]))return false;
- return sound(kind,speed/10,{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
+ const point=event&&frames&&contactPoint(s,frames,event,true);
+ return sound(kind,speed/10,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
 });
 let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
@@ -777,12 +778,7 @@ function tick(time){
     (t>=clip.frames.length||clip.events[clip.event].t<=t/60)){
    const e=clip.events[clip.event++];
    if(e.v>7||e.type==='pot'){
-    const impact=frame(clip.base,clip.frames,e.t*60,clip.world);
-    const target=impact.balls.find(b=>b.n===e.n);
-    const sourceBall=e.type==='hit'&&impact.balls.find(b=>b.n===e.from);
-    if(e.type==='land'){sound('land',e.v,target);continue}
-    if(e.type==='off')continue;
-    sound(e.type,e.v,sourceBall&&target?{x:(target.x+sourceBall.x)/2,z:(target.z+sourceBall.z)/2}:target);
+    if(e.type!=='off')sound(e.type,e.v,contactPoint(clip.base,clip.frames,e));
    }
   }
   if(t>=duration(clip)){
