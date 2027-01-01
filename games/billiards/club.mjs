@@ -141,34 +141,42 @@ if(!mission&&openingEnabled&&window.matchMedia&&arcade&&!reducedFX?.matches){
  preload=document.createElement('video');
  preload.muted=true;preload.playsInline=true;preload.preload='auto';preload.src=movieURL
 }
-const mainTable=build(canvas,caromTable);
-let table=mainTable,lightCanvas,lightTable;
-const lightView=$('lightView');
-if(lightView&&!mainTable.flat){
- const caption=$('cueView').textContent,brand=panel.querySelector('b').textContent;
- lightView.hidden=false;
- lightView.onclick=()=>{
-  if(!lightCanvas){
-   lightCanvas=document.createElement('canvas');
-   lightCanvas.style.pointerEvents='none';
-   lightCanvas.setAttribute('aria-hidden','true');
-   canvas.after(lightCanvas);
-   lightTable=overhead(lightCanvas,caromTable)
-  }
-  table.clearEffect();
-  const low=table===mainTable;
-  table=low?lightTable:mainTable;
-  table.venue(venue.value==='grand'?'grand':venue.value==='lake');
- if(tour)table.finishCue?.(tour.record.cue);
-  lightCanvas.hidden=!low;
-  canvas.style.opacity=low?'0':'1';
-  canvas.setAttribute('aria-label',low?'2D 당구대':table.eye()?'큐 뒤 샷 시점':'3D 당구대');
-  $('cueView').textContent=low?'샷 방향':caption;
-  panel.querySelector('b').textContent=low?'OJJUDA　/　2D':brand;
-  lightView.textContent=low?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환';
-  dirty=true;panMode=false;hudKey='';openMenu()
+// A saved light view must not allocate a WebGL context before the first shot.
+// Keep input on #view in both modes so pointer capture survives a switch.
+const lightView=$('lightView'),viewKey='ojjuda.billiards.light';
+const cueCaption=$('cueView').textContent,clubBrand=panel.querySelector('b').textContent;
+let table,mainTable,lightCanvas,lightTable,preferLight=false;
+try{preferLight=!!lightView&&localStorage.getItem(viewKey)==='1'}catch{}
+function useTable(light){
+ if(light&&!lightCanvas){
+  lightCanvas=document.createElement('canvas');
+  lightCanvas.style.pointerEvents='none';
+  lightCanvas.setAttribute('aria-hidden','true');
+  canvas.after(lightCanvas);
+  lightTable=overhead(lightCanvas,caromTable)
+ }
+ if(!light&&!mainTable)mainTable=build(canvas,caromTable);
+ table=light?lightTable:mainTable;
+ if(lightCanvas)lightCanvas.hidden=!light;
+ canvas.style.opacity=light?'0':'1';
+ canvas.setAttribute('aria-label',table.flat?'2D 당구대':table.eye()?'큐 뒤 샷 시점':'3D 당구대');
+ $('cueView').textContent=table.flat?'샷 방향':cueCaption;
+ panel.querySelector('b').textContent=table.flat?'OJJUDA　/　2D':clubBrand;
+ if(lightView){
+  lightView.hidden=!!mainTable?.flat;
+  lightView.textContent=light?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환'
  }
 }
+useTable(preferLight);
+if(lightView)lightView.onclick=()=>{
+ const light=table===mainTable;
+ table.clearEffect();
+ useTable(light);
+ try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
+ table.venue(venue.value==='grand'?'grand':venue.value==='lake');
+ if(tour)table.finishCue?.(tour.record.cue);
+ dirty=true;panMode=false;hudKey='';openMenu()
+};
 const venue=$('venue');
 function setVenue(){
  document.body.dataset.hall=venue.value;

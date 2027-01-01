@@ -313,6 +313,31 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.equal(await page.locator('#view').getAttribute('aria-label'),'2D 당구대');
   await page.locator('#resume').click();
   await page.locator('#power:enabled').waitFor();
+  // Test re-entry independently. The in-progress retry path belongs to the original tab.
+  const fresh=await context.newPage();
+  fresh.on('pageerror',e=>errors.push(e.message));
+  await fresh.addInitScript(()=>{
+   window.webglRequests=0;
+   const get=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    if(type.startsWith('webgl'))window.webglRequests++;
+    return get.call(this,type,...args)
+   }
+  });
+  await fresh.goto(page.url());
+  await fresh.locator('#power:enabled').waitFor();
+  assert.equal(await fresh.locator('#view').getAttribute('aria-label'),'2D 당구대');
+  assert.equal(await fresh.evaluate(()=>window.webglRequests),0);
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.mission.v1.best')),record);
+  await fresh.locator('#menu').click();
+  await fresh.locator('#lightView').click();
+  assert.match(await fresh.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await fresh.locator('#venue').inputValue(),'lake');
+  assert.ok(await fresh.evaluate(()=>window.webglRequests)>0);
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.light')),'0');
+  console.log('light view skips WebGL on re-entry, restores 3D, venue and mission');
+  await fresh.close();
+  await page.bringToFront();
   await page.locator('#menu').click();
   await page.locator('#lightView').click();
   assert.match(await page.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
