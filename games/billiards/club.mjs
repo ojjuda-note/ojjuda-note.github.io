@@ -12,10 +12,10 @@ import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=24';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=25';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=11';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=34';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d65';
@@ -1401,7 +1401,7 @@ function finishReplay(shot){
 function liveContacts(shot,t,balls){
  if(shot.world){
   if(!shot.struck)return;
-  while(shot.event<shot.events.length&&(t>=shot.frames.length||shot.events[shot.event].s<=t*10)){
+  while(shot.event<shot.events.length&&(t>=shot.frames.length||(shot.events[shot.event].bankTime??shot.events[shot.event].s/10)<=t+1e-9)){
    pendingCue?.();
    const e=shot.events[shot.event++],kind=e.t==='cush'?'rail':e.t==='pocket'?'pot':e.t;
    if(kind==='off'||kind==='hit'&&!audibleHit(shot.events,e))continue;
@@ -1461,6 +1461,17 @@ function frame(base,frames,t,world){
   // Split it at the solver's bank centre. The embedded table records
   // the initial rack before tick zero. Allow one extra outbound sample.
   const bank=frames.bank;
+  // In a short direct bank the cue and object must meet before the
+  // object touches the rail. Both centres come from the same impact.
+  const hit=world&&bank?.launch;
+  if(j===0&&hit?.direct&&!out&&!base.online){
+   const edge=t<hit.t?0:Math.floor(hit.t)+2,f=frames[edge];
+   if(f&&f[2]&&t<=edge){
+    const u=(t-hit.t)/(edge-hit.t);
+    x=(hit.centres[0]+(f[0]-hit.centres[0])*u)/10-25;
+    z=(hit.centres[1]+(f[1]-hit.centres[1])*u)/10-50
+   }
+  }
   if(bank?.slot===j&&!out&&!base.online){
    const low=Math.ceil(bank.t)-1,high=Math.floor(bank.t)+1+(world?1:0);
    if(world&&bank.launch&&t<bank.t){
@@ -2128,7 +2139,7 @@ function listMoments(){
   contactList.push({label:text,ids:[number(last.base.cue||0)]})
  }
  for(const e of last.events){
-  const t=last.world?e.s/600:e.t;
+  const t=last.world?(e.bankTime??e.s/10)/60:e.t;
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?number(e.b):e.n;
   const label=type==='hit'?name(last.world?number(e.a):e.from)+' → '+name(b):

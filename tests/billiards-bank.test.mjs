@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {replayCursor} from '../games/billiards/sound/studio.mjs';
 import {rollMix} from '../games/billiards/impact.mjs';
 import {rack,shoot,prepareShot} from '../games/billiards/physics.mjs';
 import {snapshot,rebuild,notebook} from '../games/billiards/notebook.mjs';
@@ -149,5 +150,57 @@ test('8 ball rolls continuously from the hit to the cushion on the event clock',
    assert.ok(next&&next.speed<=speed&&next.speed>0);
    previous=b;speed=next.speed
   }
+ }
+});
+test('sub-frame 8-ball banks keep both solver contacts in live sound, seek and replay',()=>{
+ const cases=[
+  [3,207.17142638401128,422.2747292753224,569.8912598741548,484.5691094968362,596.6655540884407],
+  [5,103.95731407101266,469.61275516742603,816.4459571381445,485.712141489567,840.3970845081657],
+  [0,119.80727960821241,447.5569814227511,775.2568969781296,486.52126554025574,790.6569702900105]
+ ];
+ const due=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due');
+ for(const [i,v,x,y,ox,oy] of cases){
+  const {state,play}=setup(true,i,v);
+  Object.assign(state.balls[0],{x,y});Object.assign(state.balls[1],{x:ox,y:oy});
+  const shot=play(state),{frames,events}=shot,[hit,rail]=events;
+  const base={balls:state.balls.map(b=>({n:b.id}))},draw=t=>frame(base,frames,t,true).balls;
+  const first=hit.bankTime,last=rail.bankTime;
+  assert.ok(0<first&&first<last&&last-first<1);
+  assert.equal(frames.bank.t,last);
+  assert.equal(frames.bank.launch.t,first);
+  assert.ok(!JSON.stringify(shot).includes('bankTime'));
+  assert.ok(!JSON.stringify(shot).includes('bankCentres'));
+  const [cue,ball]=draw(first);
+  assert.ok(Math.abs(Math.hypot(cue.x-ball.x,cue.z-ball.z)-2.2)<1e-6);
+  assert.ok(Math.hypot(cue.x-draw(0)[0].x,cue.z-draw(0)[0].z)*60/first<=v*1.01);
+  assert.equal(draw(last)[1].x,23.9);
+  const point=mark(base,frames,hit,true);
+  assert.ok(Math.abs(point.x-(cue.x+ball.x)/2)<1e-6);
+  const dt=(last-first)/40;
+  let prev=ball;
+  for(let j=1;j<=40;j++){
+   const t=j===40?last:first+dt*j,b=draw(t)[1];
+   const speed=Math.hypot(b.x-prev.x,b.z-prev.z)*60/dt;
+   assert.ok(Math.abs(speed-frames.bank.incoming)<1);
+   prev=b
+  }
+  const out=[],emit=kind=>{if(kind!=='cue')out.push(kind)},run=replayCursor();
+  const tape={...shot,world:true};
+  for(const e of [hit,rail]){
+   const t=e.bankTime,ready=position=>due(shot,{anim:{i:Math.floor(position),position}},10)(e);
+   assert.equal(mark(base,frames,e,true).t,t);
+   assert.equal(ready(t-.00001),false);
+   assert.equal(ready(t/60*60),true);
+   run(tape,t-.00001,emit);
+   assert.equal(out.length,e===hit?0:1);
+   run(tape,t/60*60,emit);
+   run(tape,t,emit)
+  }
+  assert.deepEqual(out,['hit','rail']);
+  out.length=0;
+  const resume=replayCursor(true);
+  resume(tape,first/60*60,emit);resume(tape,last,emit);
+  assert.deepEqual(out,['rail']);
+  assert.ok(play(state,true).events.every(e=>e.bankTime===undefined))
  }
 });

@@ -39,14 +39,14 @@ function worldRail(frames,b,e,x,z){
 // Interpolate adjacent frames and use the pre-impact velocity. Embedded events address slots
 // and 600 Hz ticks. Standalone events address painted numbers and seconds.
 export function contactPoint(base,frames,e,world=false){
- const t=world?e.s/10:e.t*60,raw=world?e.t:e.type;
+ const t=world?(e.bankTime??e.s/10):e.t*60,raw=world?e.t:e.type;
  const kind=raw==='cush'?'rail':raw==='pocket'?'pot':raw;
  const slot=n=>world?n:base.balls.findIndex(b=>b.n===n);
  const b=slot(world?e.b:e.n),a=kind==='hit'?slot(world?e.a:e.from):b;
  if(!Number.isFinite(t)||t<0||!(a>=0&&b>=0)||!frames.length)return;
  const i=Math.min(frames.length-1,Math.floor(t)),f=frames[i],g=frames[i+1]||f;
  const sample=j=>(f[j]+(g[j]-f[j])*(t-i))*(world?.1:1);
- const centers=world&&kind==='hit'&&e.centres;
+ const centers=world&&kind==='hit'&&(e.bankCentres??e.centres);
  const ax=centers?centers[0]/10:sample(3*a),az=centers?centers[1]/10:sample(3*a+1);
  const bx=centers?centers[2]/10:sample(3*b),bz=centers?centers[3]/10:sample(3*b+1);
  if(!Number.isFinite(ax+az+bx+bz))return;
@@ -198,7 +198,7 @@ export function timeline(shot){
  const pace=relaxed?1.8:1;
  let end=frames.length,previous=-10;
  for(const e of events){
-  const t=world?e.s/10:e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
+  const t=world?(e.bankTime??e.s/10):e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
   if(!Number.isFinite(t))continue;
   if(kind==='rail'||kind==='cush')rails.add(n);
   let mark;
