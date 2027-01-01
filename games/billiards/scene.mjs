@@ -1165,8 +1165,14 @@ export function overhead(canvas,carom){
     if(cue)line(...cue,.14,'#a4f5fc')
    }
    if(guide||stroke!=null){
-    g.save();g.translate(c.x,c.z);g.rotate(a);g.translate(contact[0]*.7,0);const gap=stroke??(1.5+p*9);
-    line(0,gap,0,gap+30,.54,wood);line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
+    // Project the 3D tip and shaft onto the cloth, including raised cues.
+    const tip=tipPoint(c,a,contact),gap=(stroke??(1.53+p*9))-1.06;
+    const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
+    const u=x+tip.dx*30,v=y+tip.dz*30;
+    g.save();g.lineCap='round';
+    line(x+.1,y+.12,u+.1,v+.12,.68,'#001e273f');
+    line(x,y,u,v,.54,wood);
+    line(x,y,x+tip.dx*.55,y+tip.dz*.55,.52,'#638ca9');g.restore()
    }
    const ballOrigin=b=>{
     g.translate(b.x,b.z);
@@ -1194,6 +1200,8 @@ export function overhead(canvas,carom){
     g.clip();
     if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}
     if(!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
+    // Keep the overhead lamp stationary while the painted stripe rolls.
+    if(b.roll)g.rotate(-b.roll);
     const light=g.createRadialGradient(-.4,-.48,0,0,0,R);
     light.addColorStop(0,'#ffffffbb');light.addColorStop(.25,'#ffffff00');light.addColorStop(.68,'#00000000');light.addColorStop(1,'#00000072');
     circle(0,0,R,light);

@@ -4,7 +4,7 @@ import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=10';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d36';
+import {build,overhead} from './scene.mjs?v=3d37';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d30';
 import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
