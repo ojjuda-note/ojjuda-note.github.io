@@ -291,9 +291,18 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0){
  }
  return groups.map((g,index)=>{
   if(!g)return null;
-  return {speed:g.peak,pan:g.pan*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*g.cutoff,
+  // Follow the camera into a close pass. Spend only unused headroom
+  // on the cue so other balls keep their level and the pitch stays true.
+  const close=index?0:table.audioClose||0;
+  const limit=Math.max(125,Math.sqrt(total));
+  let level=Math.sqrt(g.energy)/limit;
+  if(close){
+   const room=Math.sqrt(Math.max(0,1-(groups[1]?.energy||0)/(limit*limit)));
+   level+=close*Math.min(level*.4,Math.max(0,room-level))
+  }
+  return {speed:g.peak,pan:g.pan*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*g.cutoff*(1+.22*close),
    rate:.82+.26*Math.min(1,g.peak/134),offset:index*.417,
-   level:.021*Math.sqrt(g.energy)/Math.max(125,Math.sqrt(total))}
+   level:.021*level}
  })
 }
 

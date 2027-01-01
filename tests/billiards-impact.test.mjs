@@ -291,3 +291,25 @@ test('multiple rolling targets use audible energy after projection, zoom and rot
  const [,fast]=rollMix(a,[0,0,0,-22,0,0,11,0,0],false,0,table,1,.5);
  assert(fast.pan>0&&fast.level<=.021)
 });
+
+test('only the displayed near pass brings the cue cloth forward within the shared power limit',()=>{
+ const table={audioPan:x=>x/25,audioDepth:(x,z)=>z};
+ const a=[-2,0,0,0,2.4,0],b=[-1,0,0,1,2.4,0];
+ const mix=audioClose=>rollMix(a,b,false,0,{...table,audioClose},1,.5);
+ const base=mix(),mid=mix(.5),near=mix(1);
+ assert.deepEqual(mix(0),base);
+ assert.deepEqual(near[1],base[1]);
+ for(const k of ['speed','rate','pan','offset'])assert.equal(near[0][k],base[0][k]);
+ for(const k of ['level','cutoff']){
+  assert(base[0][k]<mid[0][k]&&mid[0][k]<near[0][k]);
+  assert(Math.abs(2*mid[0][k]-base[0][k]-near[0][k])<1e-10)
+ }
+ const world=f=>f.map((v,i)=>i%3===2?1:(v+(i%3?50:25))*10);
+ assert.deepEqual(rollMix(world(a),world(b),true,0,{...table,audioClose:1},1,.5),near);
+ for(const depth of [-50,-25,0,25,50])for(let k=1;k<=150;k++){
+  const pair=rollMix(a,[-2+k/30,0,0,k/40,2.4,0],false,0,{...table,audioDepth:()=>depth,audioClose:1},1);
+  assert(Math.hypot(...pair.map(m=>m.level))<=.02100000001)
+ }
+ const air=Object.assign([...a],{height:.5});
+ assert.equal(rollMix(air,b,false,0,{...table,audioClose:1},1)[0],null)
+});

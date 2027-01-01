@@ -569,7 +569,7 @@ export function build(canvas,carom){
   renderer.render(scene,broadcast)
  }
  const broadcast=new T.PerspectiveCamera(39,1,.15,800);
- let lens=camera,centerX=0,centerZ=0;
+ let lens=camera,centerX=0,centerZ=0,audioClose=0;
  const flashes=[],contacts=contactRenderer(scene);
  let halo,plume;
  function glow(points=[]){
@@ -923,6 +923,7 @@ export function build(canvas,carom){
    const p=projected.set(ball.x,R,ball.z).project(camera);
    return [p.x*50,-p.y*50]
   },
+  get audioClose(){return audioClose},
   audioDepth(x,z){
    const eye=lens.position;
    return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x-centerX,eye.y-R,eye.z-centerZ)
@@ -1144,6 +1145,8 @@ export function build(canvas,carom){
    // Use the displayed shot for sound and screen effects without moving the aim camera.
    const focus=s.gapView||s.shotView;
    lens=focus?broadcast:camera;
+   // Only the rendered near miss, never the pocket or a highlight cut.
+   audioClose=s.gapView&&!s.gapView.pocket?s.gapView.blend:0;
    centerX=focus?focus.x*(focus.blend??1):0;
    centerZ=focus?focus.z*(focus.blend??1):0;
    art(s.tricks?.[0]??s.wake,(x,z)=>{
