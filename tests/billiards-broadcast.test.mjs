@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {chooseScene,closePass,sceneEnd,shotView,contactPose,timeline,contactPoint} from '../games/billiards/flair.mjs';
+import {cameraTime,onTape,directorMix} from '../games/billiards/broadcast.mjs';
+import {rack,shoot} from '../games/billiards/physics.mjs';
+import {winningBall} from '../games/billiards/reactions.mjs';
+import {framing} from '../games/billiards/orbit.mjs';
+import {trackingLens} from '../games/billiards/lens.mjs';
+import * as T from '../games/billiards/three.module.min.js';
+const almost=(a,b,eps=1e-7)=>assert(Math.abs(a-b)<eps,`${a} vs ${b}`);
+function crossing(cue=0,count=3){
+ const base={carom:true,cue,balls:Array.from({length:count},(_,n)=>({n}))};
+ const frames=Array.from({length:128},(_,t)=>base.balls.flatMap(({n})=>
+  n===cue?[250,500+10*(t-42.2),1]:n===2?[272.7,500,1]:[44+n*51,200,1]));
+ return {base,frames,events:[],world:true,relaxed:true}
+}
+const empty={marks:[],pockets:[]};
+test('near misses belong to the moving cue in three- and four-ball carom only',()=>{
+ for(const count of [3,4])for(const cue of [0,1]){
+  const shot=crossing(cue,count),pass=closePass(shot);
+  assert.equal(pass.ci,cue);assert.equal(pass.other,2);
+  almost(pass.gap,.07);almost(pass.t,42.2);
+  assert.equal(chooseScene(shot,empty,pass).kind,'gap');
+  assert.equal(chooseScene(shot,empty,{...pass,ci:2}),undefined);
+  for(const mode of ['pool8','pool9','mission']){
+   const other={...shot,base:{...shot.base,carom:false,mode}};
+   assert.equal(closePass(other),null);
+   assert.equal(chooseScene(other,empty,pass),undefined)
+  }
+  assert.equal(closePass({...shot,events:[{t:'hit',s:421,a:2,b:cue}]}),null);
+  for(const f of shot.frames)f.height=.002;
+  assert.equal(closePass(shot),null)
+ }
+});
+test('two reds or a moving object passing a resting striker never start the cut',()=>{
+ const shot=crossing(0,4);
+ shot.frames.forEach((f,k)=>f.splice(0,12,250,850,1,200,100,1,110,300+2*k,1,132.13,420,1));
+ assert.equal(closePass(shot),null);
+ shot.frames.forEach((f,k)=>{f[6]=272.4;f[7]=810+k;f[9]=40});
+ assert.equal(closePass(shot),null);
+ assert.equal(chooseScene(shot,{marks:[{kind:'hit',from:2,slot:3,cut:.999,t:20}]},null),undefined)
+});
+test('the closest of two near misses is deterministic, and disjoint from a real cut',()=>{
+ const shot=crossing(0,4);
+ shot.frames.forEach(f=>{f[9]=272.1;f[10]=800});
+ const p=closePass(shot);assert.equal(p.other,3);almost(p.gap,.01);
+ shot.events.push({t:'hit',a:0,b:3,s:723});
+ assert.equal(closePass(shot).other,2);
+ const cut={kind:'hit',from:0,slot:3,cut:.993,t:72.3,angle:.2};
+ assert.equal(chooseScene(shot,{marks:[cut]},null).kind,'thin');
+ assert.equal(chooseScene({...shot,base:{...shot.base,carom:false}},{marks:[cut]},null),undefined)
+});
+test('relaxed camera gives the moment room, without changing its quarter speed or seeking',()=>{
+ const shot=crossing(),p=closePass(shot),scene=chooseScene(shot,empty,p);
+ const fast=chooseScene({...shot,relaxed:false},empty,p);
+ const span=s=>cameraTime(p.t+(s.leave||14),s,false,true)-cameraTime(p.t-(s.enter||14),s,false,true);
+ assert(span(scene)>100&&span(fast)<55);
+ almost(directorMix(scene,p.t),1);almost(directorMix(scene,p.t+12),0);
+ for(const replay of [false,true]){
+  const focus=cameraTime(p.t,scene,replay,true);
+  almost(cameraTime(focus+1,scene,replay)-p.t,replay?.5:.25);
+  for(let t=0;t<120;t+=.13){
+   const raw=cameraTime(t,scene,replay,true);
+   almost(cameraTime(raw,scene,replay),t);
+   const clip={scene,replay,anchor:t};
+   almost(onTape(clip,t),t);
+   const paused=onTape(clip,t+1);
+   almost(onTape(clip,t+1,false),paused);
+   almost(onTape(clip,t+5,false),paused+4);
+   assert.equal(onTape({scene,replay},t,false),t)
+  }
+ }
+ for(const override of [{demo:true},{reel:{}}])assert.equal(onTape({scene,...override},100),100)
+});
+const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+const {init,sim}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {init:nn,sim:ta}')();
+test('a thin carom cut uses the measured centres with no serialized or online fields',()=>{
+ for(const name of ['carom3','carom4']){
+  const st=init(name,5);
+  Object.assign(st.balls[0],{x:250,y:640});
+  Object.assign(st.balls[1],{x:77,y:65});
+  Object.assign(st.balls[2],{x:271.86,y:470});
+  if(name==='carom4')Object.assign(st.balls[3],{x:60,y:100});
+  const stroke={v:229,dx:0,dy:-1,top:0,side:0};
+  const base={carom:true,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...sim(st,stroke,true,false),base,world:true,relaxed:true};
+  if(name==='carom3'){
+   const sameShot=structuredClone(st);
+   Object.assign(sameShot.balls[1],{x:250,y:250});
+   const second={...shot,...sim(sameShot,stroke,true,false)};
+   const miss=closePass(second);
+   assert.equal(miss.other,1);
+   assert(miss.t>second.events[0].s/10);
+   assert.equal(chooseScene(second,timeline(second),miss).kind,'gap')
+  }
+  const e=shot.events[0],scene=chooseScene(shot,timeline(shot),closePass(shot));
+  assert(e.centres);assert.equal(scene.kind,'thin');
+  assert.deepEqual(Object.keys(e),['t','a','b','s','v']);
+  assert(!JSON.stringify(e).includes('centres'));
+  assert(sim(st,stroke,true,true).events.every(ev=>!ev.centres));
+  const original=JSON.stringify(shot);
+  const state={balls:base.balls.map(()=>({x:0,z:0}))};
+  contactPose(scene,state,shot,scene.t);
+  const a=state.balls[0],b=state.balls[2],m=contactPoint(base,shot.frames,e,true);
+  almost(Math.hypot(a.x-b.x,a.z-b.z),2.2);
+  almost((a.x+b.x)*.5,m.x);almost((a.z+b.z)*.5,m.z);
+  const view=shotView(scene,state,scene.t);
+  almost(view.x,m.x);almost(view.z,m.z);almost(view.blend,1);
+  const previous=structuredClone(state);
+  contactPose(scene,state,shot,scene.t+4);
+  assert.deepEqual(state,previous);
+  assert.equal(JSON.stringify(shot),original)
+ }
+});
+test('stopping, turning in and bouncing out have separate physical evidence',()=>{
+ for(const [power,z,kind] of [[.05,1.87,'hang'],[.1,1.87,'curl'],[.1,2.34,'reject']]){
+  const base={...rack(9),shots:1,hand:false,balls:[{n:0,x:17,z},{n:1,x:0,z:12}]};
+  const shot={...shoot(base,Math.PI/2,power),base,power,relaxed:true};
+  const original=JSON.stringify(shot),data=timeline(shot),scene=chooseScene(shot,data);
+  assert.equal(scene.kind,kind);assert.equal(data.pockets.length,1);
+  assert.equal(shot.events.some(e=>e.type==='pot'),kind==='curl');
+  if(kind==='hang')assert(!shot.events.length&&sceneEnd(data.end,scene)-scene.t>50);
+  if(kind==='curl')assert(scene.leather<scene.t);
+  if(kind==='reject')assert(scene.exit>scene.t);
+  assert.equal(JSON.stringify(shot),original)
+ }
+ const base={...rack(9),shots:1,hand:false,balls:[{n:0,x:-8,z:0},{n:9,x:9,z:0}]};
+ const shot={...shoot(base,Math.PI/2,.48),base,relaxed:true,scored:true};
+ shot.winning=winningBall(shot);
+ const data=timeline(shot);
+ for(const relaxed of [false,true]){
+  const scene=chooseScene({...shot,relaxed},data);
+  assert.equal(scene.kind,'winner');
+  assert.equal(scene.track,data.finish.track);
+  assert.equal(shotView(scene,base,scene.track),undefined);
+  assert(shotView(scene,base,scene.t).blend>.9);
+  for(let t=0;t<scene.t+60;t+=.25){
+   if(t<=scene.track)assert.equal(cameraTime(t,scene),t);
+   almost(cameraTime(cameraTime(t,scene),scene,false,true),t)
+  }
+ }
+ const miss={...shot,frames:shot.frames.slice(),scored:false};
+ assert.notEqual(chooseScene(miss,timeline(miss))?.kind,'winner');
+ const idle={base:{balls:[{n:0}]},frames:Array(20).fill([23.9,.7,0])};
+ assert.deepEqual(timeline(idle).pockets,[])
+});
+test('dolly keeps the subject framed at every point, through changes of aspect and roll',()=>{
+ const lens=new T.PerspectiveCamera(32,1,.15,800),track=trackingLens(T);
+ for(const [w,h] of [[320,568],[390,844],[411,726],[568,320],[844,390],[1024,768]]){
+  const side=w>h&&h<=540,yaw=w>h?Math.PI/2:0;
+  const p=framing(yaw,.998,w/h,side?Math.max(.35,(w-208)/w):.96,side?.94:(h-212)/h);
+  const cam=new T.PerspectiveCamera(32,w/h,.1,800);
+  cam.position.set(p.x,p.y,p.z);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+  cam.projectionMatrix.elements[9]=p.mid+(side?0:-48/h);
+  for(const x of [-19,0,19])for(const z of [-41,0,41])for(let k=0;k<8;k++)for(const kind of ['gap','thin','bank','winner','hang']){
+   const pair=kind==='gap'||kind==='thin';
+   for(let j=0;j<=40;j++){
+    const view={x,z,kind,axis:pair?k*Math.PI/8:undefined,distance:pair?2.32:7.6,blend:j/40};
+    track(cam,lens,view,1.12);
+    const point=new T.Vector3(x,1.12,z).project(lens);
+    assert(Math.abs(point.x)<(side?1-200/w:1));
+    assert((1-point.y)*h>(side?0:118)&&(point.y+1)*h>(side?0:236));
+    assert(Math.abs(point.z)<1);
+    if(j===40){almost(point.x,0);almost(point.y,0)}
+   }
+  }
+ }
+})

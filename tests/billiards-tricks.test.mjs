@@ -39,6 +39,7 @@ test('room sends use bounded unequal delays and fall back on mono engines',()=>{
 
 import {envelope} from '../games/billiards/cue-fx.mjs';
 import {closePass,passTime} from '../games/billiards/flair.mjs';
+import {nearestPass} from '../games/billiards/broadcast.mjs';
 test('cue buildup increases continuously with power and lightning needs full charge',()=>{
  let last=envelope(0);
  for(let i=1;i<=100;i++){
@@ -51,13 +52,13 @@ test('cue buildup increases continuously with power and lightning needs full cha
 test('close pass detects subframe clearance, ignores contacts, jumping and distant shots',()=>{
  const base={balls:[{n:0},{n:1}]};
  const frames=Array.from({length:24},(_,i)=>[i-9.5,2.41,0,0,0,0]);
- const pass=closePass({base,frames});
+ const pass=nearestPass({base,frames});
  assert.equal(pass.t,9.5);assert(Math.abs(pass.gap-.17)<.0001);
- assert.equal(closePass({base,frames,events:[{type:'hit',from:0,n:1,t:9/60}]}),null);
- assert.equal(closePass({base,frames:frames.map(f=>Object.assign([...f],{height:3}))}),null);
- assert.equal(closePass({base,frames:frames.map(f=>[f[0],3,0,0,0,0])}),null);
+ assert.equal(nearestPass({base,frames,events:[{type:'hit',from:0,n:1,t:9/60}]}),null);
+ assert.equal(nearestPass({base,frames:frames.map(f=>Object.assign([...f],{height:3}))}),null);
+ assert.equal(nearestPass({base,frames:frames.map(f=>[f[0],3,0,0,0,0])}),null);
  const host=frames.map(f=>[250+f[0]*10,524,1,250,500,1]);
- assert.equal(closePass({base,frames:host,world:true}).t,pass.t);
+ assert.equal(nearestPass({base,frames:host,world:true}).t,pass.t);
  for(let i=1;i<=200;i++)assert(passTime(i,pass)>passTime(i-1,pass));
  assert.equal(passTime(100,pass),76);
  assert.equal(passTime(10,pass)-passTime(9,pass),.25)
@@ -81,8 +82,9 @@ import {readFileSync} from 'node:fs';
 test('near-pass scene displays seconds and returns to its interpolated frame',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const list=src.slice(src.indexOf('function listMoments()'),src.indexOf('function showAchievements()'));
- const base=missionRack(1),shot=shoot(base,Math.PI/2-.208,.45,.8,0,45);
- const last={...shot,base};last.pass=closePass(last);
+ const base={carom:true,cue:0,balls:[{n:0},{n:1},{n:2}]};
+ const frames=Array.from({length:40},(_,i)=>[250+10*(i-18.1),524,1,40,90,1,250,500,1]);
+ const last={world:true,frames,events:[],base};last.pass=closePass(last);
  const moment={options:[],replaceChildren(){},add(option){this.options.push(option)}};
  const show=Function('last','moment','Option','ready','frame','panel','now',`
   let clip=null,dirty=false,hudKey='';

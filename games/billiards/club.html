@@ -234,6 +234,23 @@ body:has(#precision[open]) footer{visibility:hidden}
  #raiseCue{margin:2px 0;height:34px}
 }
 @media(max-height:340px){#precision #bridgeRaise{height:37px}}
+#skipCamera{min-height:44px;flex:1;font-size:13px;line-height:1.3;border-color:#b9d5e84d;color:#e8f8ff;background:#142b3be8;padding:6px 9px}
+#skipCamera:not([hidden])+#msg{display:none}
+#skipCamera::before{content:attr(data-scene);color:#f7cd80;font-weight:700;margin-right:9px}
+@media(max-height:540px) and (orientation:landscape){#skipCamera{flex:none;width:100%;font-size:11px;padding:4px 0}#skipCamera::before{display:block;margin:0}}
+@media(prefers-reduced-motion:no-preference){
+ #crowd{pointer-events:none;transition:opacity .34s ease-out}
+ #crowd.leaving{opacity:0}
+ body[data-pace=slow] #tip .pal{animation-duration:1s}
+ body[data-pace=slow] :is(.proud,.bow) .pal,body[data-pace=slow] .proud .hands{animation-duration:.94s}
+ body[data-pace=slow] .spin .pal{animation-duration:1.85s}
+ body[data-pace=slow] .run .pal,body[data-pace=slow] .hide .pal{animation-duration:3.3s}
+ body[data-pace=slow] .sweat .pal{animation-duration:.31s}
+ body[data-pace=slow] .fans i{animation-duration:.85s}
+ body[data-pace=slow] #crowd[data-mood=sigh] i{animation-duration:1.6s}
+ body[data-pace=slow] #crowd[data-mood=rise] i{animation-duration:.62s}
+}
+#autoCamera,#eventPace{font-size:13px;word-break:keep-all;padding-inline:6px}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -251,7 +268,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <path class="hands" fill="#fff2c7" d="M12 38C0 30 0 48 8 47q9 0 4-9m40 0c12-8 12 10 4 9q-9 0-4-9"/>
 <path class="eyes" d="M23 35v4m18-5v4m-12 3q4 5 8-1" stroke-linecap="round" fill="none"/>
 <path class="face" style="display:none" fill="none"/>
-</g></svg>훈수 듣기</button><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
+</g></svg>훈수 듣기</button><button id="skipCamera" hidden aria-label="중계 카메라 건너뛰고 원래 시점으로">시점 복귀</button><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
 <button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button hidden id="pauseReplay">정지</button><input hidden type="range" min="0" max="1000" value="0" id="seek" aria-label="다시 보기 위치"><button hidden id="stopReplay">종료</button><button id="spin" aria-label="당점"><i id="spot"></i><small class="sr">당점</small></button>
 <button id="power" aria-describedby="msg" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
 <button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">샷 시점</button><button id="doneView" class="gold">완료</button>
@@ -262,6 +279,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p><section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
 <button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
+<div class="row"><button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button><button id="eventPace" aria-pressed="true">연출 · 천천히</button></div>
 <button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
@@ -296,6 +314,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d102').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d103').catch(e=>{console.error(e);failed()})
 </script></html>
 

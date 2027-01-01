@@ -1,4 +1,6 @@
 import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
+import {pocketOutcomes} from './broadcast.mjs?v=1';
+export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=1';
 export {readImpulse};
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -44,7 +46,9 @@ export function contactPoint(base,frames,e,world=false){
  if(!Number.isFinite(t)||t<0||!(a>=0&&b>=0)||!frames.length)return;
  const i=Math.min(frames.length-1,Math.floor(t)),f=frames[i],g=frames[i+1]||f;
  const sample=j=>(f[j]+(g[j]-f[j])*(t-i))*(world?.1:1);
- const ax=sample(3*a),az=sample(3*a+1),bx=sample(3*b),bz=sample(3*b+1);
+ const centers=world&&kind==='hit'&&e.centres;
+ const ax=centers?centers[0]/10:sample(3*a),az=centers?centers[1]/10:sample(3*a+1);
+ const bx=centers?centers[2]/10:sample(3*b),bz=centers?centers[3]/10:sample(3*b+1);
  if(!Number.isFinite(ax+az+bx+bz))return;
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
  const speed=e.v/(world?10:1),energy=clamp((speed||0)/160);
@@ -79,7 +83,7 @@ export function visibleContacts(marks,t){
  for(let i=marks.length-1;i>=0&&out.length<4;i--){
   const mark=marks[i],age=t-mark.t;
   if(age<0)continue;
-  if(age>=24)break;
+  if(age>=38)break;
   const q=age/mark.life;
   if(q<1)out.push({...mark,q})
  }
@@ -100,6 +104,8 @@ export function timeline(shot){
  };
  const marks=[];
  let cushions=0;
+ const relaxed=!!shot.relaxed;
+ const pace=relaxed?1.8:1;
  let end=frames.length,previous=-10;
  for(const e of events){
   const t=world?e.s/10:e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
@@ -112,7 +118,9 @@ export function timeline(shot){
     const rail=mark.kind==='rail';
     if(rail&&base.carom&&e.b===(base.cue||0))cushions++;
     const third=rail&&base.carom&&base.balls.length===3&&e.b===(base.cue||0)&&cushions===3;
-    if(mark.energy>.04||kind==='hit'&&mark.energy>0||third)marks.push({...mark,third,life:third?24:rail?16:kind==='land'?13:9})
+    const slot=world?e.b:base.balls.findIndex(ball=>ball.n===n);
+    const from=kind==='hit'?(world?e.a:base.balls.findIndex(ball=>ball.n===e.from)):slot;
+    if(mark.energy>.04||mark.reject||kind==='hit'&&mark.energy>0||third)marks.push({...mark,slot,from,third,...e.centres&&{centres:e.centres},life:third?(relaxed?36:24):rail?(relaxed?24:16):kind==='land'?(relaxed?19:13):(relaxed?15:9)})
    }
   }
   if(kind==='hit'){
@@ -164,7 +172,7 @@ export function timeline(shot){
   if(base.carom){
    if(scoreHit&&roll<.38){
     accent=roll<.12?'fire':roll<.22?'spark':roll<.32?(base.balls.length===3?'lightning':'rings'):'crowd';
-    end=Math.max(end,Math.ceil(t+26));
+    end=Math.max(end,Math.ceil(t+26*pace));
     if(accent==='spark'){
      sparks.length=0;
      if(hit.mark)sparks.push({...hit.mark,energy:1})
@@ -190,10 +198,10 @@ export function timeline(shot){
   else if(sparks.length&&roll<.25)accent='spark';
   if(pot){
    if(['void','ufo','chick'].includes(accent)){
-    pot.trick=accent;pot.length=accent==='void'?114:144
+    pot.trick=accent;pot.length=relaxed?(accent==='void'?165:186):accent==='void'?114:144
    }
-   if(accent==='ripple'||accent==='meteor'){pot.length=36}
-   if(accent==='burst'){pot.burst=true;pot.length=pot.duration+17}
+   if(accent==='ripple'||accent==='meteor'){pot.length=36*pace}
+   if(accent==='burst'){pot.burst=true;pot.length=pot.duration+17*pace}
    end=Math.max(end,Math.ceil(t+pot.length))
   }
   const finish=Math.min(end,Math.ceil(t)+(pot?.length|| (pot?44:36)));
@@ -210,10 +218,12 @@ export function timeline(shot){
    finish={n:pot.n,at:pot.t,track:Math.max(contact.t,pot.t-28),start,span:pot.t+4-start}
   }
  }
- const data={finish,impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};cache.set(frames,data);return data
+ const data={finish,pace,impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
+ data.pockets=pocketOutcomes(shot,data);
+ cache.set(frames,data);return data
 }
 export function decorate(state,data,t,arcade,reduced){
- const particles=[],flares=[];
+ const particles=[],flares=[],pace=data.pace||1;
  state.marks=arcade&&!reduced&&data.marks?.length?visibleContacts(data.marks,t):[];
  for(const p of data.pots){
   const age=t-p.t;
@@ -241,7 +251,7 @@ export function decorate(state,data,t,arcade,reduced){
    }
    (state.tricks??=[]).push({q,n:p.n,kind:p.trick,x:p.cx,z:p.cz,bx:b.x,bz:b.z});
   }else if(arcade&&!reduced&&p.burst){
-   const q=(age-p.duration*.68)/22;
+   const q=(age-p.duration*.68)/(22*pace);
    if(q>=0&&q<1){
     b.out=true;
     if(q<.65)flares.push({x:p.cx,z:p.cz,q:q/.65});
@@ -250,7 +260,7 @@ export function decorate(state,data,t,arcade,reduced){
   }
  }
  if(arcade&&!reduced)for(const e of data.sparks){
-  const q=(t-e.t)/14;
+  const q=(t-e.t)/(14*pace);
   if(q>=0&&q<1){
    if(q<.55)flares.push({x:e.x,z:e.z,q:q/.55,energy:e.energy});
    spray(particles,e.x,e.z,q,0,e.energy)
@@ -258,7 +268,7 @@ export function decorate(state,data,t,arcade,reduced){
  }
  state.flares=flares.slice(0,4);state.particles=particles;
  if(arcade&&!reduced&&data.reel){
-  const {accent,reel,targets,cue}=data,age=t-reel.t;
+  const {accent,reel,targets,cue}=data,age=(t-reel.t)/pace;
   if((accent==='fire'||accent==='lightning')&&age>=-36&&age<8){
    const ball=state.balls[cue];
    trail(state,data,t,ball,cue,accent==='lightning',Math.min(1,(age+36)/7,(8-age)/8))
@@ -362,13 +372,6 @@ function trail(state,shot,t,ball,index,bolt,scale){
 
 // Select one shallow pocket entry or the game ball. Keep the original
 // event timestamp and fade to the player's camera before control returns.
-// Ease into and out of slow motion once. The derivative stays between
-// .25 and 1. Both the picture and audio events consume the same tape time.
-export function finishTime(t,finish){
- if(!finish||t<=finish.start)return t;
- const u=clamp((t-finish.start)/(2*finish.span));
- return t-finish.span*u*u*(3-2*u)
-}
 export function pocketView(data,t,winning=false,balls){
  const p=typeof winning==='number'?data.pots.find(p=>p.n===winning):data.pots.at(-1);
  if(!p||p.trick||(!winning&&Math.abs(p.turn)<2.25))return;
@@ -391,36 +394,6 @@ export function pocketView(data,t,winning=false,balls){
  return {x,z,blend:q*q*(3-2*q),distance:winning?8:10,pocket:true}
 }
 
-// Search the recorded cue path, including sub-frame minima at break speed.
-// Ignore contacts, jumps over the object and balls already resting together.
-export function closePass({base,frames,events=[],world=false}){
- const ci=base.cue||0,k=ci*3,scale=world?.1:1,D=world?2.2:2.24;
- let best=null;
- for(let i=1;i<frames.length;i++){
-  const a=frames[i-1],b=frames[i];
-  if(world?!b[k+2]:b[k+2])break;
-  if((a.height||0)>.12||(b.height||0)>.12)continue;
-  const vx=(b[k]-a[k])*scale,vz=(b[k+1]-a[k+1])*scale;
-  if(vx*vx+vz*vz<.01)continue;
-  for(let j=0;j<a.length;j+=3){
-   if(j===k||(world?!a[j+2]||!b[j+2]:a[j+2]||b[j+2]))continue;
-   const x=(a[k]-a[j])*scale,z=(a[k+1]-a[j+1])*scale;
-   if(Math.abs(x)>11||Math.abs(z)>11)continue;
-   const dx=vx-(b[j]-a[j])*scale,dz=vz-(b[j+1]-a[j+1])*scale;
-   const u=-(x*dx+z*dz)/(dx*dx+dz*dz);
-   if(!(u>=0&&u<1))continue;
-   const gap=Math.hypot(x+u*dx,z+u*dz)-D,t=i-1+u;
-   if(gap<.018||gap>.38||gap>=(best?.gap??Infinity)||t<4||t>frames.length-5)continue;
-   const id=world?j/3:base.balls[j/3].n,cue=world?ci:base.balls[ci].n;
-   if(events.some(e=>world?e.t==='hit'&&Math.abs(e.s/10-t)<5&&
-    ((e.a===cue&&e.b===id)||(e.a===id&&e.b===cue)):
-    e.type==='hit'&&Math.abs(e.t*60-t)<5&&
-    ((e.from===cue&&e.n===id)||(e.from===id&&e.n===cue))))continue;
-   best={t,gap,ci,other:j/3}
-  }
- }
- return best
-}
 // One pass per stroke, 4x slow for 8 frames. Audio, animation and the
 // event cursor all consume the same monotonic time. Never alter the tape.
 export function passTime(t,pass){

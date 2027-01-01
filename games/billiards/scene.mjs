@@ -3,6 +3,7 @@ import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=4';
 import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
+import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
@@ -739,7 +740,7 @@ export function build(canvas,carom){
  for(const part of stick.children)part.castShadow=castShadows;
  const woodParts=stick.children.slice(),fibre=lightCue(T,cloth,maple),shaftDir=new V();
  const cueEffects=cueFX(T,scene,stick,texture),chargeClock=chargeMotion();
- const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
+ const trackCamera=trackingLens(T);
  // Without multisampling, a subpixel cylinder can disappear between rows.
  // Shade the same centreline on a narrow strip, with a one-pixel feather.
  const smoothGuide=software&&renderer.capabilities.isWebGL2;
@@ -919,6 +920,7 @@ export function build(canvas,carom){
    fit();dirty=true
   },
   eye:()=>eyeMode,
+  manual:()=>custom||eyeMode||(zoomTween?.to[0]??zoom)>1.01,
   cueOffset(ball){
    const p=projected.set(ball.x,R,ball.z).project(camera);
    return [p.x*50,-p.y*50]
@@ -1117,17 +1119,7 @@ export function build(canvas,carom){
    }else if(s.opening){
     walkOn(s.opening)
    }else if(s.gapView){
-    const {x,z,blend,distance}=s.gapView;
-    const reach=Math.max(10,distance*1.65)/Math.min(1,camera.aspect);
-    closeEye.set(x,reach+R,z+reach*(s.gapView.pocket?.48:.035));
-    closeLook.set(x,R,z);
-    broadcast.aspect=camera.aspect;broadcast.fov=camera.fov;
-    broadcast.zoom=camera.zoom*(1-blend)+blend;
-    broadcast.updateProjectionMatrix();
-    for(const j of [8,9])broadcast.projectionMatrix.elements[j]=camera.projectionMatrix.elements[j]*(1-blend);
-    broadcast.position.copy(closeEye);broadcast.lookAt(closeLook);closeRotation.copy(broadcast.quaternion);
-    broadcast.position.lerpVectors(camera.position,closeEye,blend);
-    broadcast.quaternion.slerpQuaternions(camera.quaternion,closeRotation,blend);
+    trackCamera(camera,broadcast,s.gapView,s.embedded?1.1:R);
     renderer.render(scene,broadcast)
    }else if(s.shotView){
     const {x,z,bearing,cut,phase=.5}=s.shotView;
@@ -1146,7 +1138,7 @@ export function build(canvas,carom){
    const focus=s.gapView||s.shotView;
    lens=focus?broadcast:camera;
    // Only the rendered near miss, never the pocket or a highlight cut.
-   audioClose=s.gapView&&!s.gapView.pocket?s.gapView.blend:0;
+   audioClose=s.gapView?.kind==='gap'?s.gapView.blend:0;
    centerX=focus?focus.x*(focus.blend??1):0;
    centerZ=focus?focus.z*(focus.blend??1):0;
    art(s.tricks?.[0]??s.wake,(x,z)=>{

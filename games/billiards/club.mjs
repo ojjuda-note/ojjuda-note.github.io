@@ -1,13 +1,13 @@
 let lastFrame=null,intervals=[],summary="";
 import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=8';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,finishTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=16';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=17';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
 import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=26';
 import {crowdVoice} from './crowd.mjs?v=3';
-import {build,overhead} from './scene.mjs?v=3d52';
+import {build,overhead} from './scene.mjs?v=3d53';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -219,6 +219,7 @@ function endRoll(immediate=false){
  // A stopped ball can still be fading for 90 ms after it leaves its slot.
  // Retire the whole path so rapid unmute cannot restore those tails.
  if(immediate){rollBus?.disconnect();rollBus=null}
+ if(lastRoll>=0)restoreMix();
  lastRoll=-1
 }
 function roll(shot,at){
@@ -241,6 +242,10 @@ function roll(shot,at){
   }
   rolling[slot].update(mix,t)
  })
+ const active=shot===clip?clip:last;
+ const focus=showDirector(active)?directorMix(active.scene,at):0;
+ rollBus?.gain.setTargetAtTime?.(1+(active?.scene?.kind==='gap'?0:focus*.54),t,.018);
+ room?.send.gain.setTargetAtTime?.(1-focus*.85,t,.026)
 }
 let output,volume,bufferFor,room;
 const contacts=contactVoices(),pull=pullVoice(),pulse=matchVoice();
@@ -289,6 +294,48 @@ function syncVolume(){
  output.attack.value=.002;output.release.value=.09;
  volume=audio.createGain();output.connect(volume).connect(audio.destination);
  try{room=roomBus(audio,output)}catch{room=null}
+}
+let autoCamera=true,slowEvents=true;
+try{slowEvents=localStorage.getItem('ojjuda.billiards.eventPace')!=='normal'}catch{}
+const paceToggle=$('eventPace');
+function showPace(){
+ document.body.dataset.pace=slowEvents?'slow':'normal';
+ paceToggle.textContent=slowEvents?'연출 · 천천히':'연출 · 표준';
+ paceToggle.setAttribute('aria-pressed',String(slowEvents))
+}
+showPace();
+paceToggle.onclick=()=>{
+ slowEvents=!slowEvents;showPace();
+ try{localStorage.setItem('ojjuda.billiards.eventPace',slowEvents?'slow':'normal')}catch{}
+};
+try{autoCamera=localStorage.getItem('ojjuda.billiards.broadcast')!=='0'}catch{}
+const directorToggle=$('autoCamera'),skipCamera=$('skipCamera');
+const sceneLabel={gap:'아슬아슬',thin:'얇은 접촉',winner:'승부구',carom:'승부구',bank:'뱅크 샷',curve:'마세',hang:'포켓 앞',reject:'포켓 앞',curl:'포켓 앞'};
+function showCameraToggle(){
+ directorToggle.textContent=autoCamera?'중계 카메라 켜짐':'중계 카메라 꺼짐';
+ directorToggle.setAttribute('aria-pressed',String(autoCamera))
+}
+showCameraToggle();
+function showDirector(shot){
+ return !!shot?.scene&&!shot.dismissed&&!shot.clockOff&&autoCamera&&arcade&&!reducedFX?.matches&&
+  !table.flat&&!moving&&!table.manual?.()&&!shot.reel&&!shot.demo&&(!shot.base.online||shot.replay)
+}
+function skipScene(){
+ const shot=clip||(host?.anim()?last:null);
+ if(!shot||shot.dismissed)return;
+ shot.dismissed=true;skipCamera.hidden=true;dirty=true;
+ if(!clip&&host&&!host.online&&host.anim())host.anim().visualEnd=shot.frames.length;
+ restoreMix();crowdPlayer.stop();leaveCrowd()
+}
+skipCamera.onclick=skipScene;
+directorToggle.onclick=()=>{
+ autoCamera=!autoCamera;showCameraToggle();
+ try{localStorage.setItem('ojjuda.billiards.broadcast',autoCamera?'1':'0')}catch{}
+ if(!autoCamera)skipScene()
+};
+function restoreMix(){
+ if(!audio)return;
+ for(const gain of [room?.send?.gain,rollBus?.gain])gain?.setTargetAtTime?.(1,audio.currentTime,.016)
 }
 let crowdSound=false;
 const crowdPlayer=crowdVoice(),birdPlayer=crowdVoice();
@@ -616,10 +663,10 @@ function showRun(shot){
  badge.textContent=change.comeback?name+' 역전 · '+s.points[run.owner]+' 대 '+s.points[1-run.owner]:name+' · '+run.count+'연속 득점';
  if(change.comeback){
   const score=$(run.owner?'right':'left');
-  score.animate?.([{color:'#fff',textShadow:'0 0 9px #ffd76a'},{color:'#ffe1a2',textShadow:'none'}],{duration:950})
+  score.animate?.([{color:'#fff',textShadow:'0 0 9px #ffd76a'},{color:'#ffe1a2',textShadow:'none'}],{duration:slowEvents?1850:950})
  }
  badge.dataset.tier=String(run.tier);
- badge.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});
+ badge.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:slowEvents?560:280});
  if((change.comeback||run.count===run.tier&&run.tier>=3)&&!shot.cheered)cheer('applause',1)
 }
 function clearReaction(){cancelReaction?.();cancelReaction=null;birdPlayer.stop()}
@@ -629,7 +676,7 @@ function reactToShot(shot){
   shot.cheered=true;cheer('applause',1)
  }
  showRun(shot);if(!shot.byPlayer)return;
- const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!timeline(shot).accent;
+ const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!shot.dismissed&&!timeline(shot).accent;
  const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed);
  clearReaction();
  if(!effect)return;
@@ -690,11 +737,10 @@ function arrange(shot){
  // mission and turn tests used at the end of a standalone shot.
  if(!shot.world)shot.scored=mission?missionCleared(shot,missionIndex):scoringRun(null,shot).count>0;
  shot.winning=mission?undefined:winningBall(shot);
+ if(!table.flat&&arcade&&!reducedFX?.matches)shot.relaxed=slowEvents;
  const choice=timeline(shot);
- if(arcade&&!reducedFX?.matches&&!table.flat){
-  if(shot.winning)shot.finish=choice.finish;
-  else shot.pass=closePass(shot)
- }
+ if(shot.base.carom&&!shot.won&&arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
+ if(arcade&&!reducedFX?.matches&&!table.flat)shot.scene=chooseScene(shot,choice,shot.pass);
  quiet=choice.accent||followed?4:Math.max(0,quiet-1);
  return shot
 }
@@ -731,6 +777,21 @@ function hit(p,requested=now()){
 }
 const crowd=$('crowd'),gallery=crowd.cloneNode(true);
 gallery.id='gallery';$('guide').after(gallery);
+let crowdUntil=0,reactingTo=null;
+function leaveCrowd(){
+ crowdUntil=0;
+ if(reactingTo)reactingTo.noticed=true;
+ reactingTo=null;crowd.hidden=true;crowd.classList.remove('leaving')
+}
+function fadeCrowd(){
+ if(crowd.hidden)return;
+ const left=crowdUntil-now();
+ if(left<=0||!arcade||reducedFX?.matches||document.hidden||clip?.replay)return leaveCrowd();
+ crowd.classList.toggle('leaving',left<350)
+}
+addEventListener('pointerdown',leaveCrowd,true);
+addEventListener('keydown',leaveCrowd,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveCrowd()});
 function audience(shot,t){
  // A point, a long run and the final verdict can coincide. Leave room
  // for the actual ball sounds until the host has committed the result.
@@ -738,13 +799,11 @@ function audience(shot,t){
   crowd.hidden=true;return
  }
  const r=shot&&timeline(shot).reel;
- if(shot?.pass&&!shot.gasp&&t>=shot.pass.t+2&&t<shot.pass.t+21){
-  shot.gasp=true;cheer('sigh',.66)
- }
+ if(shot.dismissed)return leaveCrowd();
  if(r&&arcade&&!reducedFX?.matches&&!shot.heard&&t>=r.t&&t<r.t+24){
   shot.heard=shot.cheered=true;
   const effect=timeline(shot).accent;
-  if(timeline(shot).pots.some(p=>p.n===0))cheer('sigh');
+  if(timeline(shot).pots.some(p=>p.n===0)){if(!shot.gasp)cheer('sigh')}
   else if(!shot.scored)shot.cheered=false;
   else if(['crowd','fire','meteor','lightning','ufo','chick'].includes(effect))
    cheer(effect==='crowd'||effect==='fire'?'applause':'surprise',shot.winning?1:.5);
@@ -752,23 +811,52 @@ function audience(shot,t){
   else shot.cheered=false
  }
  const mood=arcade&&!reducedFX?.matches&&r?audienceMood(timeline(shot),t):'';
- if(crowd.dataset.mood!==mood)crowd.dataset.mood=mood;
  const say=mood==='sigh'?'아깝다…':mood==='rise'?(r.title||'한 번에 두 공!'):mood?r.title:'';
- if(mood&&!shot.noticed&&!mission&&!shot.base.online){
-  shot.noticed=true;
+ if(!say||shot.noticed)return fadeCrowd();
+ // The physical tape often ends a few frames after the deciding event.
+ // Continue the reaction independently, without keeping the player waiting.
+ shot.noticed=true;reactingTo=shot;crowdUntil=now()+(shot.relaxed?2500:1550);
+ crowd.classList.remove('leaving');
+ crowd.dataset.mood=mood;
+ if(!mission&&!shot.base.online){
   const opponent=$(shot.base.turn?'left':'right');
-  opponent.animate?.([{transform:'translateY(0)'},{transform:mood==='sigh'?'rotate(-5deg)':'translateY(-3px)'},{transform:'translateY(0)'}],{duration:460,easing:'ease-out'})
+  opponent.animate?.([{transform:'translateY(0)'},{transform:mood==='sigh'?'rotate(-5deg)':'translateY(-3px)'},{transform:'translateY(0)'}],{duration:shot.relaxed?1350:460,easing:'ease-out'})
  }
- if(say&&crowd.querySelector('span').textContent!==say)crowd.querySelector('span').textContent=say;
- if(crowd.hidden!==!say)crowd.hidden=!say
+ crowd.querySelector('span').textContent=say;crowd.hidden=false
 }
 function duration(shot){
- return shot.reel?3*(shot.reel.finish-shot.reel.begin):timeline(shot).end
+ if(shot.reel)return 3*(shot.reel.finish-shot.reel.begin);
+ if(shot.dismissed)return shot.frames.length;
+ if(reducedFX?.matches||!arcade){
+  const pots=timeline(shot).pots;
+  return pots.reduce((end,p)=>Math.max(end,Math.ceil(p.t+(reducedFX?.matches?8:p.duration))),shot.frames.length)
+ }
+ const end=timeline(shot).end;
+ return showDirector(shot)?sceneEnd(end,shot.scene):end
+}
+function sceneSound(shot,t){
+ if(shot.paused!=null||!showDirector(shot))return;
+ const {kind,t:at}=shot.scene,age=t-at;
+ if(!shot.hush&&age>=-13&&age<0&&directorMix(shot.scene,t)>0){
+  shot.hush=true;
+  if(kind==='reject')cheer('surprise',.35);
+  else crowdPlayer.stop()
+ }
+ if(!shot.landed&&age>=0&&age<5){
+  shot.landed=true;
+  if(kind==='reject')crowdPlayer.stop();
+  if((kind==='curl'||kind==='winner')&&shot.byPlayer&&!shot.replay)feedback(.18)
+ }
+ const delay=kind==='gap'?(shot.relaxed?4:2):kind==='hang'?(shot.relaxed?25:8):kind==='reject'?(shot.relaxed?12:5):0;
+ if(delay&&!shot.gasp&&age>=delay&&age<delay+10){
+  shot.gasp=true;cheer('sigh',kind==='reject'?.28:.66)
+ }
 }
 
 const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
+ directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
  if(!arcade||fx.disabled){winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
  fx.textContent=fx.disabled?'동작 줄이기 적용 중':arcade?'특수 효과 켜짐':'특수 효과 꺼짐';
@@ -830,7 +918,7 @@ function portrait(parent,ending=false){
   if(ending)parent.classList.add('player-finale')
  };
  const step=stamp=>{
-  if(document.hidden||reducedFX?.matches||!layer.isConnected||(!ending&&(clip||host?.anim()||panel.open)))return finish();
+  if(document.hidden||reducedFX?.matches||!layer.isConnected||(ending&&parent.open===false)||(!ending&&(clip||host?.anim()||panel.open)))return finish();
   if(paintsLeft>0&&--paintsLeft===0){
    paintsLeft=0;clearTimeout(timeout);
    timeout=setTimeout(finish,4000)
@@ -934,7 +1022,10 @@ function liveContacts(shot,t){
  if(shot.struck)roll(shot,t);
 }
 function playback(shot,t){
- const state=decorate(frame(shot.base,shot.frames,t,shot.world),timeline(shot),t,arcade,reducedFX?.matches);
+ const data=timeline(shot);
+ const state=decorate(frame(shot.base,shot.frames,t,shot.world),data,t,arcade&&!shot.dismissed,reducedFX?.matches);
+ if(data.accent&&arcade&&!shot.dismissed&&!shot.reel&&!shot.demo&&!reducedFX?.matches&&
+   !shot.base.online&&t>=data.reel.t&&(state.tricks?.length||t>=shot.frames.length-1))state.afterEffect=true;
  if(arcade&&!reducedFX?.matches&&!moving&&!shot.reel){
   if(t>=0&&t<17&&(!shot.world||shot.replay||host?.anim()?.strike==null)&&(shot.world||shot.replay||shot.struck)){
    const origin=shot.base.balls[shot.base.cue||0];
@@ -944,13 +1035,12 @@ function playback(shot,t){
    state.kick=recoil(impact,state.chalk.power)
   }
   if(t>0)readImpulse(state,shot,timeline(shot).impulse,t);
-  if(!shot.pass&&(!shot.world||!host?.online||shot.replay))
-   state.gapView=pocketView(timeline(shot),t,shot.winning,state.balls);
-  if(shot.pass&&(!shot.world||!host?.online||shot.replay)){
-   const {ci,other,t:at}=shot.pass,a=state.balls[ci],b=state.balls[other];
-   const q=Math.max(0,Math.min(1,(10-Math.abs(t-at))/7));
-   if(q>0&&!a.out&&!b.out)state.gapView={x:(a.x+b.x)/2,z:(a.z+b.z)/2,blend:q*q*(3-2*q),distance:Math.hypot(a.x-b.x,a.z-b.z)}
+  if(showDirector(shot)){
+   contactPose(shot.scene,state,shot,t);
+   state.gapView=shotView(shot.scene,state,t);
+   sceneSound(shot,t)
   }
+  if(table.manual?.())state.kick=0
  }
  return state
 }
@@ -1032,9 +1122,7 @@ document.addEventListener('visibilitychange',()=>{
  if(!host&&aiAt)aiAt+=elapsed;
  backgroundAt=null;dirty=true;hudKey='';
 });
-function liveTime(t,shot){
- return shot.finish?finishTime(t,shot.finish):passTime(t,shot.pass)
-}
+function liveTime(t,shot){return onTape(shot,t,showDirector(shot))}
 function tick(time){
  // A media change can be observed during a pull before the change event
  // has invalidated the last drawn frame.
@@ -1061,16 +1149,19 @@ function tick(time){
  if(anim){
   if(priorAnim!==anim){clearReaction();last=arrange({thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
    playerStroke=false;
-   if((last.pass||last.finish)&&!host.online){
-    const shot=last;
-    anim.localClock=t=>liveTime(t,shot)
+   // The authoritative multiplayer timer always consumes the native length.
+   if(!host.online){
+    const active=last;
+    if(active.scene?.rate)anim.localClock=t=>onTape(active,t,showDirector(active));
+    anim.visualEnd=duration(active)
    }
-   anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
+   priorAnim=anim;clip=null}
   draw=playback(last,anim.position??anim.i);dirty=true;show=false;
   if(anim.strike!=null){a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker;stroke=cueTravel(1-anim.strike/60)}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
-  const t=clip.replay?Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*.03):liveFrame;
+  const t=clip.replay?onTape(clip,Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*.03),showDirector(clip)):liveFrame;
+  clip.position=t;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
   if(t>=duration(clip)){
@@ -1134,7 +1225,7 @@ function tick(time){
  }
  if(anim)audience(last,anim.position??anim.i);
  else if(clip&&!clip.replay)audience(clip,liveFrame);
- else if(!crowd.hidden)crowd.hidden=true;
+ else fadeCrowd();
  if(document.body.classList.contains('cinematic')!==!!clip?.reel)document.body.classList.toggle('cinematic',!!clip?.reel);
  const blocked=show&&!ai&&ready()?bridgeAt(p||1):null;
  if(blocked)draw={...draw,block:blocked};
@@ -1144,6 +1235,16 @@ function tick(time){
  if(precision.open&&(!ready()||precisionState!==s))precision.close();
  const eyeActive=ready()||stroke!==null&&(host||!s.turn||level<0)||!!clip?.replay&&moving;
  if(clip?.replay&&moving&&table.eye())a=clip.direction;
+ const view=draw.gapView;
+ const skipping=!!(view||draw.afterEffect);
+ if(skipping){
+  const label=view?sceneLabel[view.kind]:'연출';
+  if(skipCamera.dataset.scene!==label){
+   skipCamera.dataset.scene=label;
+   skipCamera.textContent=view?'시점 복귀':'건너뛰기'
+  }
+ }
+ if(skipCamera.hidden===skipping)skipCamera.hidden=!skipping;
  const seek=$('seek');
  if(seek.hidden===!!clip?.replay){
   seek.hidden=$('pauseReplay').hidden=$('stopReplay').hidden=!clip?.replay;
@@ -1151,7 +1252,7 @@ function tick(time){
   $('pauseReplay').textContent=clip?.held?'재생':'정지'
  }
  if(clip?.replay){
-  const progress=Math.min(1,Math.max(0,(clip.paused??time)-clip.start)*.03/Math.max(1,duration(clip)-1));
+  const progress=Math.min(1,Math.max(0,clip.position??0)/Math.max(1,duration(clip)-1));
   seek.value=String(Math.round(1000*progress));
   const percent=Math.round(100*progress)+'%';
   if(seek.getAttribute('aria-valuetext')!==percent)seek.setAttribute('aria-valuetext',percent)
@@ -1205,6 +1306,7 @@ $('seek').oninput=e=>{
  clip.focus=null;hudKey='';
  const index=Number(e.target.value)/1000*(duration(clip)-1);
  clip.start=(clip.paused??now())-index/.03;
+ Object.assign(clip,{anchor:index,clockOff:null,clockStarted:false,gasp:false,hush:false,landed:false});
  if(output)silence();clip.cursor=null;clip.seekAt=index;
  dirty=true
 };
@@ -1246,6 +1348,7 @@ function move(e){
  }else if(Math.hypot(q.x-c.x,q.z-c.z)>1){angle=Math.atan2(q.x-c.x,c.z-q.z);dirty=true}
 }
 canvas.onpointerdown=e=>{
+ if(e.button===0&&!skipCamera.hidden){skipScene();return}
  if(e.button!==0||drag||points.size>=2)return;
  canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
  if(moving){orbitOrigin=null;move(e);return}
@@ -1505,7 +1608,7 @@ function listMoments(){
  moment.add(new Option('지난 샷 · 장면 선택',''));
  const contactList=[];
  const number=i=>last.base.balls[i]?.n;
- if(last.pass){
+ if(last.base.carom&&last.pass){
   const {ci,other}=last.pass,t=last.pass.t/60,text=t.toFixed(2)+'초 · 아슬아슬한 순간';
   moment.add(new Option(text,String(t)));
   contactList.push({label:text,ids:[number(ci),number(other)]})
@@ -1539,7 +1642,7 @@ function listMoments(){
   if(!record)return;
   const at=frame(last.base,last.frames,index,last.world);
   const markers=record.ids.map(id=>at.balls.find(b=>b.n===id)).filter(Boolean);
-  clip={...last,replay:true,seekAt:index,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
+  clip={...last,replay:true,anchor:index,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,seekAt:index,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
   panel.close();dirty=true;hudKey=''
  }
 }
@@ -1694,7 +1797,7 @@ $('demo').onclick=()=>{
  clip={base,frames,events,direction,power:power/100,contact:[spinX,spinY,elevation],demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
-$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=clip.demo||clip.reel;clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
+$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=clip.demo||clip.reel;clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
  if(advice.open)return;
  if(panel.open||$('english').open||precision.open||e.target===$('seek'))return;
