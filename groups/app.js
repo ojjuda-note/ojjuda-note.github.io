@@ -496,7 +496,7 @@ function beginResults(box,scope,moreButton){
  if(box.dataset.scope===key)return false;
  box.dataset.scope=key;
  signatures.delete(box);
- box.innerHTML='<p class="empty" role="status">불러오는 중…</p>';
+ box.innerHTML=integrated?'<div class="directory-loading"><p role="status">불러오는 중…</p><div class="oj-skeleton" aria-hidden="true"><span></span><span></span><span></span></div></div>':'<p class="empty" role="status">불러오는 중…</p>';
  moreButton.hidden=true;
  return true;
 }

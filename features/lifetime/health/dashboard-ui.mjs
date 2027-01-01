@@ -187,7 +187,7 @@ function dailyMetrics(){
  const remaining=v==null?'':v>=g?'목표 달성':fmt(g-v)+'걸음 남음';
  return `<section class="overview">
  ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${stepHint}</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span>${remaining?'<span class="stepHint">'+(phone.unavailable&&phone.steps[day]?'마지막 수신 · ':'')+remaining+'</span>':''}</span>`,'hero')}
- <div class="metrics">${tracked.slice(1).map(mini).join('')}</div></section>`;
+ ${tracked.slice(1).some(k=>amount(x,k,day)!=null)?'<div class="metrics">'+tracked.slice(1).filter(k=>amount(x,k,day)!=null).map(mini).join('')+'</div>':''}</section>`;
 }
 function eventRow(i,dt,withDate=false){
  const yes=i.done.includes(dt),e=E[i.k],extra=care?.scheduleText(i)||'';
@@ -507,7 +507,7 @@ function coachBar(){
  const digest=briefing(x,current,nowTime(),externalAt(current));
  digest.parts=digest.parts.filter(part=>!/^오늘 [\d,]+걸음$/.test(part));
  if(digest.parts.length&&!example)return '<div class="advisor">'+action('coach',ic('heart',19)+'<span><b>'+digest.title+'</b><span>'+safe(digest.parts[0])+'</span></span>','talk')+action('monthReport','30일 요약','soft tiny')+'</div>';
- if(!todayHasRecord&&!example)return '<div class="advisor">'+action('add',ic('heart',19)+'<span><b>오늘 한 가지만 기록해 볼까요?</b><span>물 한 잔이나 가벼운 활동부터 시작해요.</span></span>','talk')+action('add','기록하기','soft tiny')+'</div>';
+ if(!todayHasRecord&&!example)return '<p class="note today-no-record">오늘 기록이 없어요. 물 한 잔이나 가벼운 활동부터 기록해 보세요.</p>';
  const next=care?.answer(x,current,nowTime())||advice(x,current,nowTime());
  if(next.action==='stats:steps'||next.action==='log:steps')return '<div class="advisor">'+action('coach',ic('heart',19)+'<span><b>건강비서</b><span>오늘 다른 건강 기록도 함께 살펴보세요.</span></span>','talk')+action('week','주간 요약','soft tiny')+'</div>';
  return `<div class="advisor">${action('coach',ic('heart',19)+'<span><b>건강비서</b><span>'+safe(next.line)+'</span></span>','talk')}${action(next.action,next.button,'soft tiny')}</div>`;
@@ -526,7 +526,7 @@ function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
  const hour=Number(nowTime().slice(0,2));
  const tip=dailyTipIndex(offset,hour);
- return '<div class="od-health-quick"><ojjuda-app-switcher current="lifetime"></ojjuda-app-switcher></div>'+lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
+ return lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip,hour)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}

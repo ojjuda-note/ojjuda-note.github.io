@@ -82,7 +82,6 @@ async function run(){
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
     .replace('<main id="gate"','<main hidden id="gate"')
     .replace('id="station" hidden','id="station"')
-    .replace('<ojjuda-app-switcher current="pajang"></ojjuda-app-switcher>','<ojjuda-app-switcher current="pajang"><button class="od-launch-button">다른 앱</button></ojjuda-app-switcher>')
     .replace('</body>','<script src="/fixture.js"></script><script src="/program.js"></script></body>');
   const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
     ?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{});

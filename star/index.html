@@ -21,7 +21,7 @@
 <link rel="icon" href="./icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec" type="image/png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"><link rel="stylesheet" data-skin="map" href="./style.css?v=20261226-evening3">
-<link rel="stylesheet" data-skin="stories" href="./reading.css?v=20261226-evening3" media="not all"><link rel="stylesheet" data-sky href="./orbit.css?v=20261227-evening1">
+<link rel="stylesheet" data-skin="stories" href="./reading.css?v=20261226-evening3" media="not all"><link rel="stylesheet" data-sky href="./orbit.css?v=20270101-independent2">
 <link rel="stylesheet" data-skin="depth" href="./depth.css" media="not all">
 <link rel="stylesheet" data-sky href="./location-access.css?v=20261226-evening3">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/shared/brand/mobile.css?v=20261223-warm2">
 <link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
 <script defer src="/shared/brand/day-context.js?v=20261226-evening3"></script>
+<link rel="stylesheet" href="/shared/brand/independent-ui.css?v=20270101-independent2">
 </head>
 <body>
 <div id="map-screen">
@@ -70,7 +71,7 @@
 <div class="actions"><button id="track" class="accent" aria-pressed="false"><svg><use href="#i-compass"/></svg><span>방향 연동</span></button><button id="expand" class="icon-only" aria-label="전체 화면" aria-pressed="false"><svg><use href="#i-expand"/></svg></button></div></header>
 <div class="map-mode-stack"><div class="mode-switch" role="navigation" aria-label="오쭈다 별밤 모드">
   <a href="./" aria-current="page">밤하늘</a>
-  <a href="./sleep.html">숙면</a><ojjuda-app-switcher current="star"></ojjuda-app-switcher>
+  <a href="./sleep.html">숙면</a>
 </div></div>
 <nav class="explore-nav" aria-label="하늘 더 보기"><a href="./stories.html"><svg aria-hidden="true"><use href="#i-book"/></svg>별 이야기</a><button type="button" id="weatherOpen" disabled aria-busy="true" aria-haspopup="dialog" aria-controls="nightWeather">날씨</button><span class="star-styles" role="radiogroup" aria-label="별 표현"><label><input type="radio" name="star-style" value="simple" autocomplete="off"><span>단순 별</span></label><label><input type="radio" name="star-style" value="realistic" autocomplete="off" checked><span><i>리얼리티 별</i><b>사실적</b></span></label></span><button type="button" id="shareSky"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8.5 10.5 7-4m-7 7 7 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg><span aria-live="polite">공유하기</span></button><button type="button" class="music-toggle" id="guitarMusic" aria-label="기타 배경음악" title="기타 배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.6V6.4l11-2.5v11.3M9 9.4l11-2.5"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.7" rx="2.5" ry="2"/><path class="music-slash" d="m3 3 18 18"/></svg></button></nav>
 <div class="ground-mask"><p data-ojjuda-day-context class="sky-day-context" hidden></p><button type="button" id="skyForecast" aria-haspopup="dialog" aria-controls="nightWeather" hidden>날씨 확인 중…</button><nav id="groundBanners" class="ground-links" inert aria-label="앱 테스터 모집">
@@ -80,7 +81,7 @@
 <div class="zoom"><button id="zoomIn" aria-label="확대"><svg><use href="#i-plus"/></svg></button><output id="zoomLevel" aria-label="확대 배율">1×</output><button id="zoomOut" aria-label="축소"><svg><use href="#i-minus"/></svg></button></div>
 <div id="object" class="object" hidden><div class="story-head"><b id="objectName"></b><button id="centerObject" aria-label="선택한 위치로 다시 이동" title="위치 다시 보기"><svg><use href="#i-locate"/></svg></button><button aria-label="별 정보 닫기" id="closeObject"><svg><use href="#i-close"/></svg></button></div><span id="objectDetails"></span><p id="objectStory"></p><button type="button" class="story-photo" id="objectMoonZoom" aria-haspopup="dialog" hidden>달 확대</button> <button id="objectPhoto" class="story-photo"><svg><use href="#i-photo"/></svg>실제 사진</button> <a class="story-photo" id="storyLink" href="./stories.html" hidden>이야기 자세히</a> <a id="relatedStory" class="story-photo" href="./stories.html" hidden>별자리 이야기</a></div>
 <div class="az-widget" aria-hidden="true"><div class="az-num"><span id="bearingLabel">남쪽 하늘</span> <span id="angle">180°</span></div><canvas id="ruler"></canvas></div>
-<div id="skyLoad" class="sky-load"><p id="skyLoadMessage" role="status" aria-live="polite">하늘 지도를 불러오는 중이에요.</p><button type="button" id="skyLoadRetry" hidden>다시 불러오기</button></div>
+<div id="skyLoad" class="sky-load"><p id="skyLoadMessage" role="status" aria-live="polite">하늘 지도를 불러오는 중이에요.</p><div class="oj-skeleton sky-load-skeleton" aria-hidden="true"><span></span><span></span><span></span></div><button type="button" id="skyLoadRetry" hidden>다시 불러오기</button></div>
 <div id="toast" role="status" hidden></div>
 </div>
 <p id="cloudPreview" hidden role="status"></p>

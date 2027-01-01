@@ -356,3 +356,6 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 .sky-load button{display:block;margin:8px auto 0;padding:8px 12px;min-height:44px;color:#eff3f8;background:#26354c;border:1px solid #64738d;border-radius:8px;cursor:pointer}
 .sky-load button[hidden]{display:none}
 
+
+.sky-load-skeleton{margin:12px auto 2px;width:min(220px,100%);--oj-placeholder:#96a5bd38}
+.sky-load:has(#skyLoadRetry:not([hidden])) .sky-load-skeleton{display:none}

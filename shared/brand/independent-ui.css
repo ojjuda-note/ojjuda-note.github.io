@@ -1,0 +1,16 @@
+/* Shared visual language only: no navigation, storage, data or service coupling.
+   Each app supplies its own colors and keeps its existing type and content. */
+.oj-action-icon{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:var(--oj-stroke-width,1.8);stroke-linecap:round;stroke-linejoin:round}
+.oj-action:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.oj-action{min-height:44px;touch-action:manipulation}
+.oj-skeleton{--oj-placeholder:color-mix(in srgb,currentColor 13%,transparent);display:grid;gap:9px;min-width:0;pointer-events:none}
+.oj-skeleton[hidden]{display:none}
+.oj-skeleton span{display:block;height:12px;border-radius:8px;background:var(--oj-placeholder)}
+.oj-skeleton span:nth-child(2){width:70%}
+.oj-skeleton span:nth-child(3){width:44%}
+.oj-skeleton{animation:oj-loading-breathe 1.6s ease-in-out infinite alternate}
+@keyframes oj-loading-breathe{from{opacity:1}to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.oj-skeleton{animation:none}}
+.oj-empty{display:grid;gap:10px;justify-items:start;min-width:0;max-width:100%;padding:16px;border:1px solid var(--oj-empty-line,currentColor);border-radius:16px}
+.oj-empty p{margin:0;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.oj-empty button{min-height:44px;max-width:100%;white-space:normal}

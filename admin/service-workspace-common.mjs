@@ -59,7 +59,7 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
   const labels = {overview:'운영 요약', errors:'오류 현황', settings:'첫 방문·무료 충전 설정', words:'금칙어'};
   // 같은 화면 안에서 다시 불러와도 보고 있던 탭·검색어를 유지한다.
   const wordsView = {tab:'added', query:'', category:''};
-  const heading = element('h2', labels[tab]), body = element('div'), status = element('p');
+  const heading = element('h2', labels[tab]), body = element('div'), status = element('div');
   status.setAttribute('role','status');
   container.replaceChildren(heading, status, body);
   let run = 0;
@@ -77,7 +77,10 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
     const notes=notesResult.status==='fulfilled'?notesResult.value:null;
     const logs=logsResult.status==='fulfilled'?logsResult.value:null;
     const counts = {...account, reports_open: combinedReportCount(account?.reports_open, notes?.open_reports)};
-    if (accountResult.status==='rejected'||notesResult.status==='rejected'||logsResult.status==='rejected'||counts.reports_open===null) panel.append(element('p','일부 통계를 확인하지 못했어요. — 는 미확인 값이에요. 다시 불러와 주세요.'));
+    if (accountResult.status==='rejected'||notesResult.status==='rejected'||logsResult.status==='rejected'||counts.reports_open===null) {
+      const note=element('p','일부 통계를 확인하지 못했어요. — 는 미확인 값이에요.');
+      panel.append(note,button('다시 확인',refresh));
+    }
     const dashboard = element('div');
     dashboard.innerHTML = window.OjjudaAdminNavigation.renderOverview(counts);
     panel.append(dashboard);
@@ -275,6 +278,10 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
   async function refresh() {
     const ticket=++run, fragment=document.createDocumentFragment();
     status.textContent='불러오는 중이에요.';
+    if(!body.childElementCount){
+      const skeleton=element('div',null,'oj-skeleton admin-status-skeleton');skeleton.setAttribute('aria-hidden','true');
+      skeleton.append(element('span'),element('span'),element('span'));status.append(skeleton);
+    }
     try {
       await ({overview,errors,settings,words})[tab](fragment);
       if(isCurrent() && ticket===run){ body.replaceChildren(fragment);status.textContent=''; }

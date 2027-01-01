@@ -22,7 +22,7 @@
     chat:'M3 5h18v12H9l-6 4V5ZM7 9h10M7 13h6',
     pin:'M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Zm-4 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'
   };
-  const icon = id => `<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='more'?4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`;
+  const icon = id => `<svg class="oj-action-icon" ${id==='more'?'style="--oj-stroke-width:4"':''} width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='more'?4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const button = (attrs, content) => `<button type="button" ${attrs}>${content}</button>`;
   const dialog = (id,title,html) => `<dialog id="${id}" class="party-sheet" aria-labelledby="${id}-title" data-world-swipe="off">
@@ -62,18 +62,18 @@
       : button('class="party-make-group" data-act="party-group-create"',icon('plus')+'모임 만들기');
     return `<div id="agit-hub-view" class="party-home" data-agit-hub data-party-home data-home-layout="community"${guest?' data-guest-entrance':''}${challenge?' data-week-challenge':''}>
       ${guest?'<agit-sky></agit-sky>':'<agit-sky compact></agit-sky>'}
-      <p class="party-swipe-tip">모임·게임 · 왼쪽으로 밀면 오락실</p>
+      <p class="party-swipe-tip">왼쪽으로 밀면 오락실</p>
       <section class="party-group-section" aria-labelledby="party-meetings-heading">
-        <div class="party-bar"><h1 id="party-meetings-heading">모임·게임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
-        <div class="party-app-switch"><ojjuda-app-switcher current="agit"></ojjuda-app-switcher></div><div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
+        <div class="party-bar"><h1 id="party-meetings-heading">모임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
+        <div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}>${meetingStatus(guest?'guest':'loading')}</div>
       </section>
-      ${guest?'<a class="party-activity" href="'+login+'">미션·도장 <small>로그인 후 이용</small></a>':button('class="party-activity" '+panel('party-today'),'<strong>미션·도장</strong><small>미션 '+done+'/'+total+' · 도장 '+(stamped?'완료':'미완료')+'</small>'+icon('next'))}
       <section class="party-hero" aria-labelledby="party-room-heading">
         <img class="party-scene" src="/features/home/party-night.webp?v=1" alt="" width="1983" height="793" decoding="async">
         <h2 id="party-room-heading">함께 게임하기</h2>
         <div class="party-cta" data-party-return hidden></div>
         <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
       </section>
+      ${guest?'<a class="party-activity" href="'+login+'">미션·도장 <small>로그인 후 이용</small></a>':button('class="party-activity" '+panel('party-today'),'<strong>미션·도장</strong><small>미션 '+done+'/'+total+' · 도장 '+(stamped?'완료':'미완료')+'</small>'+icon('next'))}
       ${button('class="party-outing" data-act="tab" data-tab="together" aria-label="나들이: 맛집, 축제, 데이트"',`<span class="party-outing-copy"><strong>나들이</strong><small>맛집 · 축제 · 데이트</small></span><img src="/assets/cozy-scenes/063-coastal-railway-v1.webp" width="640" height="640" decoding="async" loading="lazy" alt="">${icon('next')}`)}
       <div class="party-footer">${button(panel('party-more'),icon('more')+'더보기'+icon('next'))}</div>
       ${dialog('party-room-panel','방 찾기',window.OjjudaPartyRooms.markup({guest}))}
@@ -123,6 +123,14 @@
     }));
     return {rows,recent};
   }
+  function meetingStatus(state) {
+    const message={guest:'로그인하면 모임에 참여할 수 있어요.',loading:'모임을 불러오는 중…',error:'모임을 불러오지 못했어요.',ready:'아직 참여할 모임이 없어요.'}[state];
+    const next=state==='loading'?'<div class="oj-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>':
+      state==='guest'?'<a class="oj-action party-state-action" href="'+login+'">로그인</a>':
+      button('class="oj-action party-state-action" data-act="party-group-find"',state==='error'?'모임 다시 확인':'모임 찾기')+
+      (state==='ready'?button('class="oj-action party-state-action" data-act="party-group-create"','모임 만들기'):'');
+    return '<div class="party-meeting-state"><p role="status">'+message+'</p>'+next+'</div>';
+  }
   function paintMeetings(home,state,rows=[],recent) {
     if (!home) return;
     const box=home.querySelector('[data-party-meetings]');
@@ -138,8 +146,7 @@
       )).join('');
       return;
     }
-    const message={guest:'로그인하면 모임을 찾고 참여할 수 있어요.',loading:'모임을 불러오는 중…',error:'모임을 불러오지 못했어요. 그룹 찾기에서 다시 확인해 주세요.',ready:'아직 모임이 없어요. 첫 모임을 만들어 보세요.'}[state];
-    box.innerHTML=`<p class="party-meeting-state" role="status">${message}</p>`;
+    box.innerHTML=meetingStatus(state);
   }
   function syncGroupPreview(home,owner,loadGroups) {
     if (!owner || home?.hasAttribute('data-guest-entrance')) {

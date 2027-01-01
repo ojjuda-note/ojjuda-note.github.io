@@ -413,3 +413,21 @@ body:has([data-home-layout="community"]) .ojjuda-service-invite {
 
 .party-footer {align-items:center;gap:8px;justify-content:space-between}
 .party-swipe-tip {font-size:12px;color:#66564a;line-height:1.4;margin:0 0 4px;padding:2px 12px}
+
+/* One compact action first; show real meetings without pushing the next action off screen. */
+.party-home[data-home-layout="community"]{gap:12px}
+.party-home[data-home-layout="community"] .party-bar{margin-bottom:6px}
+.party-home[data-home-layout="community"] .party-meetings .party-meeting:only-child{min-height:96px;padding:9px 12px;gap:10px}
+.party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-art{order:0;flex:0 0 70px;width:70px;height:70px}
+.party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy{order:1;gap:4px}
+.party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy strong{font-size:18px}
+.party-home[data-home-layout="community"] .party-meeting-state{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 14px;font-size:15px}
+.party-meeting-state p{flex:1 1 100%;margin:0;line-height:1.5}
+.party-meeting-state .oj-skeleton{width:100%;max-width:320px;padding:3px 0}
+.party-state-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border:1px solid #cbb69b;border-radius:12px;background:#eee1d0;color:#654625;text-decoration:none;font:inherit;font-weight:700}
+.party-home .party-footer svg{stroke-width:1.8}
+@media(max-width:660px){
+  .party-home[data-home-layout="community"] .party-meetings{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:3px}
+  .party-home[data-home-layout="community"] .party-meetings .party-meeting{flex:0 0 min(85%,320px);min-width:0;scroll-snap-align:start}
+  .party-home[data-home-layout="community"] .party-meetings .party-meeting:only-child,.party-home[data-home-layout="community"] .party-meeting-state{flex:1 0 100%}
+}

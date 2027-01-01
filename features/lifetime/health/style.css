@@ -454,3 +454,5 @@ dialog input[type=file]{display:none}
  .mini .metricLabel .ic{display:none}
  .stats .stepHint{max-width:132px}
 }
+
+.today-no-record{padding:12px 14px;border:1px solid var(--line,#d6ded7);border-radius:14px;line-height:1.55}
