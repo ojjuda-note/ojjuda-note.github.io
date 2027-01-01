@@ -600,7 +600,7 @@ function sound(type,v,ball,event,events,batch){
    src.start(when+mix.delay);
    // Audio may have advanced while building the cue's filter graph.
    // A source requested in the past starts on the current render block.
-   if(type==='cue'&&event&&events?.[0]?.t==='hit'&&!host?.online&&!host?.watching)
+   if(type==='cue'&&event&&(events?.[0]?.t==='hit'||events?.[0]?.type==='hit')&&!host?.online&&!host?.watching)
     breakCue={frames:event,at:Math.max(when+mix.delay,audio.currentTime)};
    contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()})
   };
@@ -1434,31 +1434,35 @@ function tableContact(shot,type,v,e,planned){
  // A slower break spreads the selected hits over several solver ticks.
  // Keep the physical intervals in addition to the mixer's attack spacing.
  // Without a cue clock, group only contacts on the current tick.
- if(type==='hit'&&world&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null){
+ if(type==='hit'&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null&&
+    (world||base.rule===9&&!mission)){
   if(breakVoices.delete(e))return true;
-  if(e===events[0]){
+  if(e===events[0]&&(world||planned!=null)){
    breakVoices.clear();
+   // Embedded shots count 600 ticks per second. Standalone 9-ball stores seconds.
+   const stamp=hit=>world?hit.s:hit.t;
+   const limit=planned==null?0:world?25:.042;
    const group=[];
    for(const hit of events){
-    if(hit.t!=='hit'||hit.bankTime!=null||!Number.isFinite(hit.s)||
-       hit.s<e.s||hit.s-e.s>(planned==null?0:25))break;
+    if((world?hit.t:hit.type)!=='hit'||hit.bankTime!=null||!Number.isFinite(stamp(hit))||
+       stamp(hit)<stamp(e)||stamp(hit)-stamp(e)>limit)break;
     if(audibleHit(events,hit))group.push(hit);
     if(group.length===8)break
    }
    if(group.length===8){
     // A camera slowdown can begin between the first and last contact.
-    const end=group[7].s/10;
+    const end=world?group[7].s/10:group[7].t*60;
     if(planned!=null&&shot.scene?.rate&&showDirector(shot)&&
        cameraTime(end,shot.scene,!!shot.replay,true)!==end)return false;
-    const tick=shot.replay&&planned!=null?1/(10000*replayRate(shot)):1/600;
+    const tick=(world?1/600:1)*(shot.replay&&planned!=null ? .06/replayRate(shot) : 1);
     const batch=[],offsets=[0];
     const accepted=sound(type,v,at,e,events,batch);
     if(!batch.length)return accepted;
     for(const hit of group.slice(1)){
-     const point=contactPoint(base,frames,hit,true);
+     const point=contactPoint(base,frames,hit,world);
      const index=batch.length;
-     if(sound(type,hit.v/10,point,hit,events,batch))breakVoices.add(hit);
-     if(batch.length>index)offsets.push((hit.s-e.s)*tick)
+     if(sound(type,world?hit.v/10:hit.v,point,hit,events,batch))breakVoices.add(hit);
+     if(batch.length>index)offsets.push((stamp(hit)-stamp(e))*tick)
     }
     // Reserve four render blocks for the break only when
     // multiple voices actually survived the limit.
@@ -1502,13 +1506,13 @@ function prepareBreak(shot,at){
  const cue=breakCue;
  if(!cue||cue.frames!==shot.frames)return;
  const first=shot.events?.[0];
- if(!shot.world||shot.base.online||shot.base.carom||shot.base.shots!==0||shot.paused!=null||
-    shot.reel||shot.demo||host?.watching||host?.online||first?.t!=='hit'||
-    first.bankTime!=null||!(first.v>0)||!(first.s/10>at)){
+ const target=shot.world?first?.s/10:first?.t*60;
+ if((!shot.world&&(shot.base.rule!==9||mission))||shot.base.online||shot.base.carom||
+    shot.base.shots!==0||shot.paused!=null||shot.reel||shot.demo||host?.watching||host?.online||
+    (shot.world?first?.t:first?.type)!=='hit'||first.bankTime!=null||!(first.v>0)||!(target>at)){
   breakCue=null;return
  }
  const fps=shot.replay?1000*replayRate(shot):60;
- const target=first.s/10;
  if((target-at)/fps>.045)return;
  // A camera transition or a delayed frame can invalidate this estimate.
  // Use normal delivery when the two clocks disagree or any voice is busy.
@@ -1517,7 +1521,7 @@ function prepareBreak(shot,at){
  if(remaining<.012||remaining>.055||Math.abs(remaining-(target-at)/fps)>.022||
     !contacts.admits('hit',7)||!enabled||document.hidden||audio.state!=='running'||!output||
     (host&&!host.sound()))return;
- tableContact(shot,'hit',first.v/10,first,when)
+ tableContact(shot,'hit',shot.world?first.v/10:first.v,first,when)
 }
 function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
@@ -1574,7 +1578,7 @@ function liveContacts(shot,t,balls){
    (t>=shot.frames.length||shot.events[shot.event].t<=t/60)){
   pendingCue?.();
   const e=shot.events[shot.event++];
-  if(e.type==='hit'&&!audibleHit(shot.events,e))continue;
+  if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
    if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
   }
@@ -1773,7 +1777,7 @@ function tick(time){
   const t=clip.replay?onTape(clip,Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*replayRate(clip)),showDirector(clip)):liveFrame;
   clip.position=t;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
-  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
+  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames,clip.events);if(clip.localStroke)feedback(lastStriker)}
   if(t>=duration(clip)){
    if(!clip.replay){liveContacts(clip,t);measureShot(time,false)}else finishReplay(clip);
    if(!clip.replay){
