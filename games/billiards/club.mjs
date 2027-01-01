@@ -347,12 +347,13 @@ function sound(type,v,ball,event){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running')return false;
  if(type==='rail'&&ball?.reject)type='reject';
- // A slow replay can free a voice earlier than the live break. Don't
- // introduce extra contacts the first mix had to leave out.
- if(type==='hit'&&event){
-  if(!remember(event,'hitVoice',()=>contacts.admits(type)))return true
+ // A slower replay can free a voice earlier than the live break. Remember
+ // each layer independently, but never exceed the current voice limit.
+ function admits(layer){
+  const free=contacts.admits(layer);
+  return remember(event,layer+'Voice',()=>free)&&free
  }
- if(!contacts.admits(type))return true;
+ if(!admits(type))return true;
  try{
   const t=audio.currentTime;
   if(type==='cue'){burstAt=-1;burst=0}
@@ -389,7 +390,7 @@ function sound(type,v,ball,event){
   src.start(t+mix.delay);
   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
   // Keep the last three voices available for actual drops even on a break.
-  if(type==='pot'&&take&&contacts.admits('return')){
+  if(type==='pot'&&take&&admits('return')){
    // The ball continues below the cloth. The same pan and distance follow
    // the channel without creating a second scoring or pocket event.
    try{

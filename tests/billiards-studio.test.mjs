@@ -212,3 +212,37 @@ test('the attack survives equal-speed ties, zero-speed contacts and a new group 
  assert.deepEqual(events.filter(e=>audibleHit(events,e)),[events[0],...events.slice(2,9),events[10]]);
  assert(audibleHit(undefined,events[0]))
 });
+
+test('a slow break replay cannot add muted cushions, landings or return channels',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const start=src.indexOf('function sound(type,v,ball,event){');
+ const blocked=new Set(),played=[];
+ const node=()=>({gain:{},frequency:{},playbackRate:{},Q:{},connect:()=>node(),start(){}});
+ const play=Function('remember','contacts','node','played',`
+  const audio={state:'running',currentTime:0,createBufferSource:node,createGain:node,createBiquadFilter:node};
+  const document={hidden:false},enabled=true,output={},room=null,arcade=false,table={};
+  const hits={hit:0,rail:0,reject:0,land:0,pot:0},library={choose:(_,k)=>k,get:(_,k)=>k};
+  const pick=k=>k,contactMix=()=>({level:1,cutoff:1,rate:1,delay:0}),distanceMix=()=>({level:1,cutoff:1});
+  let burstAt=-1,burst=0;
+  ${src.slice(start,src.indexOf('// Use the impact frame',start))}
+  return (type,event,reject=false)=>{sound(type,80,{x:0,z:0,reject},event);return played.splice(0)}
+ `)(shotSounds(),{admits:k=>!blocked.has(k),track:s=>played.push(s.buffer)},node,played);
+ const shot=shoot(rack(8),-.027,1);
+ const rail=shot.events.find(e=>e.type==='rail');
+ assert(rail);
+ for(const kind of ['rail','reject','land','hit']){
+  const event=Object.freeze(kind==='rail'?rail:{type:kind}),type=kind==='reject'?'rail':kind;
+  blocked.add(kind);
+  assert.deepEqual(play(type,event,kind==='reject'),[]);
+  blocked.clear();
+  assert.deepEqual(play(type,event,kind==='reject'),[]);
+  const next=Object.freeze({...event});
+  assert.deepEqual(play(type,next,kind==='reject'),[kind]);
+  blocked.add(kind);assert.deepEqual(play(type,next,kind==='reject'),[]);
+  blocked.clear();assert.deepEqual(play(type,next,kind==='reject'),[kind])
+ }
+ const pot=Object.freeze({type:'pot'});
+ blocked.add('return');assert.deepEqual(play('pot',pot),['pot']);
+ blocked.clear();assert.deepEqual(play('pot',pot),['pot']);
+ assert.deepEqual(play('pot',{...pot}),['pot','return'])
+});
