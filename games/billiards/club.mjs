@@ -11,7 +11,7 @@ import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
-import {notebook,snapshot,rebuild} from './notebook.mjs?v=1';
+import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=23';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
@@ -20,7 +20,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d64';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d32';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -645,7 +645,7 @@ function sync(){
  if(review)return;
  const st=host.read();if(st===source)return;source=st;
  const carom=st.mode!=='pool8';
- s={rule:8,carom,points:carom?[st.score?.p1,st.score?.p2]:null,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
+ s={rule:8,carom,bankV:!carom&&!host.online?1:0,points:carom?[st.score?.p1,st.score?.p2]:null,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
   shots:st.shots,hand:st.inHand,turn:+(st.turn==='p2'),cue:+(carom&&st.turn==='p2'),
   team:['p1','p2'].map(p=>({stripe:2,solid:1}[st.groups?.[p]]||0)),winner:st.over?.winner??null};
  if(s.hand&&cue().out){
@@ -923,7 +923,9 @@ function start(retry=false){
  level=tour?tour.begin():mission?-1:matchup?.level??+$('level').value;
  document.body.classList.toggle('touring',!!(tour||matchup));
  if(tour||matchup)document.body.style.setProperty('--portrait',level*25+'%');
- s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
+ s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);
+ if(!mission)s.bankV=1;
+ clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
  if(special||custom){
   $('strength').disabled=!!lockedPower();
   $('strength').value=String(lockedPower()||30);

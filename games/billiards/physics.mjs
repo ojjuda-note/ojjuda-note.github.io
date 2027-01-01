@@ -86,6 +86,19 @@ export function prepareShot(s,angle,power,side,top,lift){
 }
 function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=false,drag=clothDeceleration){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
+  // First flat rail of a stationary object struck directly by the cue.
+  // Approximate residual skid using elapsed time and incoming speed in
+  // table units/s. Fade to the rolling model as sliding wears off.
+  // Alciatore TP B.27 (2023): tan(out)/tan(in) ~ 1/1.2 for a sliding
+  // bank. Limit the tangential impulse for grazing contacts.
+  let sliding=-1,contactTime=0;
+  function bankFactor(time,normal,tangent){
+    sliding=-1;
+    const slip=Math.hypot(normal,tangent)-270*(time-contactTime);
+    const u=Math.min(1,Math.max(0,(slip-10)/36));
+    const loss=tangent?Math.min(1-.82/(1.2*.977),.32*normal/Math.abs(tangent)):0;
+    return 1-loss*u*u*(3-2*u)
+  }
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
   const flight=lift?launch(speed,Math.min(75,Math.max(0,lift)),side,top):null;
@@ -150,6 +163,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           b[axis]+=nx*(R-distance);b[other]+=ny*(R-distance);
           const impact=-(nx*b[u]+ny*b[w]);
           if(impact>0){
+            if(index===sliding)sliding=-1;
             b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
             changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
           }
@@ -158,6 +172,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         b[axis]=sign*(limit-R);
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);
+        if(index===sliding)b[w]*=bankFactor(t,impact,b[w]);
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
         changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
@@ -182,6 +197,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           const impulse=v*.982;
           a.vx-=impulse*nx;a.vz-=impulse*nz;flight.up+=impulse*ny;
           b.vx+=impulse*nx;b.vz+=impulse*nz;
+          if(j===sliding)sliding=-1;
           free=false;touched=true;changed[i]=changed[j]=1;
           events.push({type:'hit',from:0,n:b.n,t,v});
           continue
@@ -213,6 +229,11 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         const v=ux*nx+uz*nz;
         if(v<=0)continue;
         const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
+        if(sliding===i||sliding===j)sliding=-1;
+        if(!i&&!touched&&s.bankV===1&&s.shots>0&&!s.online&&!s.missionPocket&&
+            !preview&&drag===clothDeceleration&&!b.vx&&!b.vz){
+          sliding=j;contactTime=t-back
+        }
         // Only the lost normal component can be recovered by follow/draw.
         // Reapplying the tangential velocity made thin cuts faster than the shot.
         const tx=nx*v*spin,tz=nz*v*spin;
