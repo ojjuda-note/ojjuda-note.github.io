@@ -440,19 +440,46 @@ function cheer(name,intensity=.45){
   crowdPlayer.play(voice,gain,output)
  }catch{}
 }
+const listen=$('listen');
+function showListening(){
+ if(!host?.watching)return;
+ const playing=enabled&&audio?.state==='running';
+ listen.textContent=playing?'소리 끄기':'소리 켜기';
+ listen.setAttribute('aria-pressed',String(playing));
+ listen.setAttribute('aria-label','관전 소리')
+}
 function unlock(){
  if(!enabled||document.hidden)return;
  prepareSound();
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{
-  audio??=new C({latencyHint:'interactive'});
+  if(!audio){
+   audio=new C({latencyHint:'interactive'});
+   if(host?.watching)audio.addEventListener?.('statechange',showListening)
+  }
   bufferFor??=impactBank(audio);
   syncVolume();
   loadCrowd();
-  if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})}catch{}
 }
-addEventListener('pointerdown',unlock);
-addEventListener('keydown',unlock);
+// Let the button handle its own gesture. An early resume on pointerdown
+// could otherwise turn the following click into a mute.
+function unlockOnInput(e){if(e.target!==listen)unlock()}
+addEventListener('pointerdown',unlockOnInput);
+addEventListener('keydown',unlockOnInput);
+function joinAudio(){
+ if(host?.online&&navigator.userActivation?.hasBeenActive&&enabled&&
+    (!audio||audio.state!=='running'))unlock()
+}
+if(host?.watching){
+ for(const el of [power,$('spin'),$('minus'),$('plus')])el.hidden=true;
+ listen.hidden=false;
+ listen.onclick=()=>{
+  if(!enabled||audio?.state==='running')toggleSound();
+  else unlock();
+  showListening()
+ }
+}
 function sound(type,v,ball,event,events){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running')return false;
@@ -940,6 +967,7 @@ $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
 if(!host&&!mission&&!tour&&['-1','0','1','2','3','4','adaptive'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
+joinAudio();showListening();
 function strokeCount(){return round.total+(missionWon?0:attempt)}
 function players(){
  if(review)return ['복기','연습'];
@@ -1472,7 +1500,7 @@ document.addEventListener('visibilitychange',()=>{
   lastFrame=null;intervals=[];cancelGesture();silence();
   return
  }
- syncVolume();
+ joinAudio();syncVolume();
  if(backgroundAt===null)return;
  const elapsed=now()-backgroundAt;
  if(clip&&clip.paused==null)clip.start+=elapsed;
@@ -2450,13 +2478,15 @@ $('new').onclick=()=>{if(review){if(!clip)resetPosition();return}if(round&&clip)
   if(showTrail)toast('점선은 직전 샷의 경로예요');
  }
  }};
-$('sound').onclick=()=>{enabled=host?host.toggle():!enabled;
+function toggleSound(){
+ enabled=host?host.toggle():!enabled;
  if(!host){
   try{localStorage.setItem(muteKey,enabled?'0':'1')}catch{}
  }
  if(enabled)unlock();
- syncVolume();
- openMenu()};
+ syncVolume();showListening()
+}
+$('sound').onclick=()=>{toggleSound();openMenu()};
 $('setupTrick').onclick=()=>{
  if(!mission||!training||clip||missionWon)return;
  const [direction,power,y=0,x=0,elevation=0]=examples[missionIndex];

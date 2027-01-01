@@ -8,6 +8,7 @@ module.exports=async function online(browser,world,fixtureRoute){
  window.matchTest={
   join(record,id){
    D.user={id};D.online=true;
+   $.settings={...$.settings,sound:record.kind!=='carom3'||id!=='viewer'};
    S={
     channel(){return {on(type,filter,fn){window.receive=row=>fn({new:row});return this},subscribe(){return this}}},
     removeChannel(){},
@@ -43,7 +44,15 @@ module.exports=async function online(browser,world,fixtureRoute){
     route.fulfill({contentType:'text/html',body:fixture}):fixtureRoute(route));
    const page=await context.newPage();
    page.on('pageerror',err=>errors.push(err.message));
-   await page.addInitScript(()=>localStorage.setItem('ojjuda.billiards.light','1'));
+   await page.addInitScript(()=>{
+    localStorage.setItem('ojjuda.billiards.light','1');
+    if(window===top)return;
+    window.played=0;
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+     window.played++;return start.apply(this,args)
+    }
+   });
    await page.exposeFunction('submitShot',body=>{
     posts.push(id);
     const checked=verifyAction(game,id,body);
@@ -69,6 +78,20 @@ module.exports=async function online(browser,world,fixtureRoute){
    game={kind,id:'local-'+kind,p1:'a',p2:'b',turn:'p1',moves:[],status:'playing'};
    const row=()=>{const {verified_state,...publicRow}=game;return structuredClone(publicRow)};
    await Promise.all(pages.map((p,i)=>join(p,row(),['a','b','viewer'][i])));
+   const table=viewer.frameLocator('#gov iframe'),listen=table.locator('#listen');
+   assert(await listen.isVisible());
+   for(const selector of ['#power','#spin','#minus','#plus'])assert(await table.locator(selector).isHidden());
+   assert(await table.locator('#cam').isVisible());
+   assert(await two.frameLocator('#gov iframe').locator('#listen').isHidden());
+   if(kind==='carom3'){
+    assert.equal(await listen.textContent(),'소리 켜기')
+   }else{
+    await table.locator('#listen[aria-pressed=true]').waitFor({timeout:5000});
+    if(kind==='pool8'){
+     await listen.tap();assert.equal(await listen.textContent(),'소리 켜기');
+     await listen.press('Enter');await table.locator('#listen[aria-pressed=true]').waitFor()
+    }
+   }
    assert.equal(await fire(viewer),false);assert.equal(await fire(two),false);
    assert.equal(await fire(one),true);
    await one.waitForFunction(()=>billiardTest.state().anim||billiardTest.state().moveCount===1);
@@ -83,6 +106,9 @@ module.exports=async function online(browser,world,fixtureRoute){
    // deliver a stale playing snapshot while the last shot is in flight.
    await Promise.all(pages.map(p=>p.evaluate(([end,old])=>{receive(end);receive(end);receive(old)},[end,first])));
    await Promise.all(pages.map(p=>settled(p,2)));
+   const started=await Promise.all(pages.map(page=>page.evaluate(()=>document.querySelector('#gov iframe').contentWindow.played)));
+   assert(started[1]>0,'waiting player should hear the break');
+   assert.equal(started[2]>0,kind!=='carom3','viewer audio must respect mute before the first shot');
    const states=await Promise.all(pages.map(read));
    console.log(kind,JSON.stringify(states.map(s=>[s.seat,s.shots,s.winner,s.ready,s.cards])));
    assert.deepEqual(posts,['a','b']);assert.deepEqual(errors,[]);

@@ -16,6 +16,9 @@ small{display:block;font-size:11px;letter-spacing:.04em;margin-top:2px}
 #rule{font-size:13px;padding:0 6px}
 footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 #statusRow{display:flex;gap:6px;width:100%;align-items:center;min-height:44px}#zoom{white-space:nowrap;min-width:66px;height:44px;padding:0 8px;font-size:12px}#viewMode{height:44px;padding:0 8px}#minus,#plus{font-size:22px}#controls{width:100%}#msg{flex:1;min-width:0;font-size:12px;background:#070e1df8;padding:6px 8px;border-radius:18px;line-height:1.4;max-width:98%;overflow:hidden;text-overflow:ellipsis;white-space:normal;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#listen{flex:1;white-space:nowrap;color:#ffe1a2}
+#listen[aria-pressed=true]{color:#91e8d1}
+@media(max-height:540px) and (orientation:landscape){#controls #listen{flex-basis:100%;font-size:13px}}
 #power{white-space:nowrap;padding:0 5px;flex:1;position:relative;overflow:hidden;background:linear-gradient(135deg,#ffe3aa,#cda356);color:#20190f;border:0;height:54px;font-size:16px}
 #power i{position:absolute;inset:0;background:#ff913f;transform-origin:left;transform:scaleX(0)}
 #power span{position:relative}#spot{border-radius:50%;display:block;width:26px;height:26px;background:ivory;position:relative;margin:auto}
@@ -478,7 +481,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <path class="face" style="display:none" fill="none"/>
 </g></svg>훈수 듣기</button><button id="skipCamera" hidden aria-label="중계 카메라 건너뛰고 원래 시점으로">시점 복귀</button><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
 <button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button hidden id="pauseReplay">정지</button><input hidden type="range" min="0" max="1000" value="0" id="seek" aria-label="다시 보기 위치"><button hidden id="stopReplay">종료</button><button id="spin" aria-label="당점"><i id="spot"></i><small class="sr">당점</small></button>
-<button id="power" aria-describedby="msg" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
+<button id="listen" hidden aria-pressed="false">소리 켜기</button><button id="power" aria-describedby="msg" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
 <button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">샷 시점</button><button id="doneView" class="gold">완료</button>
 </div></footer>
 <dialog id="advice" aria-labelledby="palTitle"><b>옆자리 쫑이</b><h2 id="palTitle">내가 각 좀 보는데!</h2>
@@ -634,6 +637,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d131&rev=pocket1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d132&rev=pocket1').catch(e=>{console.error(e);failed()})
 </script></html>
 
