@@ -33,14 +33,31 @@ export function impactPCM(kind,rate){
  }else if(trim!==1)for(let i=0;i<data.length;i++)data[i]*=trim;
  return data
 }
+// A single brass clapper strike. Inharmonic modes, each with independent
+// damping, plus the small click of metal on the rim. No sustained loop.
+export function windBellPCM(rate,edge=false){
+ const buf=new Float32Array(Math.round(rate*1.54));
+ const modes=edge?[[1165,.3,3.1],[1649,.17,4.1],[3120,.16,6.2],[4294,.17,9.2],[6044,.08,13]]:
+  [[1165,.33,3.8],[1568,.22,4.2],[3164,.11,7.4],[4625,.13,8.1],[5843,.07,16]];
+ let seed=23;
+ for(let i=0;i<buf.length;i++){
+  const t=i/rate;
+  seed=seed*16807%2147483647;
+  let y=(seed/2147483647-.5)*.19*Math.exp(-245*t);
+  for(const [f,level,k] of modes)if(f<rate*.48)y+=Math.sin(Math.PI*2*f*t)*level*Math.exp(-k*t);
+  buf[i]=y*Math.min(t*850,(buf.length-1-i)*42/rate,1)
+ }
+ return buf
+}
 export function impactBank(ctx){
  const buffers=new Map();
  return kind=>{
   if(!buffers.has(kind)){
    // Keep the band-limited felt loops compact in memory. Web Audio handles
    // rate conversion during playback, including fractional pitch changes.
-   const rate=Object.hasOwn(rollClips,kind)?8000:ctx.sampleRate;
-   const pcm=kind==='windBell'?bellPCM(rate):kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
+   const bell=kind==='bell'||kind==='chime';
+   const rate=bell?16000:Object.hasOwn(rollClips,kind)?8000:ctx.sampleRate;
+   const pcm=bell?windBellPCM(rate,kind==='chime'):kind==='windBell'?bellPCM(rate):kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
    const buffer=ctx.createBuffer(1,pcm.length,rate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
@@ -115,6 +132,12 @@ export function contactMix(type,speed,index,cluster=0,studio=false){
  }
 }
 
+export const roomResponse={
+ night:[.009,.016,.069,3600],lake:[.011,.027,.026,2450],grand:[.023,.038,.104,3150],
+ roof:[.017,.034,.019,3250],rain:[.008,.019,.06,2700],orbit:[.007,.022,.08,4100],
+ abyss:[.018,.036,.052,1550],lodge:[.009,.023,.045,2300],hotel:[.021,.032,.092,3200],
+ hanok:[.012,.025,.04,2900]
+};
 // Two short, filtered reflections per table. No feedback loop or extra samples.
 export function roomBus(ctx,output){
  if(!ctx.createDelay||!ctx.createStereoPanner)return null;
@@ -131,11 +154,7 @@ export function roomBus(ctx,output){
  return {send,set(place){
   if(disposed||active===place)return;
   active=place;
-  const [left,right,level,hz]=place==='grand'?[.023,.038,.104,3150]:
-   place==='lake'?[.011,.027,.026,2450]:place==='roof'?[.017,.034,.019,3250]:
-   place==='rain'?[.008,.019,.06,2700]:place==='orbit'?[.007,.022,.08,4100]:
-   place==='abyss'?[.018,.036,.052,1550]:place==='hotel'?[.021,.032,.092,3200]:
-   place==='lodge'?[.009,.023,.045,2300]:place==='hanok'?[.012,.025,.04,2900]:[.009,.016,.069,3600];
+  const [left,right,level,hz]=Object.hasOwn(roomResponse,place)?roomResponse[place]:roomResponse.night;
   damp.frequency.value=hz;
   taps.forEach(({delay,gain},i)=>{
    delay.delayTime.value=i?right:left;
@@ -359,7 +378,7 @@ export function windBell(){
   release();
   try{src.stop()}catch{}
  }
- function ring(ctx,output,bufferFor,x){
+ function ring(ctx,output,bufferFor,x,voice='windBell'){
   if(live||!output||ctx?.state!=='running'||!Number.isFinite(x))return;
   let src,gain,pan;
   const release=()=>{
@@ -368,7 +387,7 @@ export function windBell(){
    src?.disconnect();gain?.disconnect();pan?.disconnect()
   };
   try{
-   src=ctx.createBufferSource();src.buffer=bufferFor('windBell');
+   src=ctx.createBufferSource();src.buffer=bufferFor(voice);
    gain=ctx.createGain();gain.gain.value=.047;
    pan=ctx.createStereoPanner?.();
    if(pan){pan.pan.value=.76*Math.max(-1,Math.min(1,x));gain.connect(pan)}

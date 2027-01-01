@@ -1,12 +1,16 @@
-import {hallName,backdrop,atmosphere,horizon,skyline} from './panorama.mjs?v=2';
 import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
 import {shaftParts} from './bridge.mjs?v=1';
-import {lightCue,matchPools} from './cue-light.mjs?v=4';
+import {lightCue,matchPools} from './cue-light.mjs?v=5';
 import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
-import {polish,flatMarkers} from './lacquer.mjs?v=3';
+import {polish,flatMarkers} from './lacquer.mjs?v=4';
+import {hallKey,halls,hallPlate} from './halls.mjs?v=1';
+import {finishFor,deckArt,floorPlan} from './interior.mjs?v=1';
+import {panels} from './millwork.mjs?v=1';
+import {skyPass} from './room-pass.mjs?v=1';
+import {backdrop,atmosphere} from './panorama.mjs?v=3';
 import {tapeRoll,previewPaint} from './tape-roll.mjs?v=3';
 import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -39,29 +43,17 @@ function texture(w,h,paint,anisotropy=1){
 }
 let seed=27;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
-function grand(g,w,h){
- const plate=document.getElementById('arenaArt');
- if(!plate?.naturalWidth)return night(g,w,h);
- const k=Math.max(w/plate.naturalWidth,h/plate.naturalHeight);
- g.drawImage(plate,(w-plate.naturalWidth*k)/2,0,plate.naturalWidth*k,plate.naturalHeight*k)
+function paintHall(g,w,h,key,source){
+ const picture=source(key);
+ if(picture){
+  g.drawImage(picture,0,0,w,h);
+  return {x:0,y:0,w,h,width:w,height:h,aspect:picture.naturalWidth/picture.naturalHeight,world:true}
+ }
+ backdrop(g,w,h,key,{night,grand:night,lake});
+ atmosphere(g,w,h,key,0);
+ return null
 }
 function night(g,w,h){
- const plate=document.getElementById('skyArt');
- if(plate?.naturalWidth){
-  const horizon=(w>h?.31:.15)*.91;
-  const width=w,height=Math.min(width/1.5,h*horizon*2.2);
-  g.fillStyle='#090f1f';g.fillRect(0,0,w,h);
-  g.drawImage(plate,(w-width)*.5,h*horizon-height*.65,width,height);
-  const fade=g.createLinearGradient(0,h*horizon,0,h*(horizon+.14));
-  fade.addColorStop(0,'#070e1a00');fade.addColorStop(1,'#090f1f');
-  g.fillStyle=fade;g.fillRect(0,h*horizon,w,h);
-  const edge=g.createRadialGradient(w*.5,h*.26,w*.16,w*.5,h*.26,w*.61);
-  edge.addColorStop(0,'#06123300');edge.addColorStop(1,'#06112485');
-  g.fillStyle=edge;g.fillRect(0,0,w,h);
-  const seam=g.createLinearGradient(0,0,w,0);
-  for(const a of [0,.04,.96,1])seam.addColorStop(a,a===0||a===1?'#091025':'#09102500');
-  g.fillStyle=seam;g.fillRect(0,0,w,h);return
- }
  const sky=g.createLinearGradient(0,0,0,h);
  for(const [p,c] of [[0,'#070e26'],[.085,'#383568'],[.16,'#f89971'],[.17,'#222955'],[.29,'#0c1329'],[1,'#040812']])sky.addColorStop(p,c);
  g.fillStyle=sky;g.fillRect(0,0,w,h);
@@ -88,13 +80,13 @@ function night(g,w,h){
  for(let i=.34*h;i<h;i+=12+(i/h)**2*34){g.fillStyle='#121727';g.fillRect(0,i,w,2)}
 }
 function lake(g,w,h){
- const y=Math.floor(h*(w>h?.31:.15)*.88),sun=w*.68,sky=g.createLinearGradient(0,0,0,y);
+ const y=Math.floor(h*(w>h?.27:.21)),sun=w*.68,sky=g.createLinearGradient(0,0,0,y);
  sky.addColorStop(0,'#263c60');sky.addColorStop(.64,'#d7a58e');sky.addColorStop(1,'#ffdc96');
  g.fillStyle=sky;g.fillRect(0,0,w,y);
- const glow=g.createRadialGradient(sun,y*.61,0,sun,y*.61,y*.54);
+ const glow=g.createRadialGradient(sun,y*.56,0,sun,y*.56,y*.54);
  glow.addColorStop(0,'#ffedc3');glow.addColorStop(1,'#ffae5900');
  g.fillStyle=glow;g.fillRect(0,0,w,y);
- g.fillStyle='#fff8d6';g.beginPath();g.arc(sun,y*.61,y*.082,0,tau);g.fill();
+ g.fillStyle='#fff8d6';g.beginPath();g.arc(sun,y*.56,y*.082,0,tau);g.fill();
  for(let i=0;i<4;i++){
   g.fillStyle=['#aa8584','#786879','#43556a','#193949'][i];
   g.beginPath();g.moveTo(0,y);
@@ -111,14 +103,6 @@ function lake(g,w,h){
   const depth=rnd()**2,x=rnd()*w,shine=Math.abs(x-sun)<(depth+.14)*w*.16*rnd();
   g.fillStyle=shine?'#ffe9ab99':i%2?'#06162722':'#eedbc51a';
   g.fillRect(x,y+depth*h*.36,3+depth*32*rnd(),.8+depth*2);
- }
-}
-function panorama(id,flat=false){
- return (g,w,h)=>{
-  const key=hallName(id);
-  seed=27;
-  backdrop(g,w,h,key,{night,grand,lake});
-  if(flat)atmosphere(g,w,h,key,0)
  }
 }
 function felt(g,w,h,carom){
@@ -433,12 +417,27 @@ export function build(canvas,carom){
  const box=(x,y,z,w,h,d,m)=>part(unitBox,x,y,z,w,h,d,m);
  const cylinder=(x,y,z,r,h,m)=>part(unitCylinder,x,y,z,r,h,r,m);
  let city,day='night',keyLight;
+ const sky=skyPass(T,scene,software||!antialias,()=>{dirty=true});
+ const source=hallPlate(repaint);
+ function repaint(){
+  if(!city)return;
+  const c=city.image;
+  const g=c.getContext('2d'),h=c.width*9/16;
+  g.save();g.beginPath();g.rect(0,0,c.width,h);g.clip();
+  const frame=paintHall(g,c.width,h,day,source);
+  g.restore();
+  panels(g,h,c.width,c.height-h,finishFor(day),day);
+  sky.select(city,day,frame);
+  city.needsUpdate=true;dirty=true
+ }
  let litPools,litAmount=0;
- scene.add(new T.HemisphereLight(0xfff6df,0x65787b,1.15));
+ const dome=new T.HemisphereLight(0xfff6df,0x65787b,1.15);scene.add(dome);
+ let fill;
  // Broad warm key and cool fill, preserving the ball colors under white light.
  for(const [x,y,z,c,p] of [[-30,95,30,0xfff2d9,2.05],[56,47,-65,0xc8e1ff,.92],[0,65,-20,0xfff7e8,.38]]){
   const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light);
   if(x===-30)keyLight=light;
+  if(x===56)fill=light;
   if(castShadows&&x===-30){
    light.castShadow=true;
    light.shadow.mapSize.set(1024,1024);
@@ -460,25 +459,17 @@ export function build(canvas,carom){
  box(0,-5.92,0,59.5,.17,109.5,brass);
  // Tapered pedestals, foot plates and a soft footprint on the roof deck.
  for(const z of [-35,35]){
-  box(0,-13.4,z,39,15,12,black);
-  box(0,-19.8,z,40,.55,13,brass);
-  box(0,-21,z,43,1.9,15,black);
+  box(0,-16.1,z,39,20.6,12,black);
+  box(0,-25.77,z,40,.55,13,brass);
+  box(0,-27,z,43,2,15,black);
+  for(const sign of [-1,1]){
+   box(0,-17.28,z+sign*6.05,34,12.6,.13,wood);
+   box(0,-23.82,z+sign*6.1,34,.23,.15,brass);
+   box(sign*19.62,-17.28,z,.25,12.4,8.8,wood);
+   for(let j=-2;j<=2;j++)box(sign*19.77,-17.28,z+j*1.55,.11,12.4,.38,black)
+  }
   box(0,-9.8,z,39.3,.4,12.3,brass);
  }
- const deck=texture(512,512,(g,w,h)=>{
-  const glow=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w/2);
-  glow.addColorStop(0,'#050610');glow.addColorStop(.42,'#05060c');glow.addColorStop(.56,'#16182a');
-  glow.addColorStop(.87,'#131429cc');glow.addColorStop(1,'#11132600');
-  g.fillStyle=glow;g.fillRect(0,0,w,h);
-  g.globalCompositeOperation='source-atop';
-  const key=g.createRadialGradient(145,191,5,145,191,116);
-  key.addColorStop(0,'#b16f4647');key.addColorStop(1,'#43275800');
-  g.fillStyle=key;g.fillRect(0,0,w,h);
-  for(let i=0;i<512;i+=17){g.fillStyle='#02081890';g.fillRect(0,i,512,1);g.fillStyle='#f1b48f12';g.fillRect(0,i+1,512,1)}
- });
- const ground=mesh(new T.PlaneGeometry(195,195),new T.MeshBasicMaterial({map:deck,transparent:true,depthWrite:false}),0,-22,0);
- ground.rotation.x=-Math.PI/2;
- ground.material.opacity=.49;
  for(const sign of [-1,1]){
   box(0,-4.36,sign*55.02,44,1.84,.09,wood);
   box(sign*30.02,-4.36,0,.09,1.84,94,wood);
@@ -489,6 +480,17 @@ export function build(canvas,carom){
  }box(0,-2.6,0,60.15,.22,110.15,brass);
  const cloth=mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306});
  box(0,-.2,0,55,.4,105,cloth).receiveShadow=castShadows;
+ function palette(){
+  const style=finishFor(day),mood=new T.Color(style.light);
+  brass.color.setHex(style.metal);brass.specular.setHex(style.metal).multiplyScalar(.62);
+  black.color.setHex(style.trim).multiplyScalar(.41);
+  wood.color.setHex(style.wood);wood.specular.setHex(style.metal).multiplyScalar(.185);
+  cloth.color.setHex(0xffffff).lerp(mood,.135);
+  dome.color.setHex(0xfff6df).lerp(mood,.18);
+  fill.color.setHex(0xdbe5ff).lerp(mood,.53);
+  keyLight.color.setHex(halls[day].tint);keyLight.position.x=30*halls[day].side
+ }
+ palette();
  const yieldRail=cushionMesh(T,scene,carom,castShadows,software);
  for(const s of [-1,1]){
   rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
@@ -541,7 +543,6 @@ export function build(canvas,carom){
  const zone=mesh(new T.RingGeometry(.91,1,64),new T.MeshBasicMaterial({color:0x72ecff,side:T.DoubleSide}));
  zone.rotation.x=-Math.PI/2;zone.visible=false;
  // On small GPUs use half-size labels. Plain carom balls have no label.
- const sky=horizon(T,scene);
  const compact=(navigator.deviceMemory??4)<4||renderer.capabilities.maxTextureSize<4096;
  const labelSize=compact?512:1024;
  const models=[],sphere=new T.SphereGeometry(R,compact?36:56,compact?24:36);
@@ -777,7 +778,7 @@ export function build(canvas,carom){
   else m.quaternion.setFromUnitVectors(up,d.normalize())
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
- let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null,focusY=0;
+ let yaw=0,heading=0,custom=false,fw,fh,offset,lastTime=0,zoomTween=null,focusY=0;
  let eyeMode=false,eyeMix=0,eyeTarget=0,eyeBall={x:0,z:27},eyeAim=0;
  const look=new V(),rollAxis=new V(),projected=new V();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -795,7 +796,6 @@ export function build(canvas,carom){
   camera.near=Math.min(6,Math.max(.12,(camera.position.y-4)*.10));
   camera.lookAt(look);camera.updateMatrixWorld();
   middle=p.mid*(1-mix)+offset;
-  city.offset.set(baseX+(yaw-orient())/tau,baseY);
   project()
  }
  function preset(mode,a,cue){
@@ -865,16 +865,9 @@ export function build(canvas,carom){
   zoomTween=null;
   const previous=landscape;landscape=w>h;camera.zoom=1;
   if(previous!==landscape&&!custom)yaw=heading=orient();
-  // A single panorama per orientation. Never repeat the skyline in one view.
-  if(!city||previous!==landscape){
-   city?.dispose();seed=27;
-   const paint=panorama(day);
-   city=landscape?texture(2432,1080,paint):texture(1024,1792,paint);
-   city.wrapS=T.RepeatWrapping;sky.set(city,day)
+  if(!city){
+   seed=27;city=texture(compact?832:1664,compact?612:1224,()=>{});repaint()
   }
-  const ratio=w/h*city.image.height/city.image.width;
-  city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
-  baseX=(1-city.repeat.x)/2;baseY=1-city.repeat.y;
   resolution(w,h);
   camera.aspect=w/h;camera.updateProjectionMatrix();
   const side=sideControls(w,h);fw=side?Math.max(.35,(w-208)/w):.96;
@@ -890,28 +883,15 @@ export function build(canvas,carom){
   }
  }
  fit();addEventListener('resize',fit);
- document.getElementById('arenaArt')?.addEventListener?.('load',()=>{
-  if(day!=='grand'||!city)return;
-  const c=city.image;grand(c.getContext('2d'),c.width,c.height);city.needsUpdate=true;dirty=true
- },{once:true});
- document.getElementById('skyArt')?.addEventListener?.('load',()=>{
-  if(!skyline(day)||!city)return;
-  const c=city.image;panorama(day)(c.getContext('2d'),c.width,c.height);
-  city.needsUpdate=true;dirty=true
- },{once:true});
  // Three.js restores its buffers; force an idle table to be redrawn too.
  canvas.addEventListener('webglcontextrestored',()=>{fit();dirty=true});
  return {
   clearEffect:()=>art(null),orbit,preset,
   finishCue(i){maple.color.setHex([0xffffff,0x78fce6,0xe8aaff,0xffd459][i]);grip.color.setHex([0xffffff,0x6effd6,0xd792ff,0xffbd53][i]);dirty=true},
   venue(next){
-   next=hallName(next);
-   if(day===next)return;
-   day=next;ground.visible=day!=='grand';city.dispose();city=null;
-   keyLight.color.setHex(({grand:0xffcf99,lake:0xffdeb4,abyss:0xc7f4ff,orbit:0xd2ddff,
-    hotel:0xffd7a4,lodge:0xffe1b5,hanok:0xffe1bf,rain:0xd3e3ff,roof:0xf9dff9})[day]??0xfff2d9);
-   keyLight.position.x=skyline(day)?-30:30;
-   fit();dirty=true
+   const key=hallKey(next);
+   if(day===key)return;
+   day=key;palette();repaint()
   },
   eye:()=>eyeMode,
   manual:()=>custom||eyeMode||(zoomTween?.to[0]??zoom)>1.01,
@@ -955,7 +935,7 @@ export function build(canvas,carom){
   },
   home(){animateZoom(1,0,0)},
 
-  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambient=false,onChime){
+  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambience=true,onBell){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
    const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
@@ -982,9 +962,8 @@ export function build(canvas,carom){
    if(goal!==tilt||heading!==yaw||eyeMix!==eyeTarget||eyeChanged){
     yaw=step(yaw,heading);tilt=step(tilt,goal);eyeMix=step(eyeMix,eyeTarget);position()
    }
-   // Stop the horizon first while shooting, dragging or under GPU pressure.
-   if(sky.tick(t,ambient&&!software&&!compact&&!constrained&&scale===1&&!playing&&
-      !reduced.matches&&!document.hidden&&!zoomTween&&!eyeChanged,onChime))dirty=true;
+   if(sky.step(t,ambience&&!reduced.matches&&!document.hidden&&!software&&!compact&&!constrained&&
+    !playing&&!zoomTween&&!eyeChanged&&goal===tilt&&heading===yaw&&eyeMix===eyeTarget,playing,motionScale,onBell,camera))dirty=true;
    if(!changed&&!dirty)return;
    const aimed=guide&&!s.block?previewGuide(s,a,contact,p):null;
    const pools=!reduced.matches&&s.matchLight&&(guide?matchPools(s,aimed,holes):litPools);
@@ -992,7 +971,7 @@ export function build(canvas,carom){
    const level=reduced.matches?0:step(litAmount,pools?1:0);
    litAmount=level;
    if(!level)litPools=null;
-   sky.sync(1-.34*level);
+   const reflections=sky.bind(1-.34*level);
    dirty=level!==(pools?1:0);
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85,s);yieldRail(s.marks);
@@ -1063,7 +1042,7 @@ export function build(canvas,carom){
      part.castShadow=castShadows&&part.material.opacity>.63
     }
    }
-   finishLight.sync(city,stick,shaftDir,s.block?.83:follow?.opacity??1,labelBlend,1-.33*level,sky);
+   finishLight.sync(city,stick,shaftDir,s.block?.83:follow?.opacity??1,labelBlend,1-.33*level,reflections,sky.windowUV);
    const motion=chargeClock(s);
    fibre(stick,shaftDir,s,litPools,litAmount,motion);
    if(guide&&s.block){
@@ -1187,6 +1166,11 @@ export function overhead(canvas,carom){
  el('panel').querySelector('b').textContent='OJJUDA　/　2D';
  let reel=null;
  let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day='night',dirty=true;
+ const source=deckArt(repaint);
+ function repaint(){
+  const g=bg.getContext('2d');
+  floorPlan(g,day,bg.width,source(day));dirty=true
+ }
  function fit(){
   w=innerWidth;h=innerHeight;
   if(!w||!h)return;
@@ -1199,15 +1183,11 @@ export function overhead(canvas,carom){
   ox=w/2;oy=(top+bottom)/2;rot=width>height?Math.PI/2:0;
   base=Math.max(.5,rot?Math.min(width/112,height/62):Math.min(width/62,height/112));
   z=1;px=py=0;dirty=true;
-  bg.width=1024;bg.height=w>h?560:1792;
-  panorama(day,true)(bg.getContext('2d'),bg.width,bg.height)
+  bg.width=bg.height=1024;
+  repaint()
  }
  fit();addEventListener('resize',fit);
  let wood='#edc386';
- el('arenaArt')?.addEventListener?.('load',()=>{if(day==='grand'){panorama(day,true)(bg.getContext('2d'),bg.width,bg.height);dirty=true}},{once:true});
- el('skyArt')?.addEventListener?.('load',()=>{
-  if(skyline(day)){panorama(day,true)(bg.getContext('2d'),bg.width,bg.height);dirty=true}
- },{once:true});
  function point(x,y){
   const a=(x-ox-px)/(base*z),b=(y-oy-py)/(base*z);
   return {x:a*Math.cos(rot)+b*Math.sin(rot),z:b*Math.cos(rot)-a*Math.sin(rot)}
@@ -1231,8 +1211,8 @@ export function overhead(canvas,carom){
   },
   finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
   venue(next){
-   day=hallName(next);
-   panorama(day,true)(bg.getContext('2d'),bg.width,bg.height);dirty=true
+   day=hallKey(next);
+   repaint()
   },focus,home(){focus(1,0,0)},
   preset(mode,a,c){fit();if(mode==='cue'){rot=-a;focus(2,c.x,c.z)}},
   orbit(dx){const c=point(ox,oy);rot+=dx*.007;focus(z,c.x,c.z)},
@@ -1243,7 +1223,7 @@ export function overhead(canvas,carom){
   },
   draw(s,a,p,guide,changed,stroke,contact=[0,0]){
    if(!dirty&&!changed)return;dirty=false;
-   g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
+   g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#08121b';g.fillRect(0,0,w,h);
    reel=null;
    const view=s.shotView;
    if(view?.kind==='jump'){
@@ -1251,6 +1231,7 @@ export function overhead(canvas,carom){
     const {x,z,ux,uz,ci,other,height}=view,ball=s.balls[ci],r=s.embedded?1.1:R;
     const along=(a,b)=>(a-x)*ux+(b-z)*uz,pan=along(ball.x,ball.z)*.72;
     const ratio=Math.min((sideControls(w,h)?w-208:w)/14,h/(height+7));
+    g.drawImage(bg,0,0,w,h);
     reel={x:x+pan*ux,z:z+pan*uz,ratio,cos:ux,sin:-uz};
     art(null);
     g.translate(ox-pan*ratio,oy+(height*.42+r)*ratio);g.scale(ratio,ratio);
@@ -1322,6 +1303,7 @@ export function overhead(canvas,carom){
     reel={x:view.x,z:view.z,ratio,sin:Math.sin(rotation),cos:Math.cos(rotation)};
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
    }else{g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot)}
+   g.drawImage(bg,-150,-150,300,300);
    art(s.tricks?.[0]??s.wake,(x,z)=>{
     const m=g.getTransform();
     return [(m.a*x+m.c*z+m.e)/dpr,(m.b*x+m.d*z+m.f)/dpr,Math.hypot(m.a,m.b)*R/dpr]

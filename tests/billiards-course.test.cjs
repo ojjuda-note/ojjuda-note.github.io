@@ -15,7 +15,8 @@ test('mission course through all 10 stages',async()=>{
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,point:(x,z)=>({x,z}),draw(s){shown=s}});
 
  Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
- const createCrowd=w.crowdVoice;let crowdPlayer;w.crowdVoice=()=>crowdPlayer=createCrowd();
+ const createCrowd=w.crowdVoice,voices=[];
+ w.crowdVoice=()=>{const player=createCrowd();voices.push(player);return player};
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -29,8 +30,9 @@ test('mission course through all 10 stages',async()=>{
    let stopped=0,disconnected=0;
    const gain={connect(){},disconnect(){disconnected++}};
    const voice={connect(){return gain},start(){},stop(){stopped++},disconnect(){disconnected++}};
-   crowdPlayer.play(voice,gain,{});
-   el('new').click();assert.equal(stopped,1,'retry stops previous crowd sound');assert.equal(disconnected,2);step(time+10)
+   assert.equal(voices.length,2);
+   for(const bus of voices)bus.play({...voice},gain,{});
+   el('new').click();assert.equal(stopped,2,'retry stops both crowd and character');assert.equal(disconnected,4);step(time+10)
   }
   const c=shown.balls[0];
   const e={button:0,pointerId:1,timeStamp:time+1000,clientX:c.x+10*Math.sin(a),clientY:c.z-10*Math.cos(a)};

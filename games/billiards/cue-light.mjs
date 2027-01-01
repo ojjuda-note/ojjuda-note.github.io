@@ -7,7 +7,7 @@ export function lightCue(T,cloth,maple){
  cloth.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{tip,flux,tint,pools,exposure});
   shader.vertexShader='varying vec2 clothPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\nclothPoint=position.xz;');
+    '#include <begin_vertex>\nclothPoint=(modelMatrix*vec4(transformed,1.)).xz;');
   shader.fragmentShader='varying vec2 clothPoint; uniform vec4 tip,flux,pools; uniform vec3 tint; uniform float exposure;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 warpUv=vMapUv;

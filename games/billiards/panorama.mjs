@@ -134,7 +134,7 @@ export function backdrop(g,w,h,id,original){
 // The game clock controls the cadence, including a static pose in 2D.
 // Two clappers under the eaves. A short gust pushes one to its rim.
 // Both the painted pose and the one-shot sound use the idle panorama clock.
-function gust(t,side){
+export function gust(t,side){
  const age=(t+33-(side>0?2.6:17.8))%33;
  return age<1.65?Math.cos(age*13)*Math.exp(-2.65*age):
   age>32.56?(.5+.5*Math.cos((33-age)*PI/.44)):0

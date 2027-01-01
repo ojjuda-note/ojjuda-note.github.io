@@ -1,10 +1,12 @@
+import {wallUV} from './interior.mjs?v=1';
 // Sample the venue already bound as the background, plus reflections of
 // the ceiling rack, the real cue and the nearest ball. One pass per ball.
 const varyings=`
  varying vec3 surfacePoint;
  varying vec3 pigmentAxis;
 `;
-const coat=`
+const coat=wallUV+`
+ uniform vec4 hallProjection;
  uniform sampler2D hallMap;
  uniform sampler2D horizonMap;
  uniform float horizonBand;
@@ -56,13 +58,11 @@ const mirror=`
  float low=clamp(-worldNormal.y,0.,1.);
  float contact=1.-.74*smoothstep(.7,1.,low)/(1.+ballLift*1.45);
  float altitude=smoothstep(-.12,.45,reflected.y);
- float azimuth=dot(reflected.xz,reflected.xz)<.00001?0.:atan(reflected.x,-reflected.z);
- // Map the room horizon to the upper part of the panorama. The idle
- // animation uses the same longitude as the still, independent of camera yaw.
- vec2 skyUv=vec2(.5+azimuth*.159155,1.-horizonBand*(.55-.52*reflected.y));
- vec3 room=texture2D(hallMap,skyUv).rgb;
- vec4 detail=texture2D(horizonMap,vec2(skyUv.x,.45+.52*reflected.y));
- room=mix(room,detail.rgb,detail.a);
+ vec3 view=projectHall(surfacePoint,reflected,hallProjection);
+ vec2 skyUv=view.xy;
+ vec3 room=texture2D(hallMap,hallTexel(view)).rgb;
+ vec4 movingLight=texture2D(horizonMap,vec2(skyUv.x,1.-(1.-skyUv.y)/max(.01,horizonBand)));
+ if(view.z==0.)room=mix(room,movingLight.rgb,movingLight.a*(1.-smoothstep(.90,1.,abs(skyUv.x*2.-1.))));
  vec3 felt=baize*(.5+.6*low);
  vec3 reflection=mix(felt,mix(room,vec3(.13,.165,.21),altitude*.55),smoothstep(-.15,.06,reflected.y));
  float horizon=1.-smoothstep(.014,.056,abs(reflected.y-.05));
@@ -123,7 +123,7 @@ const mirror=`
 `;
 export function polish(T,carom){
  const shared={
-  hallMap:{value:null},horizonMap:{value:null},horizonBand:{value:1},cueStart:{value:new T.Vector4(0,0,0,0)},cueAxis:{value:new T.Vector3()},
+  hallMap:{value:null},horizonMap:{value:null},horizonBand:{value:1},hallProjection:{value:new T.Vector4()},cueStart:{value:new T.Vector4(0,0,0,0)},cueAxis:{value:new T.Vector3()},
   baize:{value:new T.Color(carom?0x2f83bb:0x147b67)},aimLabels:{value:0},houseLight:{value:1}
  };
  function coatBall(material,n){
@@ -143,9 +143,10 @@ export function polish(T,carom){
     .replace('#include <opaque_fragment>',mirror);
   }
  }
- function sync(map,stick,axis,opacity,labels,lights,sky){
-  shared.horizonMap.value=sky?.overlay??null;
-  shared.horizonBand.value=sky?.band.value??1;
+ function sync(map,stick,axis,opacity,labels,lights,motion,project){
+  if(project)shared.hallProjection.value.copy(project);
+  shared.horizonMap.value=motion?.overlay??motion??null;
+  shared.horizonBand.value=motion?.band?.value??1;
   shared.hallMap.value=map;
   shared.cueStart.value.copy(stick.position);
   shared.cueStart.value.w=stick.visible?opacity:0;

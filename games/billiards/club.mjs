@@ -4,14 +4,15 @@ import {playAward} from './ribbons.mjs?v=2';
 import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
 import {playComic} from './cameos.mjs?v=3';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
+import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=22';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
-import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=28';
+import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=29';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d59';
+import {build,overhead} from './scene.mjs?v=3d60';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -190,14 +191,15 @@ if(lightView)lightView.onclick=()=>{
  dirty=true;panMode=false;hudKey='';openMenu()
 };
 const venue=$('venue'),bell=windBell();
+let chime=0;
 function ringAt(x){
  if(enabled&&output&&venue.value==='hanok'&&!document.hidden&&!reducedFX?.matches&&arcade)
-  bell.ring(audio,output,bufferFor,x)
+  bell.ring(audio,output,bufferFor,x,['bell','chime','windBell'][chime++%3])
 }
+$('browseHalls').onclick=()=>browseHalls($('hallTour'),venue,()=>arcade&&!table.flat,!!tour);
 function setVenue(){
  bell.stop();
  document.body.dataset.hall=venue.value;
- if(venue.value==='grand'&&!$('arenaArt').src)$('arenaArt').src='./grand.webp';
  table.venue(venue.value);
  if(tour)table.finishCue?.(tour.record.cue);
  document.title=venue.selectedOptions[0].textContent+' · 오쭈다 3D 당구';
@@ -207,7 +209,7 @@ venue.onchange=()=>{
  if(!tour)try{localStorage.setItem('ojjuda.billiards.venue',venue.value)}catch{}
 };
 if(tour){venue.value='grand';setVenue()}
-else try{const saved=localStorage.getItem('ojjuda.billiards.venue');if(saved&&saved!=='night'&&[...venue.options].some(o=>o.value===saved)){venue.value=saved;setVenue()}}catch{}
+else try{const saved=localStorage.getItem('ojjuda.billiards.venue');if(saved&&Array.from(venue.options).some(o=>o.value===saved)){venue.value=saved;setVenue()}}catch{}
 let moving=false,panMode=false,orbitOrigin=null,readout='',hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
 let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,note='',until=0,enabled=host?host.sound():true,audio;
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
@@ -742,7 +744,7 @@ function showRun(shot){
  }
  return change
 }
-function clearReaction(){stopReward?.();stopReward=null;stopSeats?.();stopSeats=null;cancelReaction?.();cancelReaction=null;birdPlayer.stop()}
+function clearReaction(){bell.stop();stopReward?.();stopReward=null;stopSeats?.();stopSeats=null;cancelReaction?.();cancelReaction=null;birdPlayer.stop()}
 function reactToShot(shot){
  if(!shot||shot.replay||shot.demo||guided||shot.base.online)return;
  if(!mission&&victoryApplause(shot,s)){
@@ -1416,9 +1418,12 @@ function tick(time){
   draw={...draw,arrivalProgress};
   show=false
  }
- const ambient=arcade&&!clip&&!anim&&!ai&&!curtain&&!panel.open&&!precision.open&&!moving&&!points.size&&!p&&show&&!s.online&&!advice.open&&!$('english').open;
- if(!ambient||table.flat||!enabled||reducedFX?.matches)bell.stop();
- if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,ringAt);
+ const ambient=arcade&&!reducedFX?.matches&&!table.flat&&!panel.open&&!precision.open&&!$('english').open&&
+  !advice.open&&!curtain&&!s.online&&!document.hidden&&s.winner===null&&
+  show&&!clip&&!anim&&!ai&&!moving&&!points.size&&!p;
+ const breeze=ambient&&venue.value==='hanok'&&!drag&&!placing&&ready()&&!deciding()&&!blocked;
+ if(!breeze||!enabled)bell.stop();
+ if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,breeze?ringAt:undefined);
  // Project contacts through this frame's lens, including the first frame
  // of each highlight cut. The live cue and haptics stay at stroke onset.
  if(worldRolling)roll(anim,draw.rollTime);
