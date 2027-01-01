@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sidelineSequence,observeAim,characterPose,playSeats} from '../games/billiards/sideline.mjs';
+import {rack,shoot} from '../games/billiards/physics.mjs';
+import {timeline} from '../games/billiards/flair.mjs';
+import {scoringRun} from '../games/billiards/reactions.mjs';
+
+const stroke=(balls,turn=0,angle=Math.PI/2,power=.45)=>{
+ const base={...rack(9),shots:7,hand:false,turn,balls:balls.map(([n,x,z])=>({n,x,z}))};
+ const shot={base,...shoot(base,angle,power),power,byPlayer:!turn,lottery:1};
+ shot.scored=!!scoringRun(null,shot).count;
+ return shot
+};
+const lost=[[0,-1,10],[1,-10,-38],[9,19,-24]];
+const nine=[[0,-8,0],[9,9,0]];
+test('an earned bank, a final object ball, and a match result select different reactions',()=>{
+ const pick=sidelineSequence();
+ const bank=stroke([[0,0,25],[1,2,0],[2,-21,24],[9,17,37]],0,-.009336680954429355,1);
+ assert(bank.scored&&timeline(bank).pots.some(p=>p.bank));
+ const saved=JSON.stringify(bank);
+ assert.equal(pick(bank,bank.next,{hard:true,run:3}),'nod');
+ assert.equal(pick(bank,bank.next,{hard:true}),undefined);
+ assert.equal(JSON.stringify(bank),saved);
+ const next=stroke([[0,-8,0],[1,9,0],[9,17,37]]);
+ assert.equal(pick(next,next.next),'chalk');
+ for(const i of [0,1]){
+  const end=stroke(nine,i);
+  assert.equal(end.next.winner,i);
+  assert.equal(pick(end,end.next,{hard:true}),i?'lift':'applaud')
+ }
+});
+test('the opponent’s own misses survive other turns, then reset on a successful shot',()=>{
+ const choose=sidelineSequence();
+ const play=(i,balls=lost)=>{
+  const shot=stroke(balls,i);
+  return choose(shot,shot.next)
+ };
+ assert.equal(play(1),undefined);
+ assert.equal(play(0),'smile');
+ assert.equal(play(1),'scratch');
+ assert.equal(play(1,[[0,-8,0],[1,9,0],[2,-21,24],[9,17,37]]),undefined);
+ assert.equal(play(1),undefined);
+ assert.equal(sidelineSequence()(stroke(lost,1),stroke(lost,1).next),undefined)
+});
+test('only committed offline strokes change the sideline, including P2 at a shared table',()=>{
+ const pick=sidelineSequence();
+ const base={turn:1,carom:true,shots:8,points:[1,1]},after={...base,shots:9,points:[1,2],winner:null};
+ const shot={base,byPlayer:true,world:true,scored:true};
+ for(const x of [{replay:true},{demo:true},{base:{...base,online:true}},{base:{...base,missionPocket:0}}]){
+  assert.equal(pick({...shot,...x},after,{run:4}),undefined)
+ }
+ assert.equal(pick(shot,base,{run:2}),undefined);
+ assert.equal(pick(shot,after,{comeback:true,run:2}),'board');
+ assert.equal(pick({...shot},after,{run:4}),'focus');
+ assert.equal(pick({...shot},after,{target:3}),'chalk');
+ assert.equal(pick({...shot},{...after,winner:'p2'}),'applaud');
+ assert.equal(pick({...shot},{...after,winner:'p1'}),'lift');
+ assert.equal(pick({...shot,scored:false},after,{rejected:true}),'relief')
+});
+test('idle gestures wait for a pause, ignore fine aim and angle wrap and restart after interruption',()=>{
+ const idle=observeAim();
+ for(let i=0;i<20;i++)assert(!idle(0,i*300,Math.PI*(i%2?1:-1)+.02*Math.sin(i),true));
+ assert(!idle(0,17999,Math.PI,true));
+ assert(!idle(0,18500,Math.PI,false));
+ assert.equal(idle(0,19000,Math.PI,true),'watch');
+ assert(!idle(0,30000,Math.PI,true));
+ assert.equal(idle(0,36100,Math.PI,true),'yawn');
+ assert(!idle(0,58000,Math.PI,true));
+ assert(!idle(null,59000,0,false));
+ for(let i=0;i<7;i++)assert(!idle(60000,60000+i*350,i%2?.5:0,false));
+ assert(!idle(60000,62500,0,true));
+ assert.equal(idle(60000,63000,0,true),'wait');
+ assert(!idle(60000,67000,0,true))
+});
+test('the six audience actions and eight player actions have independent, finite moving poses',()=>{
+ for(const kinds of [['drink','talk','rise','lean','clap','film'],['focus','nod','smile','scratch','board','chalk','applaud','lift']]){
+  const distinct=new Set();
+  for(const kind of kinds){
+   const poses=Array.from({length:41},(_,i)=>characterPose(kind,i/40));
+   assert(poses.every(p=>Object.values(p).flat().every(Number.isFinite)));
+   assert.notDeepEqual(poses[0],poses[18]);
+   distinct.add(JSON.stringify(poses))
+  }
+  assert.equal(distinct.size,kinds.length)
+ }
+});
+test('sideline stays silent when hidden or motion is reduced, and skips on the very next input',()=>{
+ for(const view of [{},{document:{hidden:true}},{document:{hidden:false},matchMedia:()=>({matches:true})}]){
+  playSeats({CanvasRenderingContext2D:class{},document:{hidden:true},...view},{role:'smile'})()
+ }
+ const listeners=new Map();
+ const canvas={style:{},dataset:{},setAttribute(){},isConnected:false,getContext:()=>({scale(){}}),remove(){this.isConnected=false}};
+ const view={CanvasRenderingContext2D:class{},innerWidth:411,innerHeight:726,performance:{now:()=>0},
+  document:{querySelector:()=>null,createElement:()=>canvas,body:{append(){canvas.isConnected=true}}},
+  addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k),
+  requestAnimationFrame:()=>17,cancelAnimationFrame:k=>assert.equal(k,17)};
+ for(const input of ['pointerdown','keydown','pagehide']){
+  const stop=playSeats(view,{role:'nod'});
+  assert(canvas.isConnected);assert(canvas.style.cssText.includes('pointer-events:none'));
+  listeners.get(input)();stop();assert(!canvas.isConnected);assert.equal(listeners.size,0)
+ }
+});
