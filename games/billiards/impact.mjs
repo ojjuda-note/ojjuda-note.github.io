@@ -18,7 +18,7 @@ export function impactBank(ctx){
  const buffers=new Map();
  return kind=>{
   if(!buffers.has(kind)){
-   const pcm=impactPCM(kind,ctx.sampleRate);
+   const pcm=Object.hasOwn(clips,kind)?impactPCM(kind,ctx.sampleRate):frictionPCM(kind,ctx.sampleRate);
    const buffer=ctx.createBuffer(1,pcm.length,ctx.sampleRate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
@@ -26,17 +26,216 @@ export function impactBank(ctx){
  }
 }
 
+// Two original strikes, five variations each, continuously interpolated
+// between touch, drive and break. Keep the impact frame and vary the tail.
+const tipRates=[0,.012,-.014,.005,-.007],tipBrightness=[1,.97,1.025,.99,1.015];
+function cueMix(p,index){
+ const n=index%5,second=index%2;
+ const drive=Math.min(1,p*2),hard=Math.max(0,p*2-1);
+ return {
+  key:second?'cue2':'cue',
+  cutoff:(1850+3600*drive+5800*hard)*tipBrightness[n],
+  rate:.963+.032*drive+.041*hard+tipRates[n],
+  level:(second?.556:.62)*p**.5,
+  decay:(.050+.059*drive+.050*hard)*tipBrightness[n],
+  delay:0
+ }
+}
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
+ if(type==='cue')return cueMix(energy,index);
+ // A cloth landing is a short, damped thud. Reuse the wood transient
+ // with a lower band and cut its tail so successive bounces stay distinct.
+ if(type==='land')return {
+  key:index%2?'rail2':'rail',cutoff:540+1100*strength,rate:.78+.13*strength,
+  level:.23*energy**.68,delay:0,decay:.036+.022*strength
+ };
  const hit=type==='hit',rail=type==='rail',pot=type==='pot';
  const choice=hit?(energy<.23?['hit4','hit']:['hit2','hit3']):[type,type+'2'];
- const gain=pot?.24+.13*strength:(rail?.102:hit?.57:.62)*energy**(rail?.64:.48);
+ const gain=pot?.24+.13*strength:(rail?.102:.57)*energy**(rail?.64:.48);
  return {
   key:choice[index%2],
-  cutoff:rail?1050+1400*strength:pot?5200+3200*strength:4400+10200*strength,
-  rate:(hit?1.015:rail?1.24:.97)+.038*strength+[0,.015,-.018,.006,-.007][index%5],
-  level:gain/Math.sqrt(1+.72*cluster),
-  delay:hit?[0,.003,.008,.014,.018,.026,.031,.039][Math.min(cluster,7)]:0
+  cutoff:rail?1250+1650*strength:pot?5200+3200*strength:
+   (3400+8700*strength)/(1+.095*cluster),
+  rate:(hit?1.015:rail?1.06:.97)+.038*strength+[0,.015,-.018,.006,-.007][index%5],
+  level:gain/Math.sqrt(1+1.15*cluster),
+  delay:hit?[0,.0015,.003,.0045,.006,.008,.010,.012][Math.min(cluster,7)]:0
+ }
+}
+
+// Two short, filtered reflections per table. No feedback loop or extra samples.
+export function roomBus(ctx,output){
+ if(!ctx.createDelay||!ctx.createStereoPanner)return null;
+ const send=ctx.createGain(),damp=ctx.createBiquadFilter();
+ damp.type='lowpass';damp.Q.value=-3;
+ send.connect(damp);
+ const taps=[-.58,.52].map(side=>{
+  const delay=ctx.createDelay(.08),pan=ctx.createStereoPanner(),gain=ctx.createGain();
+  pan.pan.value=side;
+  damp.connect(delay).connect(pan).connect(gain).connect(output);
+  return {delay,pan,gain}
+ });
+ let active='',disposed=false;
+ return {send,set(place){
+  if(disposed||active===place)return;
+  active=place;
+  const [left,right,level,hz]=place==='grand'?[.023,.038,.104,3150]:
+   place==='lake'?[.011,.027,.026,2450]:[.009,.016,.069,3600];
+  damp.frequency.value=hz;
+  taps.forEach(({delay,gain},i)=>{
+   delay.delayTime.value=i?right:left;
+   gain.gain.value=i?level*.68:level
+  })
+ },dispose(){
+  if(disposed)return;
+  disposed=true;
+  // Retire delay nodes, including reflections queued before mute.
+  for(const node of [send,damp,...taps.flatMap(t=>[t.delay,t.pan,t.gain])])node.disconnect();
+ }}
+}
+
+// Keep a cue slot and three pocket slots free even at the break.
+export function contactVoices(){
+ const live=new Set();
+ return {
+  admits(type){
+   return live.size<(type==='pot'?12:type==='cue'?9:8)
+  },
+  track(src,release){
+   live.add(src);
+   src.onended=()=>{if(live.delete(src))release()}
+  },
+  stop(){
+   for(const src of [...live]){
+    const done=src.onended;
+    try{src.stop()}catch{}
+    done();
+   }
+  }
+ }
+}
+
+// Distance relative to the centre of the cloth, in table units. Preserve
+// a clear attack on small speakers and avoid boosting near-field peaks.
+export function distanceMix(depth){
+ const far=Number.isFinite(depth)?Math.min(1,Math.max(0,(depth+50)/100)):.5;
+ return {level:1-.36*far,cutoff:1-.27*far}
+}
+
+// Small dry friction layers. Keep the original cue transient intact. These
+// are procedural effects, separate from the recorded contact samples.
+export function frictionPCM(kind,rate){
+ const [,name,variant]=/^(pull|chalk|slip)([0-4])$/.exec(kind);
+ const pull=name==='pull',slip=name==='slip';
+ const length=pull?.61:slip?.087:.037;
+ const pcm=new Float32Array(Math.ceil(rate*length));
+ let seed=9371+Number(variant)*751,low=0,mid=0;
+ const alpha=hz=>1-Math.exp(-2*Math.PI*hz/rate);
+ const a=alpha(pull?190:slip?1350:2300),b=alpha(pull?1560:slip?7800:6600);
+ for(let i=0;i<pcm.length;i++){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  const n=seed/2147483648-1,t=i/rate,u=i/(pcm.length-1);
+  low+=a*(n-low);mid+=b*(n-mid);
+  const bed=pull?.78+.14*Math.sin(12*Math.PI*u)+.08*Math.sin(32*Math.PI*u):
+   Math.exp(-4*u)*(slip?.64+.36*Math.cos(82*u+54*u*u):1);
+  const fade=Math.min(1,t*1400,(1-u)*(pull?160:12));
+  pcm[i]=(mid-low)*fade*bed*.72
+ }
+ return pcm
+}
+export function tipMix([side=0,top=0,lift=0],power,index){
+ const slip=lift>0&&lift<8&&top<-.90001;
+ const edge=Math.min(1,Math.hypot(side,top));
+ return {key:(slip?'slip':'chalk')+index%5,level:(slip?.32:.045+.095*edge)*Math.sqrt(power),
+  rate:1+.09*edge-.14*lift/75,delay:slip?.001:.009}
+}
+
+// One source per pull, with a bounded lifetime even if the pointer is lost.
+// The slider only previews sound briefly. Never sustain noise in a dialog.
+export function pullVoice(){
+ let current;
+ function stop(immediate=false){
+  if(!current)return;
+  const {ctx,gain,src}=current,t=ctx.currentTime;
+  current=null;
+  gain.gain.cancelScheduledValues(t);
+  if(immediate)gain.disconnect();else gain.gain.setTargetAtTime(0,t,.004);
+  try{src.stop(t+.025)}catch{}
+ }
+ return {stop,update(ctx,output,bank,p,brief=false){
+  if(!(p>.045)||!output||ctx?.state!=='running')return stop();
+  const t=ctx.currentTime;
+  if(!current){
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   src.buffer=bank('pull0');src.loop=true;
+   filter.type='bandpass';filter.Q.value=.75;gain.gain.value=0;
+   src.connect(filter).connect(gain).connect(output);
+   src.onended=()=>{
+    if(current?.src===src)current=null;
+    src.disconnect();filter.disconnect();gain.disconnect()
+   };
+   src.start(t);current={src,filter,gain,ctx}
+  }
+  const {src,filter,gain}=current;
+  const level=(.009+.085*p*p)*(brief?.7:1);
+  filter.frequency.setTargetAtTime(350+1800*p*p,t,.025);
+  src.playbackRate.setTargetAtTime(.75+.55*p,t,.02);
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(level,t,.015);
+  gain.gain.setTargetAtTime(0,t+(brief?.095:.45),brief?.032:.23);
+  src.stop(t+(brief?.32:2))
+ }}
+}
+
+// Separate the cue from the object balls so they can roll away from each
+// other. Share one energy budget and use only two voices even at the break.
+export function rollMix(a,b,world,cue,table){
+ const groups=[null,null];
+ if(!a||!b)return groups;
+ let total=0;
+ for(let j=0;j<a.length;j+=3){
+  const slot=j===cue*3?0:1;
+  if(!slot&&(a.height||b.height))continue;
+  if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
+  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
+  if(!Number.isFinite(v)||v<1.2)continue;
+  const w=v*v,group=groups[slot]??={x:0,z:0,w:0,peak:0};
+  group.x+=a[j]*w;group.z+=a[j+1]*w;group.w+=w;
+  group.peak=Math.max(group.peak,v);total+=w
+ }
+ return groups.map((g,index)=>{
+  if(!g)return null;
+  const x=g.x/g.w/(world?10:1)-(world?25:0),z=g.z/g.w/(world?10:1)-(world?50:0);
+  const distance=distanceMix(table.audioDepth?.(x,z));
+  return {pan:table.audioPan(x,z)*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*distance.cutoff,
+   rate:.82+.26*Math.min(1,g.peak/134),offset:index*.417,
+   level:.021*distance.level*Math.sqrt(g.w)/Math.max(125,Math.sqrt(total))}
+ })
+}
+
+export function clothVoice(audio,output,buffer,mix){
+ const src=audio.createBufferSource(),gain=audio.createGain();
+ src.buffer=buffer;src.loop=true;gain.gain.value=0;
+ const pan=audio.createStereoPanner?.(),cloth=audio.createBiquadFilter();
+ cloth.type='lowpass';cloth.Q.value=-3;cloth.frequency.value=mix.cutoff;
+ if(pan)pan.pan.value=mix.pan;
+ src.playbackRate.value=mix.rate;
+ src.connect(cloth).connect(gain);
+ if(pan)gain.connect(pan).connect(output);else gain.connect(output);
+ src.onended=()=>{src.disconnect();cloth.disconnect();gain.disconnect();pan?.disconnect()};
+ src.start(audio.currentTime,mix.offset);
+ return {
+  update(m,t){
+   pan?.pan.setTargetAtTime(m.pan,t,.052);
+   cloth.frequency.setTargetAtTime(m.cutoff,t,.055);
+   src.playbackRate.setTargetAtTime(m.rate,t,.06);
+   gain.gain.setTargetAtTime(m.level,t,.048)
+  },
+  stop(){
+   const t=audio.currentTime;
+   gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.012);
+   src.stop(t+.09)
+  }
  }
 }

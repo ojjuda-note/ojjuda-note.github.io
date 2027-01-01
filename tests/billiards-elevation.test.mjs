@@ -1,0 +1,91 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {shoot,rack,guideSegments} from '../games/billiards/physics.mjs';
+import {missionRack,missionCleared} from '../games/billiards/mission.mjs';
+const height=r=>Math.max(...r.frames.map(f=>f.height||0));
+test('flat stroke remains unchanged, low miscue lifts and settles',()=>{
+ const s=rack(9);
+ assert.deepEqual(shoot(s,0,.7,0,-.8),shoot(s,0,.7,0,-.8,0));
+ assert.equal(height(shoot(s,0,.7,0,-.8)),0);
+ assert.equal(height(shoot(s,0,.7,0,-1)),0);
+ const shot=shoot(s,0,.7,0,-1,1);
+ assert(height(shot)>0&&shot.events.some(e=>e.type==='land'));
+ assert.equal(shot.frames.at(-1).height,0)
+});
+test('jump clears a blocking ball that a level stroke hits',()=>{
+ const s=rack(9);s.balls=s.balls.slice(0,3);
+ Object.assign(s.balls[1],{x:0,z:5});Object.assign(s.balls[2],{x:0,z:-35});
+ const first=r=>r.events.find(e=>e.type==='hit')?.n;
+ assert.equal(first(shoot(s,0,1)),1);
+ const shot=shoot(s,0,1,0,0,45);
+ assert.equal(first(shot),s.balls[2].n);
+ assert.equal(guideSegments(s,0,[0,0,45],1).q.hit.n,first(shot))
+});
+test('opposite spin mirrors the airborne and curved approach in a mission',()=>{
+ const s=missionRack(0);
+ const a=shoot(s,0,.52,.8,0,55),b=shoot(s,0,.52,-.8,0,55);
+ assert(a.frames[30][0]>s.balls[0].x+.2);
+ for(let i=0;i<=30;i++){
+  assert(Math.abs(a.frames[i][0]+b.frames[i][0]-2*s.balls[0].x)<1e-6);
+  assert.equal(a.frames[i].height,b.frames[i].height)
+ }
+});
+test('flying beyond rails is a foul, never a mission clear',()=>{
+ const s=rack(9);s.balls[0].x=18;
+ const r=shoot(s,Math.PI/2,1,0,0,45);
+ assert(r.events.some(e=>e.type==='off'));assert(r.next.hand);assert(!r.next.balls[0].out);
+ assert(!missionCleared({events:[{type:'hit',n:1},{type:'pot',n:1},{type:'off'}]},0))
+});
+test('preview follows the shot until contact across power, elevation and spin',()=>{
+ const s=rack(9),snapshot=JSON.stringify(s);
+ for(const angle of [5,15,30,45,60,75])for(const p of [.05,.3,.65,.85,1])for(const side of [-1,-.5,0,.5,1]){
+  const preview=guideSegments(s,.18,[side,0,angle],p),r=shoot(s,.18,p,side,0,angle);
+  assert.equal(preview.kind,r.events.find(e=>e.type!=='land')?.type);
+  assert(r.frames.length<1442);
+  assert(r.frames.every(f=>f.every(Number.isFinite)&&Number.isFinite(f.height)&&f.height>=0));
+  for(const [i,pt] of preview.path.slice(0,-1).entries()){
+   assert.equal(pt.x,r.frames[i][0]);assert.equal(pt.z,r.frames[i][1]);assert.equal(pt.h,r.frames[i].height)
+  }
+ }
+ assert.equal(JSON.stringify(s),snapshot)
+});
+
+import {readFileSync} from 'node:fs';
+import {tableStroke} from '../games/billiards/physics.mjs';
+const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+const start=html.indexOf('var uh=500');
+const {init,sim,judge}=Function(html.slice(start,html.indexOf('var H0={}',start))+';return {init:nn,sim:ta,judge:ea}')();
+for(const mode of ['pool8','carom3','carom4'])test(mode+' local lift, mirrored cue selection and online isolation',()=>{
+ for(const turn of ['p1','p2']){
+  const state=init(mode);state.turn=turn;
+  const shot={dx:0,dy:-1,v:1080,side:.6,top:0};
+  const flight=()=>tableStroke(.6,.6,0,50);
+  const r=sim(state,shot,true,false,flight());
+  assert(height(r)>0);assert(r.events.some(e=>e.t==='land'));
+  assert(r.frames.every(f=>f.every(Number.isFinite)&&f.height>=0));
+  assert.deepEqual(sim(state,shot,true,true,flight()),sim(state,shot,true,true));
+  assert.deepEqual(sim(state,shot,true,false,tableStroke(.6,0,-1,0)),sim(state,shot));
+  const escape=sim(state,{...shot,dx:1,dy:0,v:2240},true,false,tableStroke(1,0,0,45));
+  assert(escape.events.some(e=>e.t==='off'));
+  const result=judge(state,escape);assert(result.foul);assert.notEqual(result.st.turn,turn);
+  if(mode!=='pool8')assert(result.st.balls.every(b=>b.on))
+ }
+});
+
+import {contactMix,impactPCM} from '../games/billiards/impact.mjs';
+test('landings use a short filtered transient with weaker subsequent bounces',()=>{
+ const a=contactMix('land',84,0),b=contactMix('land',35,1);
+ assert(a.level>b.level&&a.cutoff>b.cutoff&&a.cutoff<contactMix('rail',84,0).cutoff);
+ for(const m of [a,b]){
+  assert(m.decay<.06&&m.delay===0);
+  assert(impactPCM(m.key,48000).length>m.decay*m.rate*48000)
+ }
+});
+
+test('slow glancing shot cannot settle behind the side cushion',()=>{
+ const s=init('pool8'),j=7,p=.1+.9*j/22,side=Math.sin(j*.9),top=Math.cos(j*.9);
+ const shot={dx:Math.sin(j*.174),dy:-Math.cos(j*.174),side,top,v:Math.round(40+800*p+1400*p*p)};
+ const result=sim(s,shot,true,false,tableStroke(p,side,top,8));
+ assert(result.balls.every(b=>!b.on||b.x>=0&&b.x<=500&&b.y>=0&&b.y<=1000));
+ assert.deepEqual(sim(s,shot,true,true,tableStroke(p,side,top,8)),sim(s,shot,true,true))
+});

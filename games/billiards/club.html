@@ -23,6 +23,8 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #disc{width:156px;height:156px;position:relative;margin:18px auto;border-radius:50%;background:ivory;outline:1px solid #9da5ae;outline-offset:-27px}
 #disc i{width:22px;height:22px}
+#liftControl:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;color:#ffdea0}#liftControl input,#liftTip{grid-column:1/-1;width:100%;margin:0}#liftControl input{touch-action:none;min-height:34px;accent-color:#e5bc70}#liftTip{font-size:14px;color:#e2eceb}#english{overflow-y:auto}#english:has(#liftControl:not([hidden]))>p:first-of-type{display:none}
+@media(max-height:440px){#english:has(#liftControl:not([hidden])) #disc{float:left;margin:8px 18px 0 4px}#liftControl:not([hidden]){display:block}#liftTip{display:none}#english .row{clear:both;margin:0}#english:has(#liftControl:not([hidden])){padding-block:3px}#english #spinValue{margin:0}#english:has(#liftControl:not([hidden])) #disc{width:66px;height:66px}}
 #english #spinValue{margin:4px 0;font-variant-numeric:tabular-nums}
 @media(max-height:540px){#english{padding:12px}#english #disc{width:112px;height:112px;margin:10px auto}#english h2,#english p{margin:4px 0}}
 @media(max-height:340px){#english{padding:8px}#english #disc{width:76px;height:76px;margin:4px auto;outline-offset:-13px}#english h2,#english p{margin:2px 0}}
@@ -133,12 +135,41 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 .touring #right:before{display:inline-block;width:26px;aspect-ratio:1;vertical-align:middle;border-radius:50%;margin:0 4px 0 0;box-shadow:0 0 0 1px #ffe2a2}
 .touring #guide{white-space:pre-line;word-break:keep-all}.touring #rule{font-size:13px}.touring #results{color:#ffe4a3;text-align:center;font-size:14px}
 @media(max-width:360px),(max-height:540px){.touring #right:before{width:18px}}
+#power.maximum i{background:linear-gradient(115deg,#5fafff,#b2fcff 42%,#efffff 50%,#69dafa 58%,#8599ff);background-size:180% 100%;animation:flow 1.25s linear infinite alternate}
+#power.maximum,#precision.maximum{box-shadow:0 0 15px #57cfff85,inset 0 0 0 2px #bcfaff}
+#precision.maximum #strengthValue{color:#a9f7ff}
+#precision.maximum input{accent-color:#72dffa}
+@keyframes flow{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:no-preference){
+ #crowd[data-mood=sigh] i{animation:fanSigh .82s ease both}
+ #crowd[data-mood=rise] i{animation:fanRise .34s ease-in-out 4 alternate}
+ #crowd[data-mood] i:nth-child(2){animation-delay:.11s}
+ #crowd[data-mood] i:nth-child(3){animation-delay:.21s}
+ @keyframes fanSigh{to{transform:translateY(4px) rotate(-13deg)}}
+ @keyframes fanRise{to{transform:translateY(-8px) rotate(9deg)}}
+}
+#crowd[data-mood=sigh] i:after{height:3px;top:17px;background:#68382d;box-shadow:none}
+#runBadge{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 60px));left:50%;translate:-50% 0;padding:4px 12px;white-space:nowrap;border-radius:16px;pointer-events:none;background:#102733e8;color:#94edff;font-size:13px}
+#runBadge[data-tier="3"],#runBadge[data-tier="5"]{color:#ffda80;box-shadow:0 0 10px #ffb12a66}
+#runBadge[data-tier="7"],#runBadge[data-tier="10"]{color:#fff1bf;box-shadow:0 0 14px #f5a53dbd;border:1px solid #ffe59a}
+#runBadge[data-comeback]{color:#fff0bd;border:1px solid #efbe64;background:linear-gradient(110deg,#2c220f,#704216);box-shadow:0 3px 14px #26170850}
+body:has(#crowd:not([hidden])) #runBadge,body.cinematic #runBadge{display:none}
+@media(max-height:540px) and (orientation:landscape){#runBadge{top:5px}}
+body:has(canvas[data-billiard="miss"]) #panel>b:first-child{visibility:hidden}
+#lightBand{position:fixed;inset:0 0 auto;height:min(12vh,94px);overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ body.venueFx:not(.cinematic):not(:has(dialog[open])) #lightBand:before{content:"";position:absolute;inset:0 auto 0 0;width:30%;background:radial-gradient(ellipse at top,#8ac9ff40,transparent 70%);animation:driftLight 16s linear infinite}
+ body[data-hall=lake] #lightBand{filter:hue-rotate(-36deg)}
+ body[data-hall=lake] #lightBand:before{animation-direction:alternate!important;animation-duration:9s!important}
+ body[data-hall=grand] #lightBand:before{background:linear-gradient(115deg,transparent 30%,#ffd88255,transparent 67%)!important;animation-duration:6s!important}
+}
+@keyframes driftLight{from{transform:translateX(-105%)}to{transform:translateX(340%)}}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
 <img id="arenaArt" hidden alt="" decoding="async"><img id="skyArt" hidden alt="" decoding="async" src="./seoul-night.webp?v=1">
 <canvas id="view" aria-label="3D 당구대"></canvas>
-<aside id="crowd" hidden role="status"><div class="fans" aria-hidden="true"><i></i><i></i><i></i></div><span></span></aside>
+<div id="lightBand" aria-hidden="true"></div><div id="runBadge" role="status" hidden></div><aside id="crowd" hidden role="status"><div class="fans" aria-hidden="true"><i></i><i></i><i></i></div><span></span></aside>
 <header><button id="leave" aria-label="나가기" style="font-size:23px">‹</button><div id="score"><span id="left"></span><b id="rule">서울</b><span id="right"></span></div><button id="menu" aria-label="경기 메뉴">•••</button></header>
 <footer><div id="statusRow"><button hidden id="tip" aria-label="쫑이 훈수 듣기"><svg class="pal" viewBox="0 0 64 64" aria-hidden="true">
 <g stroke="#172132" stroke-width="3" stroke-linejoin="round">
@@ -160,14 +191,15 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <div class="row"><button id="ignore">직접 칠게</button><button id="follow" class="gold">그대로 치기</button></div></dialog>
 <dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p><section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
+<button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
 <button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
 <div class="row"><button id="trail" hidden aria-pressed="false">지난 경로 보기</button><button id="rumble" hidden aria-pressed="false">진동 켜기</button></div>
 <div class="row"><button hidden id="heckle">훈수 켜짐</button><button id="flair" aria-pressed="true">특수 효과 켜짐</button></div>
-<button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option></select><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
+<button id="myShot" hidden>내 최고 기록 보기</button><button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option></select><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
 <div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
-<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
+<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
 <dialog id="precision" aria-labelledby="precisionTitle"><h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p><label for="strength">샷의 힘 <output id="strengthValue" for="strength">30%</output></label><input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30"><div class="scale"><span>섬세하게</span><span>강하게</span></div><div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
@@ -182,6 +214,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d29').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d58').catch(e=>{console.error(e);failed()})
 </script></html>
 

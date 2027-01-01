@@ -62,3 +62,49 @@ test('rack hits spread out and decay, while quiet drops remain audible',()=>{
  }
  assert(contactMix('pot',2,0).level>contactMix('rail',155,0).level)
 });
+
+test('first contact stays immediate and rack chatter softens within 12 ms',()=>{
+ const first=contactMix('hit',140,0);
+ assert.equal(first.delay,0);
+ for(let n=1;n<8;n++){
+  const next=contactMix('hit',140,n,n);
+  assert(next.cutoff<first.cutoff&&next.level<first.level&&next.delay<=.012)
+ }
+});
+import {rollMix} from '../games/billiards/impact.mjs';
+test('cue and target diverge in stereo with bounded energy, including the second carom player',()=>{
+ const table={audioPan:x=>x/25,audioDepth:(x,z)=>z};
+ const a=[-20,5,0,20,-20,0],b=[-22,5,0,22,-20,0];
+ const pair=rollMix(a,b,false,0,table),[left,right]=pair;
+ assert(left.pan<-.6&&right.pan>.6);assert.notEqual(left.offset,right.offset);
+ assert(right.level>left.level&&right.cutoff>left.cutoff);
+ assert(Math.hypot(left.level,right.level)<=.021);
+ const world=f=>f.map((x,i)=>i%3===2?+!x:(x+(i%3?50:25))*10);
+ assert.deepEqual(rollMix(world(a),world(b),true,0,table),pair);
+ assert.equal(rollMix(a,b,false,1,table)[0].pan,right.pan);
+ assert.deepEqual(rollMix(a,a,false,0,table),[null,null]);
+ assert.deepEqual(rollMix(a,null,false,0,table),[null,null]);
+ b.height=.3;assert.equal(rollMix(a,b,false,0,table)[0],null);
+ assert(rollMix(a,b,false,0,table)[1]);
+ b[5]=1;assert.deepEqual(rollMix(a,b,false,0,table),[null,null])
+});
+
+test('cue force shapes attack and decay without clipping or shifting onset',()=>{
+ const keys=new Set(),profiles=new Set();
+ for(let i=0;i<10;i++){
+  let last={cutoff:0,level:0,decay:0,rate:0};
+  for(let p=5;p<=100;p++){
+   const m=contactMix('cue',155*p/100,i);
+   assert.equal(m.delay,0);
+   assert(m.cutoff>last.cutoff&&m.level>last.level&&m.rate>last.rate&&m.decay>last.decay);
+   assert(m.level<=.62&&m.decay<=.165&&m.rate<1.06);
+   keys.add(m.key);
+   if([12,55,100].includes(p))profiles.add([m.cutoff,m.rate,m.decay].join('/'));
+   last=m
+  }
+  assert.deepEqual(last,contactMix('cue',310,i));
+  assert.notEqual(last.key,contactMix('cue',155,i+1).key)
+ }
+ assert.equal(keys.size,2);
+ assert.equal(profiles.size,15)
+});

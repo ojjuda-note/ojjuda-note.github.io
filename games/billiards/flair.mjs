@@ -1,6 +1,55 @@
-import {holes} from './physics.mjs?v=3d27';
+import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const cache=new WeakMap();
+// Interpolate adjacent frames and use the pre-impact velocity. Embedded events address slots
+// and 600 Hz ticks. Standalone events address painted numbers and seconds.
+export function contactPoint(base,frames,e,world=false){
+ const t=world?e.s/10:e.t*60,raw=world?e.t:e.type;
+ const kind=raw==='cush'?'rail':raw==='pocket'?'pot':raw;
+ const slot=n=>world?n:base.balls.findIndex(b=>b.n===n);
+ const b=slot(world?e.b:e.n),a=kind==='hit'?slot(world?e.a:e.from):b;
+ if(!Number.isFinite(t)||t<0||!(a>=0&&b>=0)||!frames.length)return;
+ const i=Math.min(frames.length-1,Math.floor(t)),f=frames[i],g=frames[i+1]||f;
+ const sample=j=>(f[j]+(g[j]-f[j])*(t-i))*(world?.1:1);
+ const ax=sample(3*a),az=sample(3*a+1),bx=sample(3*b),bz=sample(3*b+1);
+ if(!Number.isFinite(ax+az+bx+bz))return;
+ let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
+ const speed=e.v/(world?10:1),energy=clamp((speed||0)/160);
+ let angle=0,cut=0;
+ if(kind==='hit'){
+  angle=Math.atan2(bz-az,bx-ax);
+  // Measure approach before the bounce, never across the impact frame.
+  const end=Math.max(0,Math.ceil(t)-1),prev=frames[Math.max(0,end-1)],last=frames[end];
+  const dx=last?prev[3*b]-prev[3*a]-last[3*b]+last[3*a]:0;
+  const dz=last?prev[3*b+1]-prev[3*a+1]-last[3*b+1]+last[3*a+1]:0;
+  cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
+ }else if(kind==='rail'){
+  // Project onto the actual rubber, including the short jaws of pool pockets.
+  const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
+  if(vertical){
+   x=Math.sign(x)*25;angle=x>0?Math.PI:0;
+   if(!base.carom)z=Math.sign(z||1)*Math.max(2.6,Math.min(47.4,Math.abs(z)))
+  }else{
+   z=Math.sign(z)*50;angle=z>0?-Math.PI/2:Math.PI/2;
+   if(!base.carom)x=Math.max(-22.3,Math.min(22.3,x))
+  }
+ }
+ return {kind,t,x,z,angle,cut,energy}
+}
+
+// Keep the newest contacts on screen without extending the shot clock.
+export function visibleContacts(marks,t){
+ const out=[];
+ for(let i=marks.length-1;i>=0&&out.length<4;i--){
+  const mark=marks[i],age=t-mark.t;
+  if(age<0)continue;
+  if(age>=24)break;
+  const q=age/mark.life;
+  if(q<1)out.push({...mark,q})
+ }
+ return out
+}
+
 // All time values here are 60 Hz playback frames. Never modify the solver tape.
 export function timeline(shot){
  const {frames,base,events=[],world}=shot;
@@ -13,18 +62,29 @@ export function timeline(shot){
   const f=frames[Math.max(0,Math.min(frames.length-1,i))];
   return world?[f[j]/10-25,f[j+1]/10-50]:[f[j],f[j+1]]
  };
+ const marks=[];
+ let cushions=0;
  let end=frames.length,previous=-10;
  for(const e of events){
   const t=world?e.s/10:e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
   if(!Number.isFinite(t))continue;
   if(kind==='rail'||kind==='cush')rails.add(n);
+  let mark;
+  if(kind==='rail'||kind==='cush'||kind==='hit'||kind==='land'){
+   mark=contactPoint(base,frames,e,world);
+   if(mark){
+    const rail=mark.kind==='rail';
+    if(rail&&base.carom&&e.b===(base.cue||0))cushions++;
+    const third=rail&&base.carom&&base.balls.length===3&&e.b===(base.cue||0)&&cushions===3;
+    if(mark.energy>.04||third)marks.push({...mark,third,life:third?24:rail?16:kind==='land'?13:9})
+   }
+  }
   if(kind==='hit'){
    const a=world?number(e.a):e.from,v=world?e.v/10:e.v;
-   contacts.push({a,n,t,v,rails:rails.size});
+   contacts.push({a,n,t,v,rails:rails.size,mark});
    if(a===0||n===0)struck.add(a||n);
    if(v>=85&&t-previous>=5){
-    const [x,z]=at(a,Math.round(t)),[u,w]=at(n,Math.round(t));
-    sparks.push({t,x:(x+u)/2,z:(z+w)/2,energy:Math.min(1,v/160)});
+    if(mark)sparks.push(mark);
     previous=t
    }
   }
@@ -49,7 +109,10 @@ export function timeline(shot){
   targets.add(h.a===cue?h.n:h.a);
   return targets.size===2
  });
- const pot=pots.find(p=>!p.n)??pots.findLast(p=>p.n),hit=scoreHit||contacts.findLast(h=>!pot||h.t<=pot.t&&(h.a===pot.n||h.n===pot.n));
+ // The replay, audience and live close-up must agree on the deciding pot.
+ // Keep later drops on the full tape and always give a scratch priority.
+ const pot=pots.find(p=>!p.n)??pots.find(p=>p.n===shot.winning)??pots.findLast(p=>p.n);
+ const hit=scoreHit||contacts.findLast(h=>!pot||h.t<=pot.t&&(h.a===pot.n||h.n===pot.n));
  // Select at most one accent, once per live shot. Replays use this same decision.
  let reel=null,accent='';
  const roll=shot.lottery??1;
@@ -67,10 +130,13 @@ export function timeline(shot){
     accent=roll<.12?'fire':roll<.22?'spark':roll<.32?(base.balls.length===3?'lightning':'rings'):'crowd';
     end=Math.max(end,Math.ceil(t+26));
     if(accent==='spark'){
-     const [a,b]=at(hit.a,Math.round(t)),[c,d]=at(hit.n,Math.round(t));
-     sparks.length=0;sparks.push({x:(a+c)/2,z:(b+d)/2,t,energy:1})
+     sparks.length=0;
+     if(hit.mark)sparks.push({...hit.mark,energy:1})
     }
    }
+  }else if(shot.winning){
+   // Leave the deciding ball unobstructed even if a second ball drops later.
+   accent=''
   }else if(pot&&!n){
    if(roll<.28)accent='void'
   }else if(pot){
@@ -94,10 +160,11 @@ export function timeline(shot){
   reel={begin,finish,n,t,x,z,bearing:Math.atan2(x-u,z-w),title:accent==='crowd'?title:''}
  }
  if(accent==='spark')sparks.splice(1);else sparks.length=0;
- const data={pots,sparks,end,reel,accent,frames,world,cue,targets:[...targets]};cache.set(frames,data);return data
+ const data={marks,pots,sparks,end,reel,accent,frames,world,cue,targets:[...targets]};cache.set(frames,data);return data
 }
 export function decorate(state,data,t,arcade,reduced){
  const particles=[],flares=[];
+ state.marks=arcade&&!reduced&&data.marks?.length?visibleContacts(data.marks,t):[];
  for(const p of data.pots){
   const age=t-p.t;
   if(age<0||age>Math.max(p.duration+18,p.length))continue;
@@ -135,7 +202,7 @@ export function decorate(state,data,t,arcade,reduced){
  if(arcade&&!reduced)for(const e of data.sparks){
   const q=(t-e.t)/14;
   if(q>=0&&q<1){
-   if(q<.55)flares.push({x:e.x,z:e.z,q:q/.55});
+   if(q<.55)flares.push({x:e.x,z:e.z,q:q/.55,energy:e.energy});
    spray(particles,e.x,e.z,q,0,e.energy)
   }
  }
@@ -241,4 +308,53 @@ function trail(state,shot,t,ball,index,bolt,scale){
   }
   x=a;z=b
  }
+}
+
+// Select one shallow pocket entry or the game ball. Keep the original
+// event timestamp and fade to the player's camera before control returns.
+export function pocketView(data,t,winning=false){
+ const p=typeof winning==='number'?data.pots.find(p=>p.n===winning):data.pots.at(-1);
+ if(!p||p.trick||(!winning&&Math.abs(p.turn)<2.25))return;
+ const age=t-p.t,span=p.duration;
+ const q=clamp(Math.min((age+14)/16,(span-age)/Math.max(6,span*.36)));
+ if(q<=0)return;
+ return {x:p.cx*.94,z:p.cz*.97,blend:q*q*(3-2*q),distance:winning?8:10,pocket:true}
+}
+
+// Search the recorded cue path, including sub-frame minima at break speed.
+// Ignore contacts, jumps over the object and balls already resting together.
+export function closePass({base,frames,events=[],world=false}){
+ const ci=base.cue||0,k=ci*3,scale=world?.1:1,D=world?2.2:2.24;
+ let best=null;
+ for(let i=1;i<frames.length;i++){
+  const a=frames[i-1],b=frames[i];
+  if(world?!b[k+2]:b[k+2])break;
+  if((a.height||0)>.12||(b.height||0)>.12)continue;
+  const vx=(b[k]-a[k])*scale,vz=(b[k+1]-a[k+1])*scale;
+  if(vx*vx+vz*vz<.01)continue;
+  for(let j=0;j<a.length;j+=3){
+   if(j===k||(world?!a[j+2]||!b[j+2]:a[j+2]||b[j+2]))continue;
+   const x=(a[k]-a[j])*scale,z=(a[k+1]-a[j+1])*scale;
+   if(Math.abs(x)>11||Math.abs(z)>11)continue;
+   const dx=vx-(b[j]-a[j])*scale,dz=vz-(b[j+1]-a[j+1])*scale;
+   const u=-(x*dx+z*dz)/(dx*dx+dz*dz);
+   if(!(u>=0&&u<1))continue;
+   const gap=Math.hypot(x+u*dx,z+u*dz)-D,t=i-1+u;
+   if(gap<.018||gap>.38||gap>=(best?.gap??Infinity)||t<4||t>frames.length-5)continue;
+   const id=world?j/3:base.balls[j/3].n,cue=world?ci:base.balls[ci].n;
+   if(events.some(e=>world?e.t==='hit'&&Math.abs(e.s/10-t)<5&&
+    ((e.a===cue&&e.b===id)||(e.a===id&&e.b===cue)):
+    e.type==='hit'&&Math.abs(e.t*60-t)<5&&
+    ((e.from===cue&&e.n===id)||(e.from===id&&e.n===cue))))continue;
+   best={t,gap,ci,other:j/3}
+  }
+ }
+ return best
+}
+// One pass per stroke, 4x slow for 8 frames. Audio, animation and the
+// event cursor all consume the same monotonic time. Never alter the tape.
+export function passTime(t,pass){
+ if(!pass)return t;
+ const begin=pass.t-4;
+ return t<=begin?t:t<begin+32?begin+(t-begin)/4:t-24
 }

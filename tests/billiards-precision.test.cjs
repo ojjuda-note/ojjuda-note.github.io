@@ -14,7 +14,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  let shown,vibes=[];w.navigator.vibrate=n=>vibes.push(n);
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.impacts=[];
- Object.assign(w,await import('../games/billiards/flair.mjs'));
+ Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
  w.eval(read('club.mjs').replace('function sound(type,v,ball){','function sound(type,v,ball){window.impacts.push(type);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -24,7 +24,13 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.match(el('spinValue').textContent,/오른쪽 100%/);
  el('reset').click();assert.equal(el('spinValue').textContent,'좌우 중앙 · 상하 중앙');
  el('ok').click();assert(!el('english').open);
- const event=y=>({pointerId:1,x:50,y});
+ const event=y=>({button:0,pointerId:1,x:50,y});
+ power.onpointerdown({...event(90),button:2});power.onpointerup({...event(90),button:2});assert(!el('precision').open);
+ power.onpointerdown(event(90));power.onpointermove(event(12));
+ const charged=power.querySelector('i').style.transform;assert.notEqual(charged,'scaleX(0)');
+ power.onlostpointercapture({pointerId:9});assert.equal(power.querySelector('i').style.transform,charged);
+ power.onpointercancel({pointerId:1});assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
+ power.onpointerup(event(12));assert(!el('precision').open&&!power.disabled);
  const key=(key,code)=>w.document.body.dispatchEvent(new w.KeyboardEvent('keydown',{key,code,bubbles:true}));
  power.onpointerdown(event(90));power.onpointermove(event(12));
  key(' ','Space');power.click();assert(!el('precision').open);
@@ -43,7 +49,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.doesNotMatch(el('strengthHint').textContent,/닿기 어려워요/);
  assert.equal(el('strength').getAttribute('aria-valuetext'),'25%');
  assert.equal(el('strengthValue').textContent,'25%');
- el('precisionShoot').click();step(15);assert(power.disabled);
+ el('precisionShoot').click();step(15);assert(power.disabled);assert.deepEqual(vibes,[]);
  for(let i=0;i<20;i++)step(200+i*16);
  step(25000);assert.deepEqual(w.impacts,['cue','hit','pot']);assert.equal(el('title').textContent,'미션 성공!');
  el('replay').click();step(25001);assert(!el('seek').hidden);
@@ -89,7 +95,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
  assert.deepEqual(vibes,[9]);
  const prior=w.localStorage.getItem('ojjuda.billiards.mission.v1.best');
- el('demo').click();step(58020);assert.match(el('msg').textContent,/시범/);
+ el('demo').click();step(58020);assert.equal(shown.chalk.power,.25);assert.match(el('msg').textContent,/시범/);
  el('stopReplay').click();step(58040);assert(el('panel').open);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1.best'),prior);
  el('demo').click();step(58050);step(90000);assert(el('panel').open);

@@ -1,9 +1,27 @@
+import {cueFX,tipPoint} from './cue-fx.mjs?v=3';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d27';
+import {R,holes,guideSegments} from './physics.mjs?v=3d31';
+let guideCache;
+function previewGuide(s,a,contact,p){
+ if(!contact?.[2]||s.online)return guideSegments(s,a,contact,p);
+ const key=[a,p,...contact,s.cue,s.kind,s.embedded,...s.balls.flatMap(b=>[b.n,b.x,b.z,b.out,b.potted,b.dead])].join('|');
+ if(guideCache?.state===s&&guideCache.key===key&&guideCache.preview===s.preview)return guideCache.value;
+ const value=guideSegments(s,a,contact,p);
+ guideCache={state:s,key,value,preview:s.preview};
+ return value
+}
 const tau=Math.PI*2,V=T.Vector3;
+// Contact shadow widens and fades as a ball separates from the cloth.
+// Shared by both renderers; parameters are visual, not adjudication physics.
+export function ballShadow(height=0,drop=0){
+ const h=Number.isFinite(height)?Math.max(0,Math.min(8,height)):0;
+ const d=Number.isFinite(drop)?Math.max(0,Math.min(1,drop)):0;
+ return {x:.09+.14*h,z:.07+.1*h,scale:(1-.72*d)*(1+.12*h),
+  opacity:(1-.9*d)/(1+.65*h+.1*h*h),visible:d<.24};
+}
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;m.anisotropy=anisotropy;return m;
@@ -111,6 +129,79 @@ function felt(g,w,h,carom){
  g.fillStyle='#ffffff29';if(!carom)g.fillRect(0,h*.75,w,1);
  g.textAlign='center';g.font='bold 28px Georgia';g.fillStyle='#00142a44';g.fillText('O J J U D A',w/2,h*.58);
  g.font='14px Georgia';g.fillText('B I L L I A R D S    C L U B',w/2,h*.6);
+}
+// Shared table-space strokes. One instanced draw in 3D, matching paths
+// in the lightweight canvas. Coordinates depend on replay time only.
+export function paintContacts(marks,stroke,low=false){
+ const count=Math.min(marks.length,low?2:4);
+ for(let j=0;j<count;j++){
+  const {kind,x,z,angle,cut,energy,q,third}=marks[j];
+  const strength=Math.sqrt(energy),fade=(1-q)**1.5*(.34+.66*strength)/(1+j*.33);
+  const spread=q*(2-q),warm=0xffdf98,cool=0x85efff;
+  const cs=Math.cos(angle),sn=Math.sin(angle);
+  if(kind==='rail'){
+   // A narrow compression band along the rail and a soft returning edge.
+   const reach=.58+strength*1.34+spread*1.6,depth=Math.sin(Math.PI*q)*(.07+.28*strength);
+   const color=third?warm:cool;
+   stroke(x,z,1.51,angle+Math.PI/2,2*reach,.17+depth,color,third?1-q:fade);
+   if(!low)for(const sign of [-1,1]){
+    const d=sign*reach*.61,dist=.08+spread*(.45+strength);
+    stroke(x+cs*dist-sn*d,z+sn*dist+cs*d,.12,angle+Math.PI/2-sign*.24,
+      reach,.14,color,fade*.64)
+   }
+  }else if(kind==='land'){
+   const n=low?6:12;
+   for(let k=0;k<n;k++){
+    const a=k*2.4,d=1+(.4+strength*2.7)*spread*(.5+k%4*.17);
+    stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,.22+q*(1-q)*(1+k%3)*strength,
+     a,.14+.36*strength,.13,0xd4eeff,fade)
+   }
+  }else{
+   // Light contacts stay pin-sized. Head-on impacts send out two arcs.
+   // On a cut the streaks follow the incoming tangent.
+   const radius=.19+.4*strength;
+   stroke(x,z,1.34,angle+Math.PI/2,radius*2,radius,0xfff9de,fade);
+   if(energy<.13)continue;
+   if(Math.abs(cut)>.52){
+    const n=low?2:5;
+    for(let k=0;k<n;k++){
+     const a=angle+Math.sign(cut)*(Math.PI/2+(k-(n-1)/2)*.19);
+     const d=.34+spread*(1.15+strength*(1+k%3));
+     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,1.39+q*.3,a,.38+strength*.63,.12,warm,fade)
+    }
+   }else{
+    const n=low?5:9,r=.75+spread*(1.26+2.35*strength);
+    for(const side of [0,Math.PI])for(let k=0;k<n;k++){
+     const u=(k+.5)/n-.5,a=angle+side+1.7*u;
+     stroke(x+r*Math.cos(a),z+r*Math.sin(a),1.22,a+Math.PI/2,r*1.81/n,
+       .12+.11*strength,cool,fade*(1-2.8*u*u))
+    }
+   }
+  }
+ }
+}
+function contactRenderer(scene){
+ let batch;
+ const stamp=new T.Object3D(),color=new T.Color();
+ function stroke(x,z,y,a,len,w,tint,alpha){
+  if(alpha<.025||batch.count>=80)return;
+  stamp.position.set(x,y,z);stamp.rotation.set(-Math.PI/2,0,-a);
+  stamp.scale.set(len,w,1);stamp.updateMatrix();
+  batch.setMatrixAt(batch.count,stamp.matrix);
+  batch.setColorAt(batch.count++,color.setHex(tint).multiplyScalar(alpha))
+ }
+ return (marks,low)=>{
+  if(!marks?.length){if(batch)batch.visible=false;return}
+  if(!batch){
+   batch=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
+    transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending
+   }),80);
+   batch.frustumCulled=false;scene.add(batch)
+  }
+  batch.count=0;paintContacts(marks,stroke,low);
+  batch.visible=batch.count>0;
+  if(batch.visible)batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true
+ }
 }
 function tint(p){
  if(!p.n)return ['#fff8d7','#ffc333','#ff6b18','#74faff','#9faaff'][p.light];
@@ -435,11 +526,11 @@ export function build(canvas,carom){
   renderer.render(scene,broadcast)
  }
  const broadcast=new T.PerspectiveCamera(39,1,.15,800);
- const flashes=[];
+ const flashes=[],contacts=contactRenderer(scene);
  let halo,plume;
  function glow(points=[]){
   flashes.forEach(m=>m.visible=false);
-  points.forEach(({x,z,q,ember,cold},i)=>{
+  points.forEach(({x,z,q,ember,cold,energy},i)=>{
    if(!flashes[i]){
     halo??=texture(96,96,g=>{
      const f=g.createRadialGradient(48,48,0,48,48,48);
@@ -461,7 +552,13 @@ export function build(canvas,carom){
     return
    }
    m.material.map=halo;m.material.color.set(0xffffff);m.position.set(x,1.8,z);
-   m.scale.setScalar(5+q*8);m.material.opacity=.9*(1-q)
+   if(energy){
+    // Keep both ball silhouettes visible after the short contact glint.
+    m.scale.setScalar((2.8+4.2*q)*energy);
+    m.material.opacity=(.42+.48*energy)*(1-q)**2
+   }else{
+    m.scale.setScalar(5+q*8);m.material.opacity=.9*(1-q)
+   }
   })
  }
  const tongues=[];
@@ -513,7 +610,11 @@ export function build(canvas,carom){
    color:carom?[0xfffff0,0xffbc00,0xda1521,0xda1521][n]:n?0xffffff:0xfffff0,
    roughness:.225,metalness:0
   });
+  const lift={value:0};
+  finish.userData.lift=lift;
   finish.onBeforeCompile=shader=>{
+   shader.uniforms.ballLift=lift;
+   shader.fragmentShader='uniform float ballLift;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 eye=normalize(vViewPosition);
     // Overhead fixtures stay over the table as the camera orbits.
@@ -524,12 +625,13 @@ export function build(canvas,carom){
     float sky=smoothstep(.04,.48,reflected.y);
     vec3 worldNormal=inverseTransformDirection(normal,viewMatrix);
     float floorLight=smoothstep(.04,.92,-worldNormal.y);
-    float contact=1.-.58*smoothstep(.69,1.,-worldNormal.y);
+    float groundProximity=1./(1.+ballLift*1.8);
+    float contact=1.-.58*groundProximity*smoothstep(.69,1.,-worldNormal.y);
     float strip=(1.-smoothstep(.012,.048,abs(reflected.y-.43)))
                 *(1.-smoothstep(.38,.53,abs(reflected.x)))*max(0.,reflected.z);
     float sideWindow=pow(max(0.,dot(reflected,normalize(vec3(-.9,.27,-.45)))),38.);
     outgoingLight*=(.71+.29*sky)*contact;
-    outgoingLight+=vec3(.035,.109,.11)*floorLight*contact;
+    outgoingLight+=vec3(.035,.109,.11)*floorLight*contact*(.38+.62*groundProximity);
     outgoingLight+=vec3(.82,.91,1.)*(strip*.27+sideWindow*.35);
     outgoingLight+=vec3(.97,.57,.21)*rim*.23*smoothstep(.14,.7,reflected.x);
     outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
@@ -540,7 +642,7 @@ export function build(canvas,carom){
   const m=mesh(sphere,finish);
   m.castShadow=castShadows;
   m.quaternion.copy(camera.quaternion);
-  const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
+  const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow.clone());sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
  }
  // Rebuild the two practice paths once per failed attempt, never per frame.
@@ -588,7 +690,14 @@ export function build(canvas,carom){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
  }
  for(const part of stick.children)part.castShadow=castShadows;
+ const cueEffects=cueFX(T,scene,stick,texture);
+ const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
+ const arcGeometry=new T.BufferGeometry();
+ const arcPoints=new T.BufferAttribute(new Float32Array(3*3604),3);
+ arcGeometry.setAttribute('position',arcPoints);
+ const arcLine=new T.Line(arcGeometry,new T.LineBasicMaterial({color:0xffdf93,transparent:true,opacity:.92}));
+ arcLine.frustumCulled=false;arcLine.visible=false;scene.add(arcLine);
  const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((c,i)=>mesh(new T.CylinderGeometry(i===0?.048:.065,i===0?.048:.065,1,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:i===0?.78:.91,depthWrite:false})));
  // Gold identifies the incoming ball, cyan the contacted ball.
  const highlights=[0xffcd63,0x7cefff].map(color=>{
@@ -735,6 +844,10 @@ export function build(canvas,carom){
    const p=projected.set(ball.x,R,ball.z).project(camera);
    return [p.x*50,-p.y*50]
   },
+  audioDepth(x,z){
+   const eye=camera.position;
+   return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x,eye.y-R,eye.z)
+  },
   audioPan(x,z){
    const p=new V(x,R,z).project(camera);
    return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
@@ -795,15 +908,15 @@ export function build(canvas,carom){
    }
    if(!changed&&!dirty)return;dirty=false;
    if(traceSource!==s.trace)practicePaths(s.trace);
-   glow(s.flares);effects(s.particles);
+   glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85);
    let origins;
    if(s.rollFrames){
     origins=rollOrigins.get(s.rollFrames);
     if(!origins){origins=[];rollOrigins.set(s.rollFrames,origins)}
    }
-   s.balls.forEach(({x,z,out,n,drop=0},i)=>{
+   s.balls.forEach(({x,z,out,n,drop=0,height=0},i)=>{
     if(models[i]&&models[i].n!==n){
-     const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
+     const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();sh.material.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
     m.visible=sh.visible=!out;
@@ -817,35 +930,58 @@ export function build(canvas,carom){
     if(!origins&&guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
      m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
-    m.scale.setScalar(1-drop*.31);m.position.set(x,R-drop*1.62,z);sh.visible=drop<.24;
-    sh.position.set(x+.09,.03,z+.07);sh.scale.setScalar(1-drop*.72)
+    m.scale.setScalar(1-drop*.31);m.position.set(x,R+height-drop*1.62,z);sh.visible=drop<.24;
+    m.material.userData.lift.value=height;
+    sh.position.set(x+.09-height*keyLight.position.x/95,.03,z+.07-height*keyLight.position.z/95);
+    const contactShadow=ballShadow(height,drop);
+    sh.material.opacity=contactShadow.opacity;
+    sh.scale.setScalar(contactShadow.scale)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    for(let i=0;i<highlights.length;i++){
     const b=s.focus?.markers[i],m=highlights[i];
-    m.visible=!!b;
+    m.visible=!!b&&!s.gapView;
     if(b)m.position.set(b.x,.13,b.z)
    }
    zone.visible=!!s.missionZone;
    if(zone.visible){const [x,z,r]=s.missionZone;zone.position.set(x,.065,z);zone.scale.setScalar(r)}
    missionMarker.visible=!s.shotView&&!!s.missionPocket&&s.winner===null;
    if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],.62,s.missionPocket[1]);
+   arcLine.visible=false;
    stick.visible=guide||stroke!==null;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
-    const c=s.balls[s.cue||0],d=new V(-Math.sin(a),.079,Math.cos(a)).normalize();
-    const [english,follow]=contact;
-    stick.position.set(c.x+Math.cos(a)*english*.7,R+follow*.7,c.z+Math.sin(a)*english*.7)
-      .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
+    const tip=tipPoint(s.balls[s.cue||0],a,contact);
+    const d=new V(tip.dx,tip.dy,tip.dz);
+    stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,(stroke??(1.53+p*9))-1.06);
+    stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
-    const c=s.balls[s.cue||0],{q,object,cue,stop}=guideSegments(s,a,contact,p);
+    const c=s.balls[s.cue||0],{q,object,cue,stop,path}=previewGuide(s,a,contact,p);
     const end=!s.online&&stop||q;
     ring.material.color.set(end===q?0xfffdf0:0xffb34a);
     lines[0].material.color.set(end===q?0xfff5df:0xffbf6a);
-    ring.position.set(end.x,R,end.z);line(lines[0],c.x,c.z,end.x,end.z);
+    ring.position.set(end.x,R+(end.h||0),end.z);
+    if(path){
+     lines[0].visible=false;arcLine.visible=true;
+     path.forEach(({x,h,z},i)=>arcPoints.setXYZ(i,x,R+h,z));
+     arcGeometry.setDrawRange(0,path.length);arcPoints.needsUpdate=true
+    }else line(lines[0],c.x,c.z,end.x,end.z);
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
+   }
+   cueEffects(s,camera);
+   if(s.flightReplay&&!s.gapView&&!guide&&s.rollFrames){
+    const j=(s.cue||0)*3,i=Math.floor(s.rollTime);
+    const begin=Math.max(0,i-22),end=Math.min(s.rollFrames.length-1,i+5);
+    let count=0;
+    for(let k=begin;k<=end;k++){
+     const f=s.rollFrames[k];
+     if(s.rollWorld?!f[j+2]:f[j+2])break;
+     arcPoints.setXYZ(count++,s.rollWorld?f[j]/10-25:f[j],R+(f.height||0),s.rollWorld?f[j+1]/10-50:f[j+1])
+    }
+    arcLine.visible=count>1&&(s.focus||!reduced.matches);
+    arcGeometry.setDrawRange(0,count);arcPoints.needsUpdate=true
    }
    if(actor)actor.visible=footprint.visible=false;
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
@@ -874,6 +1010,19 @@ export function build(canvas,carom){
     renderer.render(scene,broadcast)
    }else if(s.opening){
     walkOn(s.opening)
+   }else if(s.gapView){
+    const {x,z,blend,distance}=s.gapView;
+    const reach=Math.max(10,distance*1.65)/Math.min(1,camera.aspect);
+    closeEye.set(x,reach+R,z+reach*(s.gapView.pocket?.48:.035));
+    closeLook.set(x,R,z);
+    broadcast.aspect=camera.aspect;broadcast.fov=camera.fov;
+    broadcast.zoom=camera.zoom*(1-blend)+blend;
+    broadcast.updateProjectionMatrix();
+    for(const j of [8,9])broadcast.projectionMatrix.elements[j]=camera.projectionMatrix.elements[j]*(1-blend);
+    broadcast.position.copy(closeEye);broadcast.lookAt(closeLook);closeRotation.copy(broadcast.quaternion);
+    broadcast.position.lerpVectors(camera.position,closeEye,blend);
+    broadcast.quaternion.slerpQuaternions(camera.quaternion,closeRotation,blend);
+    renderer.render(scene,broadcast)
    }else if(s.shotView){
     const {x,z,bearing,cut,phase=.5}=s.shotView;
     const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
@@ -883,7 +1032,7 @@ export function build(canvas,carom){
     broadcast.lookAt(x,.8,z);renderer.render(scene,broadcast)
    }else renderer.render(scene,camera)
    art(s.tricks?.[0]??s.wake,(x,z)=>{
-    const lens=s.shotView?broadcast:camera;
+    const lens=s.shotView||s.gapView?broadcast:camera;
     const p=projected.set(x,R,z).project(lens);
     const sx=(1+p.x)*innerWidth/2,sy=(1-p.y)*innerHeight/2;
     const depth=-projected.set(x,R,z).applyMatrix4(lens.matrixWorldInverse).z;
@@ -937,6 +1086,7 @@ export function overhead(canvas,carom){
  }
  return {
   clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
+  audioDepth:(x,y)=>-(x*Math.sin(rot)+y*Math.cos(rot)),
   audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
   finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
   venue(next){day=next;fit()},focus,home(){focus(1,0,0)},
@@ -1005,41 +1155,77 @@ export function overhead(canvas,carom){
    }
    const c=s.balls[s.cue||0];
    if(guide){
-    const {q,object,cue,stop}=guideSegments(s,a,contact,p),end=!s.online&&stop||q;
-    line(c.x,c.z,end.x,end.z,.12,end===q?'#ffffeb':'#ffbf6a');
+    const {q,object,cue,stop,path}=previewGuide(s,a,contact,p),end=!s.online&&stop||q;
+    if(path){
+     g.beginPath();g.moveTo(c.x,c.z);for(const point of path)g.lineTo(point.x,point.z);
+     g.lineWidth=.14;g.strokeStyle='#ffdf93';g.stroke()
+    }else line(c.x,c.z,end.x,end.z,.12,end===q?'#ffffeb':'#ffbf6a');
     g.beginPath();g.arc(end.x,end.z,R,0,tau);g.stroke();
     if(object)line(...object,.14,'#ffdc66');
     if(cue)line(...cue,.14,'#a4f5fc')
    }
    if(guide||stroke!=null){
-    g.save();g.translate(c.x,c.z);g.rotate(a);g.translate(contact[0]*.7,0);const gap=stroke??(1.5+p*9);
-    line(0,gap,0,gap+30,.54,wood);line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
+    // Project the 3D tip and shaft onto the cloth, including raised cues.
+    const tip=tipPoint(c,a,contact),gap=(stroke??(1.53+p*9))-1.06;
+    const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
+    const u=x+tip.dx*30,v=y+tip.dz*30;
+    g.save();g.lineCap='round';
+    line(x+.1,y+.12,u+.1,v+.12,.68,'#001e273f');
+    line(x,y,u,v,.54,wood);
+    line(x,y,x+tip.dx*.55,y+tip.dz*.55,.52,'#638ca9');g.restore()
+   }
+   const ballOrigin=b=>{
+    g.translate(b.x,b.z);
+    if(s.opening){const u=s.opening.travel;g.rotate(-rot*(1-u)+.14*u*(1-u)*4);g.scale(1,1/(1-.79*u));g.translate(0,-.78*u)}
+   };
+   // Draw every shadow before any ball. A shadow cannot rotate with the
+   // painted label or darken a neighboring ball that was drawn first.
+   for(const b of s.balls){
+    if(b.out)continue;
+    const cast=ballShadow(b.height,b.drop);
+    if(!cast.visible)continue;
+    g.save();ballOrigin(b);g.translate(cast.x,cast.z);
+    g.scale(cast.scale,cast.scale);g.globalAlpha=cast.opacity;
+    const f=g.createRadialGradient(0,0,0,0,0,2.2);
+    f.addColorStop(0,'#000f16ef');f.addColorStop(.27,'#000f16c0');f.addColorStop(.53,'#000f1669');f.addColorStop(1,'#00000000');
+    circle(0,0,2.2,f);g.restore()
    }
    for(const b of s.balls){
     if(b.out)continue;
-    g.save();g.translate(b.x,b.z);
-    if(s.opening){const u=s.opening.travel;g.rotate(-rot*(1-u)+.14*u*(1-u)*4);g.scale(1,1/(1-.79*u));g.translate(0,-.78*u)}
-    g.rotate(-rotation+(b.roll||0));const size=1-(b.drop||0)*.94;g.scale(size,size);
-    circle(.18,.26,1.23,'#0005');
+    g.save();ballOrigin(b);
+    // Jump height is screen-up, independently of the label's roll angle.
+    g.rotate(-rotation);g.translate(0,-(b.height||0)*.26);g.rotate(b.roll||0);
+    const size=1-(b.drop||0)*.94;g.scale(size,size);
     circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
     g.clip();
     if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}
     if(!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
+    // Keep the overhead lamp stationary while the painted stripe rolls.
+    if(b.roll)g.rotate(-b.roll);
     const light=g.createRadialGradient(-.4,-.48,0,0,0,R);
     light.addColorStop(0,'#ffffffbb');light.addColorStop(.25,'#ffffff00');light.addColorStop(.68,'#00000000');light.addColorStop(1,'#00000072');
     circle(0,0,R,light);
     if(b.drop)circle(0,0,R,'rgba(0,5,12,'+b.drop+')');
     g.restore()
    }
-   for(const {x,z,q,ember,cold} of s.flares||[]){
+   if(s.marks?.length){
+    g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+    paintContacts(s.marks,(x,z,y,a,len,width,color,alpha)=>{
+     const dx=Math.cos(a)*len/2,dz=Math.sin(a)*len/2;
+     g.globalAlpha=alpha;
+     line(x-dx,z-dz,x+dx,z+dz,width,'#'+color.toString(16))
+    },true);
+    g.restore()
+   }
+   for(const {x,z,q,ember,cold,energy} of s.flares||[]){
     if(ember){
      const r=2.4*ember,f=g.createRadialGradient(x,z,0,x,z,r);
      f.addColorStop(0,cold?'#399affaa':'#ff4c06bb');f.addColorStop(1,cold?'#399aff00':'#ff4c0600');
      g.save();g.globalCompositeOperation='lighter';circle(x,z,r,f);g.restore();continue
     }
-    const r=2.5+q*4,f=g.createRadialGradient(x,z,0,x,z,r);
+    const r=energy?(1.4+2.1*q)*energy:2.5+q*4,f=g.createRadialGradient(x,z,0,x,z,r);
     f.addColorStop(0,'#fff9cc');f.addColorStop(.25,'#ffae4bb5');f.addColorStop(1,'#ff700000');
-    g.save();g.globalAlpha=1-q;g.globalCompositeOperation='lighter';circle(x,z,r,f);g.restore()
+    g.save();g.globalAlpha=energy?(.42+.48*energy)*(1-q)**2:1-q;g.globalCompositeOperation='lighter';circle(x,z,r,f);g.restore()
    }
    for(const p of s.particles||[]){
     g.save();g.translate(p.x,p.z);g.rotate(p.angle);g.scale(p.size,p.size);
