@@ -81,6 +81,38 @@ test('standalone breaks align cue, object, stereo impact and cloth sound before 
   assert.equal(shoot({...base,online:true},aim,p).frames.firstHit,undefined)
  }
 });
+test('local break chains keep unstruck balls still, including on a backward seek',()=>{
+ for(const rule of [8,9])for(const p of [.65,.84,1])for(const aim of [-.02,0,.02]){
+  const base=rack(rule),{frames,events}=shoot(base,aim,p);
+  const seen=new Set([0]),hits=events.filter(e=>e.type==='hit'&&e.t-events[0].t<=.042);
+  assert(hits.length>3);
+  for(const e of hits){
+   const c=e.contact,t=e.t*60;
+   assert(c&&Number.isFinite(c.cut)&&Math.abs(c.cut)<=1.000001);
+   assert(!Object.keys(e).includes('contact'));
+   const mark=contactPoint(base,frames,e);
+   assert.deepEqual([mark.x,mark.z],[(c.ax+c.bx)/2,(c.az+c.bz)/2]);
+   const at=frame(base,frames,t),[a,b]=[e.from,e.n].map(n=>at.balls.find(v=>v.n===n));
+   assert(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)-D)<.01);
+   const before=t-.001,i=Math.floor(before),prior=frame(base,frames,before);
+   const calls=new Set();
+   rollMix(frames[i],frames[i+1],false,0,{audioPan(x,z){
+    calls.add(prior.balls.find(v=>v.x===x&&v.z===z)?.n);return 0
+   }},i,before-i,prior.balls,null,frames.firstHit);
+   for(const n of [e.from,e.n])if(!seen.has(n)){
+    const start=base.balls.find(v=>v.n===n),ball=prior.balls.find(v=>v.n===n);
+    assert.deepEqual([ball.x,ball.z],[start.x,start.z]);
+    assert(!calls.has(n));
+    seen.add(n)
+   }
+  }
+  assert(!JSON.stringify(events).includes('"contact"'));
+  for(const state of [{...base,shots:1},{...base,online:true},{...base,missionPocket:true}]){
+   const q=shoot(state,aim,p);
+   assert(!q.frames.firstHit?.paths&&!q.events.some(e=>e.contact))
+  }
+ }
+});
 test('first World cloth voice uses one simulation step, subsequent segments use ten',()=>{
  const table={audioPan:()=>0};
  for(const kind of ['pool8','carom3','carom4'])for(const legacy of [false,true])

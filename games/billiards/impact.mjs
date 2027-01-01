@@ -304,6 +304,8 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
   if(!slot&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
   if(approach&&slot)continue;
+  const start=!world&&slot&&firstHit?.paths?.[j/3]?.[0];
+  if(start&&frameIndex+phase<start.t)continue;
   let v=approach?firstHit.speed:Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
   // The recorded chord can be almost stationary while a fast ball turns.
   // Use the two solver speeds over the same span as the drawn bank.

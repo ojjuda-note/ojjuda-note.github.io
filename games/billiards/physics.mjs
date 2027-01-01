@@ -115,6 +115,83 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
   const rails=[['x',25,'vx','vz'],['z',50,'vz','vx']];
   const dt=1/360;
   const changed=new Uint8Array(balls.length);
+  // Only a flat local opening rack needs the short sequence of impulses
+  // between saved frames. Preserve the original events and wire format.
+  const opening=capture&&!preview&&!s.online&&!flight&&!s.shots&&!s.missionPocket&&
+    (s.rule===8&&balls.length===16||s.rule===9&&balls.length===10);
+  const clusters=opening?new Map():null;
+  function rememberBreak(event,contact,i,j){
+    Object.defineProperty(event,'contact',{value:contact});
+    const time=event.t*60,at=Math.abs(time-Math.round(time))<1e-9?Math.round(time):time;
+    const group=clusters.get(at)??[];
+    group.push({i,j,contact});
+    clusters.set(at,group)
+  }
+  // The same ball can transfer momentum to several others in one tick.
+  // Use one pose for that instant, keeping all unstruck balls still.
+  // These sparse samples only affect drawing. Neither the solver nor
+  // the recording sent to another client reads them.
+  function settleBreak(){
+    const first=frames.firstHit,paths=first.paths=balls.map(()=>[]);
+    const times=new Set(clusters.keys()),last=Math.max(...times);
+    const contactsByBall=paths.map(()=>[]);
+    for(const [t,group] of clusters){
+      for(const {i,j,contact:c} of group){
+        contactsByBall[i].push({t,x:c.ax,z:c.az});
+        contactsByBall[j].push({t,x:c.bx,z:c.bz})
+      }
+    }
+    for(let at=Math.ceil(first.t);at<=last;at++)times.add(at);
+    for(const at of [...times].sort((a,b)=>a-b)){
+      const group=clusters.get(at)??[],index=Math.floor(at);
+      const f=frames[index],g=frames[index+1]||f;
+      if(!f)break;
+      const sample=k=>f[k]+(g[k]-f[k])*(at-index);
+      const pose=paths.map((path,j)=>{
+        if(!path.length)return {t:at,x:s.balls[j].x,z:s.balls[j].z,fixed:j!==0};
+        const prev=path.at(-1);
+        const next=contactsByBall[j].find(p=>p.t>=at&&p.t<=index+1);
+        const high=next?.t??index+1;
+        if(Number.isInteger(at))return {t:at,x:sample(j*3),z:sample(j*3+1)};
+        const u=(at-prev.t)/(high-prev.t);
+        return {t:at,x:prev.x+((next?.x??g[j*3])-prev.x)*u,
+          z:prev.z+((next?.z??g[j*3+1])-prev.z)*u}
+      });
+      const contacts=new Set();
+      for(const {i,j,contact:c} of group){
+        contacts.add(i*balls.length+j);
+        if(!pose[i].fixed){pose[i].x=c.ax;pose[i].z=c.az}
+        if(!pose[j].fixed){pose[j].x=c.bx;pose[j].z=c.bz}
+      }
+      // Resolve coincident contacts together, without letting a moving
+      // centre pass through a neighbouring ball between saved frames.
+      for(let pass=0;pass<24;pass++){
+        let error=0;
+        for(let i=0;i<pose.length;i++)for(let j=i+1;j<pose.length;j++){
+          const a=pose[i],b=pose[j];
+          if(a.fixed&&b.fixed)continue;
+          const x=b.x-a.x,z=b.z-a.z,d2=x*x+z*z;
+          if(!d2||d2>=D*D&&!contacts.has(i*balls.length+j))continue;
+          // Taper the last corrections so conflicting contacts in a
+          // tight rack share the residual instead of favouring one pair.
+          const weight=pass<16?1:1/(pass-14);
+          const d=Math.sqrt(d2),scale=weight*(d-D)/d*(a.fixed||b.fixed?1:.5);
+          error=Math.max(error,Math.abs(d-D));
+          if(!a.fixed){a.x+=x*scale;a.z+=z*scale}
+          if(!b.fixed){b.x-=x*scale;b.z-=z*scale}
+        }
+        if(error<1e-6)break
+      }
+      for(const {i,j} of group){
+        if(!paths[i].length)paths[i].push(pose[i]);
+        if(!paths[j].length)paths[j].push(pose[j])
+      }
+      for(let i=0;i<paths.length;i++){
+        const path=paths[i];
+        if(path.length&&path.at(-1).t!==at)path.push(pose[i])
+      }
+    }
+  }
   // Only the local replay needs to distinguish a rounded pocket jaw
   // from a flat rail. Keep the wire event and the shot result unchanged.
   function rail(index,b,t,impact,axis,sign,jaw){
@@ -264,6 +341,12 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
             bx:b.x,bz:b.z,speed:len(a.vx,a.vz)
           }})
         }
+        const captureHit=opening&&frames.firstHit&&
+          (!events.length||t-back-events[0].t<=.042);
+        const measured=captureHit?{
+          ax:a.x-a.vx*back,az:a.z-a.vz*back,bx:b.x-b.vx*back,bz:b.z-b.vz*back,
+          cut:(uz*nx-ux*nz)/(len(ux,uz)||1)
+        }:null;
         const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
         if(i===0){touched=true;free=false}
@@ -271,6 +354,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         a.x+=(tx-impulse*nx)*back;a.z+=(tz-impulse*nz)*back;
         b.x+=impulse*nx*back;b.z+=impulse*nz*back;
         events.push({type:'hit',from:a.n,n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
+        if(measured)rememberBreak(events.at(-1),measured,i,j);
       }
     }
     if(preview&&(changed[0]||cue.out||!moving))break;
@@ -280,6 +364,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
   }
   record();
   if(preview)return {frames,events};
+  if(clusters?.size)settleBreak();
   return {frames,events,...resolve(s,balls.map(({n,x,z,out})=>({n,x,z,out:!!out})),events)};
 }
 export function ray(s,a,radius=R){

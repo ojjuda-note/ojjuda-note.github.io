@@ -13,15 +13,15 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=29';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=30';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=36';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=37';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d67';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d36';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d37';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -1722,6 +1722,22 @@ function frame(base,frames,t,world,marks){
      const u=(t-first.t)/((edge?.t??i+1)-first.t);
      x=cx+((edge?.x??b[idx])-cx)*u;z=cz+((edge?.z??b[idx+1])-cz)*u
     }
+   }
+  }
+  // Later rows in a rack can be struck within the same saved frame.
+  // Use only that ball's contact times, including on a backward seek.
+  const knots=first?.paths?.[j];
+  if(knots?.length&&!out&&i<=knots.at(-1).t){
+   if(j&&t<=knots[0].t){x=ball.x;z=ball.z}
+   else{
+    let left=i,right=i+1,ax=a[idx],az=a[idx+1],bx=b[idx],bz=b[idx+1];
+    for(const k of knots){
+     if(k.t<i)continue;
+     if(k.t<=t){left=k.t;ax=k.x;az=k.z}
+     else{if(k.t<=right){right=k.t;bx=k.x;bz=k.z}break}
+    }
+    const u=right>left?(t-left)/(right-left):0;
+    x=ax+(bx-ax)*u;z=az+(bz-az)*u
    }
   }
   // Reach the mouth on the audio event without moving before the hit.

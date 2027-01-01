@@ -48,9 +48,10 @@ export function contactPoint(base,frames,e,world=false){
  const sample=j=>(f[j]+(g[j]-f[j])*(t-i))*(world?.1:1);
  const centers=world&&kind==='hit'&&(e.bankCentres??e.centres);
  const first=!world&&!base.online&&kind==='hit'&&a===0&&frames.firstHit;
- const direct=first&&first.slot===b&&first.t===t;
- const ax=direct?first.ax:centers?centers[0]/10:sample(3*a),az=direct?first.az:centers?centers[1]/10:sample(3*a+1);
- const bx=direct?first.bx:centers?centers[2]/10:sample(3*b),bz=direct?first.bz:centers?centers[3]/10:sample(3*b+1);
+ const pair=!world&&!base.online&&kind==='hit'&&e.contact;
+ const direct=pair||(first&&first.slot===b&&first.t===t?first:null);
+ const ax=direct?direct.ax:centers?centers[0]/10:sample(3*a),az=direct?direct.az:centers?centers[1]/10:sample(3*a+1);
+ const bx=direct?direct.bx:centers?centers[2]/10:sample(3*b),bz=direct?direct.bz:centers?centers[3]/10:sample(3*b+1);
  if(!Number.isFinite(ax+az+bx+bz))return;
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
  const entry=kind==='pot'&&world&&!base.online&&frames.pocketEntries?.[b];
@@ -63,7 +64,7 @@ export function contactPoint(base,frames,e,world=false){
   const end=Math.max(0,Math.ceil(t)-1),prev=frames[Math.max(0,end-1)],last=frames[end];
   const dx=last?prev[3*b]-prev[3*a]-last[3*b]+last[3*a]:0;
   const dz=last?prev[3*b+1]-prev[3*a+1]-last[3*b+1]+last[3*a+1]:0;
-  cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
+  cut=pair?pair.cut:(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
   const bank=frames.bank;
   if(!world&&e.jaw){x=e.jaw.x;z=e.jaw.z}
