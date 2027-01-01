@@ -196,6 +196,9 @@ test('the billiards picker puts four rules before opt-in practice and remembers 
     const picker = f.menu();
     assert.deepEqual(Array.from(picker.querySelectorAll('.bl-pick button'), item=>item.textContent), ['4구','3쿠션','8볼','9볼']);
     assert.equal(picker.querySelector('a[href*="mission="]').closest('details').open, false);
+    const practice=picker.querySelector('.bl-practice');
+    assert.deepEqual(Array.from(practice.children,b=>b.textContent),['샷 미션','오늘의 샷','쿠션 연습']);
+    assert.equal(new URL(practice.children[1].href).searchParams.get('course'),'daily');
     picker.querySelector('[data-bl-opening]').click();
     f.win.g.blKind='pool9';f.win.g.blLevel='hard';
     await f.win.fn();
