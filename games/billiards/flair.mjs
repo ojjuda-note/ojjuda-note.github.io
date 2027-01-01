@@ -1,6 +1,6 @@
 import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
-import {pocketOutcomes,jumpPass} from './broadcast.mjs?v=3';
-export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=3';
+import {pocketOutcomes,jumpPass} from './broadcast.mjs?v=4';
+export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=4';
 export {readImpulse};
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));

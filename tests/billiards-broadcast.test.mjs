@@ -246,3 +246,35 @@ test('zoom offsets stay audible in front and distant rear sources approach the c
   assert(Math.abs(pan(sign*8,40))<Math.abs(pan(sign*8,10)))
  }
 });
+test('a carom rebound cannot turn a wide pass into a near miss or hide a close one',()=>{
+ const cases=[
+  [5.979013427142722,.8799044449068607,39.486358406756,213.75053904218584],
+  [5.713848322248899,.9820107816252859,42.909467205681935,501.1982633581092],
+  [4.743046381731369,.7786102134082467,12.449388351116927,749.7675459237574]
+ ];
+ const dense=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';an=1;return ta')();
+ for(const [angle,p,x,y] of cases){
+  const st=init('carom4');
+  Object.assign(st.balls[2],{x,y});
+  const round=v=>Math.round(v*1e6)/1e6;
+  const shot={dx:round(Math.sin(angle)),dy:round(-Math.cos(angle)),v:Math.round(40+800*p+1400*p*p)};
+  const tape=sim(st,shot),ref=dense(st,shot);
+  const base={carom:true,cue:0,balls:st.balls};
+  const pass=closePass({...tape,base,world:true,relaxed:true});
+  const first=tape.events[0];
+  assert.equal(first.t,'cush');
+  const i=Math.ceil(first.s/10),path=tape.frames[i].railPath;
+  assert(path);assert(!JSON.stringify(tape).includes('railPath'));
+  for(let step=0;step<10;step++){
+   const frame=ref.frames[(i-1)*10+step+2];
+   for(let j=0;j<4;j++)for(let a=0;a<2;a++)assert.equal(path[step*8+2*j+a],frame[3*j+a])
+  }
+  if(x>30)assert.equal(pass,null);
+  else{
+   assert.equal(pass.other,2);almost(pass.gap,.2676542);almost(pass.t,8.28748315);
+   assert.equal(closePass({...tape,base:{...base,online:true},world:true}),null)
+  }
+  assert(!sim(st,shot,true,true).frames.some(f=>f.railPath));
+  assert(!sim(st,shot,true,false,null,true).frames.some(f=>f.railPath))
+ }
+});

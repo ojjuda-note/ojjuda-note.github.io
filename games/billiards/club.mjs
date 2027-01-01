@@ -12,8 +12,8 @@ import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
-import {cameraTime} from './broadcast.mjs?v=3';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=25';
+import {cameraTime} from './broadcast.mjs?v=4';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=26';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
@@ -1644,6 +1644,13 @@ function frame(base,frames,t,world,marks){
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const out=world?!a[idx+2]:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
+  const path=world&&!base.online&&a.railPath;
+  if(path&&!out){
+   const u=(t-i)*10,step=Math.floor(u),stride=base.balls.length*2;
+   const point=(n,axis)=>n?path[(n-1)*stride+2*j+axis]:a[idx+axis];
+   const sample=axis=>point(step,axis)+(point(step+1,axis)-point(step,axis))*(u-step);
+   x=sample(0)/10-25;z=sample(1)/10-50
+  }
   // A straight chord between the two 60 Hz samples misses the rubber.
   // Split it at the solver's bank centre. The embedded table records
   // the initial rack before tick zero. Allow one extra outbound sample.
