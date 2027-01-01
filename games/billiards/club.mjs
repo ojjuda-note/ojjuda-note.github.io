@@ -4,7 +4,7 @@ import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,band,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=1';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=7';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
 import {crowdVoice} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d43';
@@ -334,6 +334,11 @@ function sound(type,v,ball,event){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running')return false;
  if(type==='rail'&&ball?.reject)type='reject';
+ // A slow replay can free a voice earlier than the live break. Don't
+ // introduce extra contacts the first mix had to leave out.
+ if(type==='hit'&&event){
+  if(!remember(event,'hitVoice',()=>contacts.admits(type)))return true
+ }
  if(!contacts.admits(type))return true;
  try{
   const t=audio.currentTime;
@@ -413,6 +418,7 @@ function sound(type,v,ball,event){
 host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  if(!host.sound()||document.hidden)return true;
  if(!positions||!Number.isFinite(positions[id*3]))return false;
+ if(kind==='hit'&&!audibleHit(host.anim()?.events,event))return true;
  const point=event&&frames&&contactPoint(s,frames,event,true);
  // A reduced-motion shot never creates an animation. Derive strength
  // directly from its transmitted velocity in both playback paths.
@@ -989,6 +995,7 @@ function tick(time){
   while(!clip.replay&&clip.event<clip.events.length&&
     (t>=clip.frames.length||clip.events[clip.event].t<=t/60)){
    const e=clip.events[clip.event++];
+   if(e.type==='hit'&&!audibleHit(clip.events,e))continue;
    if(e.v>0||e.type==='pot'){
     if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(clip.base,clip.frames,e),e);
    }
