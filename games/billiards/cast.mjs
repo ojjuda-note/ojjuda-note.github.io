@@ -71,7 +71,7 @@ export function player(p,level,pose={}){
  path('M-11 -12 Q-6 -17 1 -16',null,'#ffdbac57',1.7);
  g.restore();
  path('M0 3 L-6 0 L-6 7 L0 5 L6 7 L6 0 Z',waist,ink,1.1);oval(0,4,1.5,1.5,gold,null);
- handProp?.(p);g.restore()
+ handProp?.(p,c);g.restore()
 }
 export function courtesy(p,u,k){
  const {g,base,glint}=p;

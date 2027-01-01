@@ -1,11 +1,11 @@
 import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
-import {player} from './cast.mjs?v=1';
+import {player} from './cast.mjs?v=2';
 import {pen,ink,cream,gold,teal,ease,beat,clamp} from './ink.mjs?v=1';
 import {freeLane} from './cameos.mjs?v=5';
 import {matchPoint} from './reactions.mjs?v=11';
 const sin=Math.sin;
 const fanActions={
- focus:['lean','talk'],nod:['rise','film','clap'],smile:[],scratch:['talk'],
+ tease:[],focus:['lean','talk'],nod:['rise','film','clap'],smile:[],scratch:['talk'],
  board:['rise','film','lean'],chalk:['lean','film'],applaud:['rise','clap','film'],
  lift:['clap','film','rise'],wait:['drink','talk'],watch:['drink'],yawn:[],
  relief:['lean','talk'],cheer:['clap','rise','film'],quiet:['lean','film','lean']
@@ -34,6 +34,14 @@ export function sidelineSequence(){
   if(!score)return 'smile'
  }
 }
+// A jump off the cloth is a foul too, but it is not a pocket scratch.
+// The host reports ball indices. The standalone table reports numbers.
+export function pocketedWhite(shot){
+ const {base,world,events}=shot;
+ const cue=base.cue??0;
+ if(base.carom||base.missionPocket!=null||![8,9].includes(base.rule)||base.balls?.[cue]?.n!==0)return false;
+ return !!events?.some(e=>world?e.t==='pocket'&&e.b===cue:e.type==='pot'&&e.n===0)
+}
 // A reaction is a match highlight, not a turn indicator. Classifying the
 // score separately keeps the physical record untouched. Leave two clear
 // strokes between cutaways and five before repeating the same gesture.
@@ -41,11 +49,16 @@ export function highlightReactions(){
  const decide=sidelineSequence(),last=new Map();
  let latest=-Infinity,announced=false;
  return (shot,after,context={})=>{
-  const role=decide(shot,after,context);
+  let role=decide(shot,after,context);
   if(!role)return;
   if(role==='applaud'||role==='lift')return role;
-  if(!shot.scored||shot.foul||shot.lost||shot.advised||shot.dismissed)return;
-  if(role==='chalk'){
+  if(shot.lost||shot.advised||shot.dismissed)return;
+  if(shot.byPlayer&&pocketedWhite(shot)){
+   if(context.featured)return;
+   role='tease'
+  }
+  else if(!shot.scored||shot.foul)return;
+  else if(role==='chalk'){
    if(announced||matchPoint(shot.base,context.target))return;
    announced=true
   }else if(role==='focus'){
@@ -107,6 +120,20 @@ export function characterPose(kind,u){
    q.startled=beat(u,.05,.21,.33,.43);q.smile=.82*t;
    q.nod=.85*beat(u,.3,.36,.72,.86)*(.5+.5*Math.cos(u*27));
    q.height=-4*q.startled;q.blink=q.nod;break;
+  case 'tease':{
+   // Look at the pocket, cover a grin, chuckle twice and settle back.
+   const cover=beat(u,.14,.32,.66,.84),laugh=beat(u,.28,.34,.62,.73);
+   const bounce=sin((u-.28)*10*Math.PI)**2*laugh;
+   q.look=-.8*t;q.height=4-4*t-3*bounce;q.lean=-.12*cover;
+   q.tilt=-.12*t+.12*bounce;q.blink=laugh;q.smile=t+1.1*bounce;
+   q.left=[-18+3*t,16-6*t];q.right=[18-14*cover,17-21*cover];
+   q.handProp=({g,path},skin)=>{
+    if(cover<.01)return;
+    g.save();g.translate(...q.right);g.scale(cover,cover);g.rotate(-.27);
+    path('M-4 2 Q-9 0 -6 -2 Q-7 -5 -4 -5 Q-3 -7 1 -5 Q6 -4 5 1 Q5 5 1 5 Q-2 5 -4 2',skin,ink,1.3);
+    path('M-6 -2 L-2 -1 M-4 -4.8 L0 -3.6',null,'#8c483c',.84);g.restore()
+   };break
+  }
   case 'scratch':
    q.height=6*t;q.smile=-1;q.tilt=-.22*t;q.blink=beat(u,.31,.4,.6,.75);
    q.right=[17+t*(1+2*sin(u*59)),19-40*t];q.nod=.52*t;break;
@@ -165,6 +192,23 @@ export function perform(p,role,u,k=0,score){
   g.save();g.translate(...q.left);line(1,-3,1,5,'#43302c',5);oval(1,1,4.1,4.1,cream,ink,1.4);
   line(1,1,3,1);line(1,1,0,-1);g.restore();glint(-4,0,5*beat(u,.32,.4,.5,.61))
  }
+ if(role==='tease'){
+  const size=beat(u,.14,.27,.74,.87);
+  if(size){
+   g.save();g.translate(39,-22);g.scale(size,size);g.rotate(-.09);
+   path('M-16 5 L-22 11 L-10 8 Q4 13 16 7 Q24 1 18 -8 Q10 -15 -12 -11 Q-23 -8 -16 5',cream,ink,1.55);
+   // Vector laughter stays readable when the device has no Korean font.
+   for(const side of [-1,1]){
+    g.save();g.translate(7*side,-2+1.2*sin(30*u+side));
+    line(-1.7,-5,1.7,-5,ink,1.85);line(-4.5,-2,4.5,-2,ink,1.85);
+    oval(0,2.9,3.45,2.65,null,ink,1.85);
+    g.restore()
+   }
+   g.restore()
+  }
+  glint(-27,-17,6*beat(u,.29,.35,.38,.48),gold);
+  glint(-25,-26,4*beat(u,.42,.48,.51,.61),cream)
+ }
  if(role==='scratch'||role==='board'){
   g.save();g.translate(-23,-18);g.scale(t,t);path('M0 -5 Q-9 4 0 6 Q7 7 0 -5','#a9efff',ink,1.15);g.restore()
  }
@@ -197,7 +241,7 @@ export function perform(p,role,u,k=0,score){
 export function paintSeats(g,scene,u,width){
  const {role,level,score,ovation}=scene,p=pen(g);
  const list=scene.actions||fanActions[role]||[],count=list.length;
- const full=84+count*40+(role==='board'?31:0);
+ const full=84+count*40+(role==='board'?31:role==='tease'?22:0);
  const scale=Math.min(1,width/full);
  g.save();g.translate(width/2,50);g.scale(scale,scale);g.translate(-full*.5+38,0);
  g.globalAlpha*=beat(u,0,.1,.82,1);

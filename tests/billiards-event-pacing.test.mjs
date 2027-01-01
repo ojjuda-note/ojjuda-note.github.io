@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {clarity,focusArt,screenTime} from '../games/billiards/event-fade.mjs';
 import {finalCard,closingBeat,closingView} from '../games/billiards/finale.mjs';
-import {highlightReactions} from '../games/billiards/sideline.mjs';
+import {highlightReactions,characterPose,pocketedWhite} from '../games/billiards/sideline.mjs';
 const play=(pick,index,ctx={},overrides={})=>{
  const base={carom:true,shots:index-1,points:[0,1],turn:0,winner:null};
  const shot={base,scored:true,byPlayer:true,world:true,...overrides};
@@ -37,6 +37,32 @@ test('one earned match point per match, regardless of later misses or changes of
  assert.equal(play(pick,9,{target:2}),undefined);
  assert.equal(play(highlightReactions(),9,{target:2}),'chalk');
  assert.equal(play(highlightReactions(),10,{after:{winner:'p2'}},{scored:false}),'lift')
+});
+test('a white pocket, including a double pot and local P2, earns just one friendly reaction',()=>{
+ for(const world of [true,false])for(const turn of [0,1]){
+  const playScratch=(pick,n,change={},options={})=>{
+   const base={shots:n-1,balls:[{n:0},{n:1},{n:8},{n:9}],rule:world?8:9,turn,winner:null};
+   const events=world?[{t:'pocket',b:1},{t:'pocket',b:0}]:[{type:'pot',n:0}];
+   const shot={base,events,foul:true,world,byPlayer:true,...change};
+   const after={...base,shots:n,turn:1-turn,hand:true};
+   const role=pick(shot,after,options);
+   assert.equal(pick(shot,after),undefined);
+   return role
+  };
+  const pick=highlightReactions();
+  assert.equal(playScratch(pick,0,{},{featured:true}),undefined);
+  assert.equal(playScratch(pick,1),'tease');
+  for(let i=2;i<=6;i++)assert.equal(playScratch(pick,i),undefined);
+  assert.equal(playScratch(pick,7),'tease');
+  for(const patch of [{byPlayer:false},{advised:true},{demo:true},{replay:true},{lost:true},{dismissed:true},
+    {events:world?[{t:'off',b:0}]:[{type:'off',n:0}]},
+    {events:world?[{t:'pocket',b:1}]:[{type:'pot',n:9}]}])
+   assert.equal(playScratch(highlightReactions(),1,patch),undefined)
+ }
+ for(const patch of [{carom:true},{rule:4},{missionPocket:0},{cue:1}])
+  assert(!pocketedWhite({base:{rule:8,balls:[{n:0},{n:1}],...patch},events:[{type:'pot',n:0}]}));
+ const grin=characterPose('tease',.45);
+ assert(grin.smile>1&&grin.blink===1&&grin.right[1]<0)
 });
 test('smooth gradual reveal, readable hold and defocus follow presentation time, independent of frame rate',()=>{
  for(const type of ['comic','crow','applause','win','run','reaction','seats','award','cool']){

@@ -2,7 +2,7 @@ let lastFrame=null,intervals=[],summary="",interrupted=false;
 import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 import {awardSequence,awardNames,awardReel,shotSkill} from './awards.mjs?v=2';
 import {playAward} from './ribbons.mjs?v=3';
-import {highlightReactions,playSeats,scoringCuts,runLight} from './sideline.mjs?v=5';
+import {highlightReactions,pocketedWhite,playSeats,scoringCuts,runLight} from './sideline.mjs?v=6';
 import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=5';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {sightLine} from './sight.mjs?v=1';
@@ -840,11 +840,14 @@ function reactToShot(shot){
  if(!mission&&s.winner!=null)showDecider(shot,award);
  const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!shot.dismissed;
  const rejected=data.pockets?.some(p=>p.kind==='reject');
- const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed&&!data.accent,{
+ const hard=!!award?.skill&&award.skill.kind!=='clover';
+ const role=mission?null:stands(shot,s,{target:source?.target,comeback:change?.comeback,run:run?.count,hard,rejected,featured:!!data.accent});
+ // A pocket scratch gets a single cutaway. The rare ghost can take the
+ // same slot, never stack with a player or slip past a recent gesture.
+ const canCut=!reactionsOn||s.winner!=null||role==='tease'||!pocketedWhite(shot);
+ const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed&&!data.accent&&canCut,{
   after:mission?null:s,reject:rejected
  });
- const hard=!!award?.skill&&award.skill.kind!=='clover';
- const role=mission?null:stands(shot,s,{target:source?.target,comeback:change?.comeback,run:run?.count,hard,rejected});
  if(!effect){
   if(allowed&&(award||role)){
    clearReaction();
