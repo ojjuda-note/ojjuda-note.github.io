@@ -171,3 +171,55 @@ export function pullVoice(){
   src.stop(t+(brief?.32:2))
  }}
 }
+
+// Separate the cue from the object balls so they can roll away from each
+// other. Share one energy budget and use only two voices even at the break.
+export function rollMix(a,b,world,cue,table){
+ const groups=[null,null];
+ if(!a||!b)return groups;
+ let total=0;
+ for(let j=0;j<a.length;j+=3){
+  const slot=j===cue*3?0:1;
+  if(!slot&&(a.height||b.height))continue;
+  if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
+  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
+  if(!Number.isFinite(v)||v<1.2)continue;
+  const w=v*v,group=groups[slot]??={x:0,z:0,w:0,peak:0};
+  group.x+=a[j]*w;group.z+=a[j+1]*w;group.w+=w;
+  group.peak=Math.max(group.peak,v);total+=w
+ }
+ return groups.map((g,index)=>{
+  if(!g)return null;
+  const x=g.x/g.w/(world?10:1)-(world?25:0),z=g.z/g.w/(world?10:1)-(world?50:0);
+  const distance=distanceMix(table.audioDepth?.(x,z));
+  return {pan:table.audioPan(x,z)*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*distance.cutoff,
+   rate:.82+.26*Math.min(1,g.peak/134),offset:index*.417,
+   level:.021*distance.level*Math.sqrt(g.w)/Math.max(125,Math.sqrt(total))}
+ })
+}
+
+export function clothVoice(audio,output,buffer,mix){
+ const src=audio.createBufferSource(),gain=audio.createGain();
+ src.buffer=buffer;src.loop=true;gain.gain.value=0;
+ const pan=audio.createStereoPanner?.(),cloth=audio.createBiquadFilter();
+ cloth.type='lowpass';cloth.Q.value=-3;cloth.frequency.value=mix.cutoff;
+ if(pan)pan.pan.value=mix.pan;
+ src.playbackRate.value=mix.rate;
+ src.connect(cloth).connect(gain);
+ if(pan)gain.connect(pan).connect(output);else gain.connect(output);
+ src.onended=()=>{src.disconnect();cloth.disconnect();gain.disconnect();pan?.disconnect()};
+ src.start(audio.currentTime,mix.offset);
+ return {
+  update(m,t){
+   pan?.pan.setTargetAtTime(m.pan,t,.052);
+   cloth.frequency.setTargetAtTime(m.cutoff,t,.055);
+   src.playbackRate.setTargetAtTime(m.rate,t,.06);
+   gain.gain.setTargetAtTime(m.level,t,.048)
+  },
+  stop(){
+   const t=audio.currentTime;
+   gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.012);
+   src.stop(t+.09)
+  }
+ }
+}

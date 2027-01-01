@@ -2,7 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=3';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=10';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,clothVoice} from './impact.mjs?v=11';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d37';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d30';
@@ -162,48 +162,25 @@ const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 // Both game hosts use the same sampled table sounds. No result jingles.
-let rolling=null,lastRoll=0,burstAt=-1,burst=0;
+const rolling=[null,null];
+let lastRoll=-1,burstAt=-1,burst=0;
 const hits={cue:0,hit:0,rail:0,pot:0,land:0};
 function endRoll(){
- if(!rolling)return;
- const {src,gain}=rolling,t=audio.currentTime;
- gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.012);
- src.stop(t+.09);rolling=null
+ for(let i=0;i<2;i++){rolling[i]?.stop();rolling[i]=null}
+ lastRoll=-1
 }
 function roll(shot,at){
  if(!output||audio.state!=='running'||!enabled||document.hidden||!shot||!Number.isFinite(at)||at<0)return endRoll();
  const t=audio.currentTime;
- if(rolling&&t-lastRoll<.04)return;
+ if(t-lastRoll<.04)return;
  lastRoll=t;
- const world=shot!==clip||shot.world;
- const i=Math.floor(at),a=shot.frames[i],b=shot.frames[i+1];
- if(!a||!b)return endRoll();
- let total=0,peak=0,weight=0,sx=0,sz=0;
- for(let j=0;j<a.length;j+=3){
-  if(j===3*(s.cue||0)&&(a.height||b.height))continue;
-  if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
-  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
-  const w=v*v;
-  sx+=a[j]*w;sz+=a[j+1]*w;weight+=w;
-  total+=v;peak=Math.max(peak,v)
- }
- if(peak<1.2)return endRoll();
- if(!rolling){
-  const src=audio.createBufferSource(),gain=audio.createGain();
-  src.buffer=bufferFor('roll');src.loop=true;gain.gain.value=0;
-  const pan=audio.createStereoPanner?.(),cloth=audio.createBiquadFilter();
-  cloth.type='lowpass';cloth.Q.value=-3;
-  src.connect(cloth).connect(gain);
-  if(pan)gain.connect(pan).connect(output);else gain.connect(output);
-  src.onended=()=>{src.disconnect();cloth.disconnect();gain.disconnect();pan?.disconnect()};
-  src.start(t);rolling={src,gain,pan,cloth}
- }
- const x=world?sx/weight/10-25:sx/weight,z=world?sz/weight/10-50:sz/weight;
- const distance=distanceMix(table.audioDepth?.(x,z));
- if(rolling.pan)rolling.pan.pan.setTargetAtTime(table.audioPan(x,z)*.78,t,.052);
- rolling.cloth.frequency.setTargetAtTime((640+3400*Math.min(1,peak/105))*distance.cutoff,t,.055);
- rolling.src.playbackRate.setTargetAtTime(.82+.26*Math.min(1,peak/134),t,.06);
- rolling.gain.gain.setTargetAtTime(.021*distance.level*Math.min(1,Math.sqrt(weight)/125),t,.048)
+ const i=Math.floor(at);
+ const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,s.cue||0,table);
+ mixes.forEach((mix,slot)=>{
+  if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
+  rolling[slot]??=clothVoice(audio,output,bufferFor('roll'),mix);
+  rolling[slot].update(mix,t)
+ })
 }
 let output,volume,bufferFor,room;
 const contacts=contactVoices(),pull=pullVoice();

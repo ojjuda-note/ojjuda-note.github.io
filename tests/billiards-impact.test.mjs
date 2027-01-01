@@ -71,3 +71,20 @@ test('first contact stays immediate and rack chatter softens within 12 ms',()=>{
   assert(next.cutoff<first.cutoff&&next.level<first.level&&next.delay<=.012)
  }
 });
+import {rollMix} from '../games/billiards/impact.mjs';
+test('cue and target diverge in stereo with bounded energy, including the second carom player',()=>{
+ const table={audioPan:x=>x/25,audioDepth:(x,z)=>z};
+ const a=[-20,5,0,20,-20,0],b=[-22,5,0,22,-20,0];
+ const pair=rollMix(a,b,false,0,table),[left,right]=pair;
+ assert(left.pan<-.6&&right.pan>.6);assert.notEqual(left.offset,right.offset);
+ assert(right.level>left.level&&right.cutoff>left.cutoff);
+ assert(Math.hypot(left.level,right.level)<=.021);
+ const world=f=>f.map((x,i)=>i%3===2?+!x:(x+(i%3?50:25))*10);
+ assert.deepEqual(rollMix(world(a),world(b),true,0,table),pair);
+ assert.equal(rollMix(a,b,false,1,table)[0].pan,right.pan);
+ assert.deepEqual(rollMix(a,a,false,0,table),[null,null]);
+ assert.deepEqual(rollMix(a,null,false,0,table),[null,null]);
+ b.height=.3;assert.equal(rollMix(a,b,false,0,table)[0],null);
+ assert(rollMix(a,b,false,0,table)[1]);
+ b[5]=1;assert.deepEqual(rollMix(a,b,false,0,table),[null,null])
+});
