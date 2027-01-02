@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20270102-jg30'
+ const revision='20270102-jg31'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -46,7 +46,7 @@
   breakout:'1.16.1',
   spot:'1.21.1',
   screw:'2.32.1',
-  janggi:'1.28.1',
+  janggi:'1.28.2',
   chess:'1.13.1',
   billiards:'2.35.6',
   matgo:'1.16.1'
