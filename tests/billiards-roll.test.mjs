@@ -501,6 +501,8 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
  for(const [k,step,spin] of [[0,1613],[3,1688],[46,910],[92,2503],[272,1206],[303,2487],
                         [359,2996],[360,3269],[417,1838],[674,883],[719,2105],[90,1368],[714,1674],
                         [51,1242,{dx:.777146,dy:-.62932,v:2029,top:.4,side:.56}],
+                        [18,287,{dx:.309017,dy:-.951057,v:1894,top:-.45,side:.5}],
+                        [143,3910,{dx:.601815,dy:.798636,v:2204,top:-.6,side:.04}],
                         [139,1757,{dx:.656059,dy:.75471,v:2064,top:.42,side:.54}]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
@@ -515,7 +517,13 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
   if(slow){
    const idx=events.indexOf(e),j=slot*3;
    const time=e=>e.railTurn?.t??e.hitTime??e.s/10;
-   check(time(events[idx-1])<t&&t<time(events[idx+1]));
+   check(time(events[idx-1])<t&&(!events[idx+1]||t<time(events[idx+1])));
+   if(k===18||k===143){
+    check(left===Math.floor(t));
+    const a=f[left],b=f[left+1],u=t-left;
+    near([a[j]+(b[j]-a[j])*u,a[j+1]+(b[j+1]-a[j+1])*u],[r.x,r.z],.0001);
+    check(Math.hypot(b[j]-r.jaw.x,b[j+1]-r.jaw.z)<11)
+   }
    if(spin){
     const dx=r.x-r.jaw.x,dz=r.z-r.jaw.z;
     near([Math.hypot(dx,dz)],[11]);
@@ -533,7 +541,8 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
   near([mark.t,Math.hypot(ball(t).x-mark.x,ball(t).z-mark.z)],[t,1.1]);
   pos.anim.position=t-.00001;seek(pos.anim.position);check(!ready(e)&&!heard.length);
   pos.anim.position=t;seek(t);seek(t);check(ready(e)&&heard.join()==='rail');
-  const {cx,cz,exit}=mark.reject;
+  if(k===143)check(!mark.reject); // The slow ball stops near the mouth.
+  const {cx,cz,exit}=mark.reject??{};
   if(k===272){
    const prior=events.find(x=>x.s===1119);
    // Two jaw contacts share one corner. The second bounce also
@@ -551,12 +560,15 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
    const u=n+.5,b=ball(u),c=ball(u+.00001);
    const speed=slow?(u<t?r.incoming:r.speedAt((u-t)/(right-t))):r.speed;
    near([Math.hypot(c.x-b.x,c.z-b.z)*6e6],[speed],.0001);
-   near([rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,.5)[0].speed],[speed]);
+   const mix=rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,.5);
+   if(speed<1.2)check(mix[0]===null);
+   else near([mix[0].speed],[speed]);
    if(slow){
     const all=draw(base,f,u,true).balls;
     check(!all.some((p,j)=>j!==slot&&!p.out&&Math.hypot(p.x-b.x,p.z-b.z)<2.2-1e-6));
     check(Math.hypot(b.x-mark.x,b.z-mark.z)>=1.1-1e-6);
-    check(Math.hypot(ball(n).x-f[n][3*slot]/10+25,ball(n).z-f[n][3*slot+1]/10+50)<=1.1)
+    const inside=(k===18||k===143)&&Math.hypot(f[n][3*slot]-r.jaw.x,f[n][3*slot+1]-r.jaw.z)<11;
+    check(Math.hypot(ball(n).x-f[n][3*slot]/10+25,ball(n).z-f[n][3*slot+1]/10+50)<=(inside?2.2:1.1))
    }
   }
   const end=tapeRoll(f,slot,right,true,1.1);
