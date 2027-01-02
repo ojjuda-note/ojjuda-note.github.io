@@ -1,4 +1,4 @@
-import {potential,chargeColor} from './energy.mjs?v=3';
+import {potential,chargeColor,chalkPoint} from './energy.mjs?v=5';
 export {chargeColor};
 export function envelope(force){
  const p=Math.min(1,Math.max(0,force||0));
@@ -199,14 +199,14 @@ export function cueFX(T,scene,stick,texture){
 
 // Both views use the shot clock, including paused and scrubbed replays.
 // At 60 Hz the powder starts at 15 ms and the brief glint at 30 ms.
-export function strikeCloud({origin,angle,power,contact,age}){
+export function strikeCloud({origin,angle,power,contact,age,embedded}){
  const {dust:n,p,max}=envelope(power),fan=plume(contact,age,p);
  const {t,u}=fan;
  if(!n||!t||t>=1)return null;
  const phase=(age*17-1.8)/5.1;
  const flash=phase>0&&phase<1?(.12+.58*p)*Math.sin(Math.PI*phase)**2:0;
  const waveOpacity=p>.38&&phase>=0&&age<.72?p*p*(1-age/.72)**2:0;
- return {origin,angle,age,tip:tipPoint(origin,angle,contact),p,max,n,fan,flash,
+ return {origin,angle,age,tip:chalkPoint(origin,angle,contact,embedded),p,max,n,fan,flash,
   waveRadius:1.14+(max?9:6)*p*u,waveOpacity,opacity:(.34+.65*p)*(1-t)**1.45}
 }
 function grains({age,angle,tip,p,fan},count,emit){

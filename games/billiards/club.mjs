@@ -15,11 +15,11 @@ import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=33';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
-import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=4';
+import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=39';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d76';
+import {build,overhead} from './scene.mjs?v=3d77';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d41';
 import {maker} from './maker.mjs?v=2';
@@ -1987,7 +1987,7 @@ function playback(shot,t){
  if(arcade&&!reducedFX?.matches&&!moving&&!shot.reel){
   if(t>=0&&t<17&&(!shot.world||shot.replay||host?.anim()?.strike==null)&&(shot.world||shot.replay||shot.struck)){
    const origin=shot.base.balls[shot.base.cue||0];
-   state.chalk={origin,angle:shot.direction,power:shot.power??.55,contact:shot.contact||[0,0],age:t/17};
+   state.chalk={origin,angle:shot.direction,power:shot.power??.55,contact:shot.contact||[0,0],embedded:!!shot.base.embedded,age:t/17};
    const impact=t*1000/60;
    state.follow=followThrough(state.chalk,state.balls[shot.base.cue||0]);
    state.kick=recoil(impact,state.chalk.power)

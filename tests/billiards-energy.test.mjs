@@ -2,6 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dragPower,powerPercent,band,cssTint,potential,contactFrame,strokeMS,strokeGap,followThrough,recoil} from '../games/billiards/energy.mjs';
 import {strikeCloud,strands,tipPoint,flatStrike} from '../games/billiards/cue-fx.mjs';
+import {tipPose,leather,chalkPoint} from '../games/billiards/energy.mjs';
+import {leatherMesh} from '../games/billiards/scene.mjs';
+test('the leather cap and chalk touch the cue ball at the same point on both tables',()=>{
+ const shape=leatherMesh(),pos=shape.getAttribute('position');
+ const origin={x:4.2,z:-16},axis=new T.Vector3(),up=new T.Vector3(0,1,0),q=new T.Quaternion();
+ const v=new T.Vector3(),offset=new T.Vector3(),center=new T.Vector3();
+ for(const embedded of [false,true])for(const angle of [.33,-1.77])for(const lift of [0,30,75])
+ for(const [x,y] of [[0,0],[0,-1],[1,0],[-.6,.8],[.2,-.4]]){
+  const contact=[x,y,lift],r=embedded?1.1:1.12;
+  const tip=tipPose(origin,angle,contact,embedded);
+  const dot=chalkPoint(origin,angle,contact,embedded);
+  center.set(origin.x,r,origin.z);
+  axis.set(tip.dx,tip.dy,tip.dz);q.setFromUnitVectors(up,axis);
+  offset.set(tip.x,tip.h,tip.z);
+  const point=new T.Vector3(dot.x,dot.h,dot.z);
+  assert(Math.abs(point.distanceTo(center)-r)<1e-10);
+  assert(Math.abs(point.distanceTo(offset.clone().addScaledVector(axis,leather))-leather)<1e-10);
+  assert.deepEqual(strikeCloud({origin,angle,contact,embedded,power:.8,age:.2}).tip,dot);
+  let nearest=1;
+  for(let j=0;j<pos.count;j++){
+   v.fromBufferAttribute(pos,j).applyQuaternion(q).add(offset);
+   assert(v.y>=0);
+   nearest=Math.min(nearest,v.distanceTo(center)-r)
+  }
+  assert(nearest>=-1e-7&&nearest<.006)
+ }
+ shape.dispose()
+});
 import {pullVoice} from '../games/billiards/impact.mjs';
 
 test('all 100 power settings meet their exact seven charge bands in both directions',()=>{
@@ -388,7 +416,7 @@ test('upward jumps clear the tip and the leather stays above the cloth at fracti
   const base=rack(rule),origin=base.balls[0],angle=rule===8 ? .37 : -.32;
   const power=lift===65 ? .5 : 1,contact=[0,top,lift];
   const shot={base,...shoot(base,angle,power,...contact)},marks=timeline(shot).marks;
-  const tip=tipPoint(origin,angle,contact),saved=JSON.stringify(shot.events);
+  const tip=tipPose(origin,angle,contact),saved=JSON.stringify(shot.events);
   let prev=0;
   for(let i=0;i<=56;i++){
    const t=i/4,ball=frame(base,shot.frames,t,false,marks).balls[0];
@@ -396,7 +424,8 @@ test('upward jumps clear the tip and the leather stays above the cloth at fracti
    const f=followThrough(chalk,ball),d=f.gap-1.06;
    const y=tip.h+d*tip.dy;
    assert.ok(y-.24*Math.hypot(tip.dx,tip.dz)>=.012-1e-9);
-   assert.ok(Math.hypot(tip.x+d*tip.dx-ball.x,tip.z+d*tip.dz-ball.z,y-1.12-ball.height)>=1.12-1e-8);
+   assert.ok(Math.hypot(tip.x+(d+leather)*tip.dx-ball.x,tip.z+(d+leather)*tip.dz-ball.z,
+    y+leather*tip.dy-1.12-ball.height)>=1.12+leather-1e-8);
    assert.ok(Math.abs(d-prev)<.85);
    if(i===0)assert.equal(d,0);
    if(i%5===0)assert.deepEqual(f,followThrough(chalk,ball));

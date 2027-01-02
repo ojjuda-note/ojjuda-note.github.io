@@ -65,13 +65,14 @@ test('2D lighting stays still while a stripe spins into the pocket and cue eleva
  assert.equal(stack.length,0)
 });
 
-import {flatStrike,strikeCloud,tipPoint} from '../games/billiards/cue-fx.mjs';
+import {chalkPoint} from '../games/billiards/energy.mjs';
+import {flatStrike,strikeCloud} from '../games/billiards/cue-fx.mjs';
 test('chalk begins after 15 ms and its glint is local to the actual tip',()=>{
  const shot={origin:{x:3,z:1},angle:1.5,contact:[.5,-.6,45],power:1};
  const at=ms=>strikeCloud({...shot,age:ms*.06/17});
  assert.equal(at(14),null);assert(at(16).opacity>0);assert.equal(at(29).flash,0);
  assert(at(62).flash>.55&&at(62).waveOpacity>0);assert.equal(at(120).flash,0);
- assert.equal(at(284),null);assert.deepEqual(at(62).tip,tipPoint(shot.origin,shot.angle,shot.contact));
+ assert.equal(at(284),null);assert.deepEqual(at(62).tip,chalkPoint(shot.origin,shot.angle,shot.contact));
  assert.equal(strikeCloud({...shot,age:.3,power:.3}).waveOpacity,0)
 });
 test('flat chalk uses bounded deterministic particles, cleans up and leaves the shot intact',()=>{

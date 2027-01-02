@@ -1,6 +1,7 @@
 import {clarity,focusArt} from './event-fade.mjs?v=1';
 import {closingView} from './finale.mjs?v=1';
-import {cueFX,chargeMotion,tipPoint,flatStrike,flatCharge} from './cue-fx.mjs?v=13';
+import {cueFX,chargeMotion,flatStrike,flatCharge} from './cue-fx.mjs?v=14';
+import {tipPose,leather} from './energy.mjs?v=5';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=6';
 import {presentation} from './presentation.mjs?v=2';
@@ -27,6 +28,15 @@ function previewGuide(s,a,contact,p){
  const value=guideSegments(s,a,contact,p);
  guideCache={state:s,key,value,preview:s.preview};
  return value
+}
+export function leatherMesh(){
+ const profile=[];
+ for(let i=0;i<=10;i++){
+  const a=i*Math.PI/20;
+  profile.push(new T.Vector2(leather*Math.sin(a),leather*(1-Math.cos(a))))
+ }
+ profile.push(new T.Vector2(leather,shaftParts[0][1]));
+ return new T.LatheGeometry(profile,24)
 }
 const tau=Math.PI*2,V=T.Vector3;
 // At fractional device pixel ratios innerHeight can round to 540 even
@@ -748,7 +758,8 @@ export function build(canvas,carom,allowRetry=false){
   const m=[rubber,ivory,maple,brass,grip][i];
   const finish=m===maple||m===grip?m:m.clone();
   finish.transparent=true;
-  mesh(new T.CylinderGeometry(r2,r1,b-a,16),finish,0,(a+b)/2,0,stick)
+  if(i===0)mesh(leatherMesh(),finish,0,0,0,stick);
+  else mesh(new T.CylinderGeometry(r2,r1,b-a,16),finish,0,(a+b)/2,0,stick)
  }
  for(const part of stick.children)part.castShadow=castShadows;
  const woodParts=stick.children.slice(),fibre=lightCue(T,cloth,maple),shaftDir=new V();
@@ -1101,7 +1112,7 @@ export function build(canvas,carom,allowRetry=false){
    stick.visible=guide||stroke!==null||!!follow;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
-    const tip=tipPoint(follow?.origin??s.balls[s.cue||0],follow?.angle??a,follow?.contact??contact);
+    const tip=tipPose(follow?.origin??s.balls[s.cue||0],follow?.angle??a,follow?.contact??contact,s.embedded);
     const d=shaftDir.set(tip.dx,tip.dy,tip.dz);
     const back=s.block?.withdraw??((follow?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
     stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,back);
@@ -1469,15 +1480,18 @@ export function overhead(canvas,carom){
    }
    if(guide||stroke!=null||s.follow){
     // Project the 3D tip and shaft onto the cloth, including raised cues.
-    const f=s.follow,tip=tipPoint(f?.origin??c,f?.angle??a,f?.contact??contact);
+    const f=s.follow,tip=tipPose(f?.origin??c,f?.angle??a,f?.contact??contact,s.embedded);
     const gap=s.block?.withdraw??((f?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
     const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
     const u=x+tip.dx*30,v=y+tip.dz*30;
     g.save();g.lineCap='round';g.globalAlpha=f?.opacity??1;
     if(motion)flatCharge(g,x,y,tip,s,motion);
-    line(x+.1,y+.12,u+.1,v+.12,.68,'#001e273f');
-    line(x,y,u,v,.54,wood);
-    line(x,y,x+tip.dx*.55,y+tip.dz*.55,.52,'#638ca9');g.restore()
+    // Canvas adds a round cap in front of the path. Start at its
+    // projected centre so it doesn't extend past the 3D leather.
+    const cx=x+tip.dx*leather,cz=y+tip.dz*leather;
+    line(cx+.1,cz+.12,u+.1,v+.12,.68,'#001e273f');
+    line(x+tip.dx*.55,y+tip.dz*.55,u,v,.54,wood);
+    line(cx,cz,x+tip.dx*.55,y+tip.dz*.55,2*leather,'#638ca9');g.restore()
    }
    const ballOrigin=b=>{
     g.translate(b.x,b.z);
