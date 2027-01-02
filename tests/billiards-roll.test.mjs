@@ -83,38 +83,63 @@ test('carom contacts in short runs keep every centre on the same clock as replay
   check(!/hitTime|railTurn|sharedTime/.test(JSON.stringify(tape)))
  }
 });
-test('pool keeps an isolated brush on the same tick as the first rail',()=>{
+test('pool keeps a brush on the first rail tick without losing earlier contact',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
  const s=nn('pool8',10);s.bankV=1;
- const q={dx:-.017452,dy:-.999848,v:1668,top:.45,side:.49};
- const tape=ta(s,q),{frames,events}=tape,idx=events.findIndex(e=>e.s===739);
- const group=events.slice(idx,idx+3),[rail,hit,back]=group;
- const base={carom:false,cue:0,balls:s.balls.map(b=>({n:b.id}))};
- const t=hit.hitTime,u=back.railTurn.t;
- check(t===rail.railTurn.t&&t<u&&rail.b!==back.b&&hit.s===rail.s);
- const pos=time=>draw(base,frames,time,true).balls;
- for(const e of [rail,back]){
-  const m=contactPoint(base,frames,e,true),p=pos(m.t)[e.b];
-  near([Math.hypot(p.x-m.x,p.z-m.z),p.z],[1.1,-48.9])
- }
- const p=pos(t),a=p[hit.a],b=p[hit.b],m=contactPoint(base,frames,hit,true);
- near([Math.hypot(a.x-b.x,a.z-b.z),m.x,m.z],[2.2,(a.x+b.x)/2,(a.z+b.z)/2]);
- for(let i=0;i<=256;i++){
-  const p=pos(Math.floor(t)+i/128);
-  for(const j of [hit.a,hit.b]){
-   const a=p[j];
-   check(a.z>=-48.900001&&!p.some((b,k)=>k!==j&&!b.out&&Math.hypot(a.x-b.x,a.z-b.z)<2.199999))
+ for(const [dx,dy,early] of [[-.017452,-.999848,false],[-.017435,-.999848,false],
+                             [-.017529,-.999846,false],[-.0174,-.999849,false],
+                             [-.017609,-.999845,true],[-.017566,-.999846,true]]){
+  const q={dx,dy,v:1668,top:.45,side:.49};
+  const tape=ta(s,q),{frames,events}=tape,idx=events.findIndex(e=>e.s>=738&&e.t==='cush');
+  const group=events.slice(idx,idx+3),[rail,hit,back]=group;
+  const base={carom:false,cue:0,balls:s.balls.map(b=>({n:b.id}))};
+  const t=hit.hitTime,u=back.railTurn.t;
+  check(t===rail.railTurn.t&&t<u&&rail.b!==back.b&&hit.s===rail.s);
+  const pos=time=>draw(base,frames,time,true).balls;
+  for(const e of [rail,back]){
+   const m=contactPoint(base,frames,e,true),p=pos(m.t)[e.b];
+   near([Math.hypot(p.x-m.x,p.z-m.z),p.z],[1.1,-48.9])
   }
+  const p=pos(t),a=p[hit.a],b=p[hit.b],m=contactPoint(base,frames,hit,true);
+  near([Math.hypot(a.x-b.x,a.z-b.z),m.x,m.z],[2.2,(a.x+b.x)/2,(a.z+b.z)/2]);
+  const start=early?events[idx-1].hitTime:t;
+  if(early){
+   const first=events[idx-1],p=pos(start),m=contactPoint(base,frames,first,true);
+   check(start<t&&first.t==='hit');
+   const a=p[first.a],b=p[first.b];
+   near([Math.hypot(a.x-b.x,a.z-b.z),m.x,m.z],[2.2,(a.x+b.x)/2,(a.z+b.z)/2]);
+   group.unshift(first)
+  }
+  for(let i=Math.floor(start)*128;i<=Math.ceil(u)*128;i++){
+   const p=pos(i/128);
+   for(const j of [hit.a,hit.b]){
+    const a=p[j];
+    check(a.z>=-48.900001&&!p.some((b,k)=>k!==j&&!b.out&&Math.hypot(a.x-b.x,a.z-b.z)<2.199999))
+   }
+  }
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=time=>run(shot,time,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
+  play(start-.00001);check(!heard.length);
+  if(early){play(start);play(start);check(heard.length===1)}
+  play(t);play(t);check(heard.length===group.length-1);
+  play(u);play(u);check(heard.length===group.length&&heard.every((e,k)=>e===group[k]));
+  check(!/railTurn|hitTime|bankCentres/.test(JSON.stringify(tape)));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(s,q,...args).events.some(e=>e.railTurn||e.hitTime!=null))
  }
- const shot={...tape,base,world:true},run=replayCursor(),heard=[];
- const play=time=>run(shot,time,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
- play(t-.00001);check(!heard.length);play(t);play(t);check(heard.length===2);
- play(u);play(u);check(heard.length===3&&heard.every((e,k)=>e===group[k]));
- check(!/railTurn|hitTime|bankCentres/.test(JSON.stringify(tape)));
- for(const args of [[true,true],[true,false,null,true]])check(!ta(s,q,...args).events.some(e=>e.railTurn||e.hitTime!=null))
+ // The other two balls can also meet on the far side of the table.
+ const tape=ta(s,{dx:-.017295,dy:-.99985,v:1668,top:.45,side:.49});
+ const [rail,hit]=tape.events.filter(e=>e.s===881);
+ const t=hit.hitTime,base={carom:false,cue:0,balls:s.balls.map(b=>({n:b.id}))};
+ check(rail.railTurn.t===t&&hit.a!==rail.b&&hit.b!==rail.b);
+ const p=draw(base,tape.frames,t,true).balls,m=contactPoint(base,tape.frames,rail,true);
+ near([Math.hypot(p[rail.b].x-m.x,p[rail.b].z-m.z),
+       Math.hypot(p[hit.a].x-p[hit.b].x,p[hit.a].z-p[hit.b].z)],[1.1,2.2]);
+ const heard=[],run=replayCursor(),shot={...tape,base,world:true};
+ for(const time of [t-.001,t,t])run(shot,time,(kind,v,e)=>{if(e.s===881)heard.push(e)});
+ check(heard.length===2&&heard[0]===rail&&heard[1]===hit)
 });
 test('pool rebounds keep the hit between both rails, including a three-contact frame',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
