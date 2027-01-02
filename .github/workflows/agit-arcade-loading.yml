@@ -13,6 +13,8 @@ on:
       - 'agit2/**'
       - 'shared/brand/mobile.css'
       - 'tests/agit2-terrace.test.cjs'
+      - 'tests/agit2-rooftop.test.cjs'
+      - 'supabase/migrations/*_retire_agit2_rpc.sql'
       - 'tests/warm-suite.test.cjs'
       - 'tests/evening-20261223.test.cjs'
       - 'tests/tester-popup.test.cjs'
@@ -57,7 +59,7 @@ jobs:
       - run: npm --prefix tests ci --ignore-scripts
       - name: Test member scope and arcade entry regressions
         run: |
-          node --test tests/agit-week-db.test.cjs tests/agit-week.test.cjs tests/ant-hunt-ranking.test.cjs tests/monthly-game-personal-rank-dom.test.cjs
+          node --test tests/agit2-rooftop.test.cjs tests/agit-week-db.test.cjs tests/agit-week.test.cjs tests/ant-hunt-ranking.test.cjs tests/monthly-game-personal-rank-dom.test.cjs
           node --test tests/inline-scripts.test.cjs tests/push-notifications.test.cjs tests/game-release-refresh.test.cjs tests/world-game-challenges.test.cjs
           node --test tests/evening-20261223.test.cjs tests/evening-20261227.test.cjs tests/evening-20261228.test.cjs tests/tester-popup.test.cjs
           node --test tests/world-weather.test.cjs tests/agit-hub.test.cjs tests/agit-daily-missions.test.cjs tests/service-notice-refresh.test.cjs
