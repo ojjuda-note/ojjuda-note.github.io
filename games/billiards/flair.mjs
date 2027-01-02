@@ -1,4 +1,4 @@
-import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
+import {impulsePlan,readImpulse} from './impulse.mjs?v=2';
 import {pocketOutcomes,jumpPass} from './broadcast.mjs?v=4';
 export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=4';
 export {readImpulse};

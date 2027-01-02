@@ -4,7 +4,9 @@ import * as T from '../games/billiards/three.module.min.js';
 import {cushionLoad,railShape,railSegments,cushionMesh} from '../games/billiards/cushion.mjs';
 import {paintImpulse,impulsePlan,readImpulse} from '../games/billiards/impulse.mjs';
 import {timeline} from '../games/billiards/flair.mjs';
-import {shoot} from '../games/billiards/physics.mjs';
+import {readFileSync} from 'node:fs';
+import {contactPoint} from '../games/billiards/flair.mjs';
+import {rack,shoot} from '../games/billiards/physics.mjs';
 import {missionRack} from '../games/billiards/mission.mjs';
 
 function trace(p,contact=[0,0,0],a=Math.PI/2){
@@ -60,6 +62,63 @@ test('the first hard contact can kick once, including a second-player carom tape
  for(const t of [12,24.5,26,31,80]){
   const state={balls:[{},{}]};readImpulse(state,shot,plan,t);
   assert.equal(!!state.kick,t>24&&t<30)
+ }
+});
+test('the electric ribbon follows the painted cue and stops at the same rail as audio',()=>{
+ const js=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const {frame,cueTrack}=Function(js.slice(js.indexOf('function frame('),js.indexOf('// Frame intervals'))+';return {frame,cueTrack}')();
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ for(const kind of ['pool8','carom4','carom3',8,9]){
+  const world=typeof kind==='string',cue=kind==='carom3'?1:0;
+  let base,tape;
+  if(world){
+   const st=nn(kind,10);st.turn=cue?'p2':'p1';st.bankV=1;
+   base={cue,carom:kind!=='pool8',balls:st.balls.map(b=>({n:b.id}))};
+   tape=ta(st,{dx:kind==='carom4'?-1:1,dy:0,v:2240,top:0,side:0})
+  }else{
+   base=rack(kind);tape=shoot(base,Math.PI/2,1)
+  }
+  const shot={...tape,world,base,power:1},before=JSON.stringify(tape);
+  const {marks,impulse}=timeline(shot),at=impulse.rails[0];
+  const rail=tape.events.find(e=>world?e.t==='cush'&&e.b===cue:e.type==='rail'&&e.n===0);
+  assert.equal(at,contactPoint(base,tape.frames,rail,world).t);
+  const pos=t=>frame(base,tape.frames,t,world,marks).balls[cue];
+  const render=(t,low)=>{
+   const state={balls:frame(base,tape.frames,t,world,marks).balls};
+   readImpulse(state,shot,impulse,t,cueTrack,marks);
+   const strokes=[];
+   paintImpulse(state.streak,null,(...v)=>strokes.push(v),low);
+   assert(strokes.length>0);
+   const [x,z,y,a,width]=strokes[0],h=(width-.035)/2,p=pos(t);
+   assert(Math.hypot(x-h*Math.cos(a)-p.x,z-h*Math.sin(a)-p.z,y-1.12-p.height)<1e-7);
+   if(t>at){
+    const b=pos(at);
+    assert.equal(strokes.length,2);
+    assert(Math.hypot(x+h*Math.cos(a)-b.x,z+h*Math.sin(a)-b.z)<1e-7)
+   }
+   return strokes
+  };
+  for(const low of [false,true]){
+   const live=render(at+.1,low);
+   render(at-.1,low);render(at,low);
+   for(let n=1;n<=8;n++){
+    const state={balls:frame(base,tape.frames,at+n/10,world,marks).balls};
+    readImpulse(state,shot,impulse,at+n/10,cueTrack,marks);
+    assert(state.streak?.fade>.8,'a fast reversal must not mute the trail')
+   }
+   assert.deepEqual(render(at+.1,low),live)
+  }
+  assert.equal(JSON.stringify(tape),before)
+ }
+});
+test('the local curve and spin clock follow measured contacts without retiming a remote shot',()=>{
+ for(const field of ['bankTime','hitTime']){
+  const hit={t:'hit',a:1,b:2,s:77,[field]:8.625};
+  const shot={events:[hit],world:true,contact:[.8,.6,30],power:1,base:{cue:1}};
+  assert.equal(impulsePlan(shot,[]).hit,8.625);
+  shot.base.online=true;
+  assert.equal(impulsePlan(shot,[]).hit,7.7)
  }
 });
 test('rubber nose and jaws coincide with the solver, deflect by strength and return to rest on seek',()=>{

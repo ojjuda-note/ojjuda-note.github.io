@@ -13,13 +13,13 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=42';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=43';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=52';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d88';
+import {build,overhead} from './scene.mjs?v=3d89';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -2074,7 +2074,7 @@ function playback(shot,t){
    state.kick=recoil(impact,state.chalk.power)
   }
   if(data.pots.length)pocketFeedback(shot,data.pots,t);
-  if(t>0)readImpulse(state,shot,timeline(shot).impulse,t);
+  if(t>0)readImpulse(state,shot,data.impulse,t,cueTrack,data.marks);
   if(showDirector(shot)){
    contactPose(shot.scene,state,shot,t);
    state.gapView=shotView(shot.scene,state,t);
@@ -2086,7 +2086,18 @@ function playback(shot,t){
 }
 function frame(base,frames,t,world,marks){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
- return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>{
+ return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>
+  ballPose(base,frames,t,world,marks,j,i,a,b,ball))}
+}
+// Sample only the cue for the fading streak. Use the same path as the
+// painted ball, including a landing or two cushions in a single frame.
+function cueTrack(shot,t,marks){
+ const {base,frames,world}=shot,j=base.cue||0,i=Math.floor(t),a=frames[i];
+ if(!a)return;
+ const p=ballPose(base,frames,t,world,marks,j,i,a,frames[i+1]||a);
+ if(!p.out)return {x:p.x,z:p.z,y:1.12+p.height}
+}
+function ballPose(base,frames,t,world,marks,j,i,a,b,ball){
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const entry=world&&!base.online&&frames.pocketEntries?.[j];
   // On a whole-frame drop the stored ball is already off the table.
@@ -2205,7 +2216,7 @@ function frame(base,frames,t,world,marks){
   // Use only that ball's contact times, including on a backward seek.
   const knots=first?.paths?.[j];
   if(knots?.length&&!out&&i<=knots.at(-1).t){
-   if(j&&t<=knots[0].t){x=ball.x;z=ball.z}
+   if(j&&t<=knots[0].t){x=base.balls[j].x;z=base.balls[j].z}
    else{
     let left=i,right=i+1,ax=a[idx],az=a[idx+1],bx=b[idx],bz=b[idx+1];
     for(const k of knots){
@@ -2231,8 +2242,8 @@ function frame(base,frames,t,world,marks){
    x=(entry.ax+(entry.x-entry.ax)*u)/10-25;
    z=(entry.az+(entry.z-entry.az)*u)/10-50
   }
-  return {...ball,x,z,out,height:j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks)}
- })}
+  const height=j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks);
+  return ball?{...ball,x,z,out,height}:{x,z,out,height}
 }
 // The solver can touch the cloth and rebound between two stored heights.
 // Split only that interval at the same instant used by dust and audio.
