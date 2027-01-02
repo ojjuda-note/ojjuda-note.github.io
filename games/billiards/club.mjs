@@ -13,13 +13,13 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=41';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=42';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=51';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=52';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d87';
+import {build,overhead} from './scene.mjs?v=3d88';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -2220,7 +2220,8 @@ function frame(base,frames,t,world,marks){
   const pass=world&&!base.online&&a.jawPass;
   if(pass?.slot===j&&!out&&t>=pass.left){
    const before=t<pass.t;
-   const u=(t-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   const phase=(t-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   const u=!before&&pass.fraction?pass.fraction(phase):phase;
    x=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;
    z=(pass.z+((before?pass.az:pass.bz)-pass.z)*u)/10-50
   }

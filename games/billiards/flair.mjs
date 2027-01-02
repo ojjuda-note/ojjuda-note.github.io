@@ -21,7 +21,8 @@ export function jawExit(frames,idx,t,world,x,z){
   if(pass?.slot===idx&&pass.jaw){
    if(i<t)continue;
    const before=i<pass.t;
-   const u=(i-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   const phase=(i-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   const u=!before&&pass.fraction?pass.fraction(phase):phase;
    px=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;
    pz=(pass.z+((before?pass.az:pass.bz)-pass.z)*u)/10-50
   }

@@ -448,10 +448,17 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
   const tape=ta(st,q),{frames:f,events}=tape,e=events.find(e=>e.s===step&&e.t==='cush');
   const r=e.railTurn;
-  // The adjacent event leaves too little room for an isolated correction.
-  if(k===90||k===714){check(!r);continue}
   const {t,slot,left}=r,right=r.right??left+2;
-  check(r.jaw&&t<step/10&&left<t&&t<right&&right-left<=16);
+  const slow=k===90||k===714;
+  check(r.jaw&&t<step/10&&left<t&&t<right);
+  if(slow){
+   const idx=events.indexOf(e),j=slot*3;
+   check(events[idx-1].railTurn.t<t&&t<events[idx+1].railTurn.t);
+   check(right-t<=48&&r.incoming>=r.outgoing);
+   near([r.fraction(0),r.fraction(1),r.speedAt(0)],[0,1,r.outgoing]);
+   near([r.speedAt(1)],[6*Math.hypot(f[right+1][j]-f[right][j],f[right+1][j+1]-f[right][j+1])]);
+   for(let n=1;n<=100;n++)check(r.speedAt(n/100)>0&&r.speedAt(n/100)<=r.speedAt((n-1)/100))
+  }else check(right-left<=16);
   const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
   const shot={...tape,base,world:true},play=replayCursor(),heard=[];
   const seek=u=>play(shot,u,(kind,v,o)=>{if(o===e)heard.push(kind)});
@@ -475,13 +482,29 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
   for(let n=left;n<right;n++){
    check(f[n].jawPass===r);
    const u=n+.5,b=ball(u),c=ball(u+.00001);
-   near([Math.hypot(c.x-b.x,c.z-b.z)*6e6],[r.speed],.0001);
-   near([rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,.5)[0].speed],[r.speed])
+   const speed=slow?(u<t?r.incoming:r.speedAt((u-t)/(right-t))):r.speed;
+   near([Math.hypot(c.x-b.x,c.z-b.z)*6e6],[speed],.0001);
+   near([rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,.5)[0].speed],[speed]);
+   if(slow){
+    const all=draw(base,f,u,true).balls;
+    check(!all.some((p,j)=>j!==slot&&!p.out&&Math.hypot(p.x-b.x,p.z-b.z)<2.2-1e-6));
+    check(Math.hypot(b.x-mark.x,b.z-mark.z)>=1.1-1e-6);
+    check(Math.hypot(ball(n).x-f[n][3*slot]/10+25,ball(n).z-f[n][3*slot+1]/10+50)<=1.1)
+   }
   }
   const end=tapeRoll(f,slot,right,true,1.1);
   tapeRoll(f,slot,left,true,1.1);
   near(tapeRoll(f,slot,right,true,1.1),end);
   check(!JSON.stringify(tape).includes('jawPass'));
+  if(slow){
+   const dense=f.slice(0,left+1);dense[left]=f[left].slice();
+   for(const u of [t,right]){
+    const row=f[left].slice(),b=ball(u);
+    row[slot*3]=(b.x+25)*10;row[slot*3+1]=(b.z+50)*10;dense.push(row)
+   }
+   near(end,tapeRoll(dense,slot,left+2,true,1.1),.00001);
+   check(!ta(st,q,true,false,null,true).frames.some(a=>a.jawPass))
+  }
   check(!ta(st,q,true,true).frames.some(a=>a.jawPass))
  }
 });
