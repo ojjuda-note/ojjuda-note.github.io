@@ -494,7 +494,13 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.addInitScript(()=>{
    const original=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(type,...args){
-    return type.includes('webgl')&&!window.restoreWebGL?null:original.call(this,type,...args)
+    if(this.id==='view'&&type.includes('webgl')&&!window.restoreWebGL){
+     if(window.failure==='throw')throw new DOMException('driver unavailable','InvalidStateError');
+     if(window.failure==='lost')return {isContextLost:()=>true};
+     this.dispatchEvent(new WebGLContextEvent('webglcontextcreationerror',{statusMessage:'Web page caused context loss and was blocked'}));
+     return null
+    }
+    return original.call(this,type,...args)
    }
   });
   await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
@@ -503,6 +509,15 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.locator('#menu').click();
   const retry3D=flat.locator('#lightView');
   assert.match(await retry3D.textContent(),/3D 다시 시도/);
+  const notice=flat.locator('#viewNote');
+  assert.match(await notice.textContent(),/브라우저가 3D 실행을 제한/);
+  for(const failure of ['throw','lost']){
+   await flat.evaluate(v=>window.failure=v,failure);
+   await retry3D.click();
+   assert.match(await notice.textContent(),/2D로 계속/);
+   assert.doesNotMatch(await notice.textContent(),/브라우저가/);
+   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대')
+  }
   await retry3D.click();
   assert.match(await retry3D.textContent(),/사용 불가/);
   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
@@ -604,6 +619,8 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.evaluate(()=>window.restoreWebGL=true);
   await retry3D.click();
   assert.match(await flat.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await notice.isVisible(),false);
+  assert.equal(await notice.textContent(),'');
   assert.equal(await flat.locator('#venue').inputValue(),savedView);
   assert.equal(await flat.evaluate(()=>JSON.stringify(localStorage)),priorState);
   await flat.locator('#resume').click();
@@ -621,16 +638,20 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   });
   await flat.waitForFunction(()=>document.getElementById('lightView').disabled,null,{timeout:5000});
   assert.equal(await viewLabel(),'2D 당구대');
+  assert.match(await notice.textContent(),/경기는 계속/);
   await flat.setViewportSize({width:568,height:320});
   await flat.locator('#zoom').click();
   await flat.waitForFunction(()=>document.getElementById('zoom').textContent.includes('2×'));
   await flat.evaluate(()=>window.loss.restoreContext());
   await flat.waitForFunction(()=>!document.getElementById('lightView').disabled,null,{timeout:6000});
   assert.equal(await viewLabel(),'2D 당구대');
+  assert.match(await notice.textContent(),/복구됐어요/);
   assert.equal(await flat.evaluate(()=>JSON.stringify(localStorage)),priorState);
   await flat.locator('#menu').click();
   await retry3D.click();
   assert.match(await viewLabel(),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await notice.isVisible(),false);
+  assert.equal(await notice.textContent(),'');
   assert.equal(await flat.locator('#venue').inputValue(),savedView);
   await flat.locator('#resume').click();
   await flat.locator('#power:enabled').waitFor({timeout:7000});

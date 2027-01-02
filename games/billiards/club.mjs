@@ -19,7 +19,7 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=38';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d72';
+import {build,overhead} from './scene.mjs?v=3d73';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d40';
 import {maker} from './maker.mjs?v=2';
@@ -204,11 +204,33 @@ const lightView=$('lightView'),viewKey='ojjuda.billiards.light';
 const cueCaption=$('cueView').textContent,clubBrand=panel.querySelector('b').textContent;
 let table,mainTable,lightCanvas,lightTable,preferLight=false;
 try{preferLight=!!lightView&&localStorage.getItem(viewKey)==='1'}catch{}
+function viewNotice(text=''){
+ const note=$('viewNote');
+ if(note){note.hidden=!text;note.textContent=text}
+}
+function openTable3D(){
+ // Keep browser diagnostics local. Some drivers throw during creation
+ // instead of returning null. Neither case should restart the match.
+ let blocked=false;
+ const failed=e=>{if(/was blocked/i.test(e.statusMessage))blocked=true};
+ canvas.addEventListener('webglcontextcreationerror',failed);
+ let model;
+ try{model=build(canvas,caromTable,!!lightView)}
+ catch(error){
+  if(!lightView)throw error;
+  console.warn('3D table initialization failed',error)
+ }finally{canvas.removeEventListener('webglcontextcreationerror',failed)}
+ if(!model)viewNotice(blocked?
+  '브라우저가 3D 실행을 제한했어요. 2D로 계속 플레이하고 잠시 후 다시 시도해 주세요.':
+  '3D 화면을 열지 못했어요. 2D로 계속 플레이할 수 있어요.');
+ return model
+}
 function useTable(light){
  // Keep the input canvas available for another WebGL request. A 2D
  // context on that same canvas would prevent a retry until reload.
  const requested3D=!light;
- if(requested3D&&!mainTable)mainTable=build(canvas,caromTable,!!lightView);
+ if(requested3D&&!mainTable)mainTable=openTable3D();
+ if(mainTable||!requested3D)viewNotice();
  const unavailable=requested3D&&!mainTable;
  if(unavailable)light=true;
  if(light&&!lightCanvas){
@@ -255,7 +277,8 @@ canvas.addEventListener('webglcontextlost',event=>{
  }
  if(lightView){
   lightView.disabled=true;
-  lightView.textContent='2D 사용 중 · 3D 복구 대기'
+  lightView.textContent='2D 사용 중 · 3D 복구 대기';
+  viewNotice('3D 연결이 끊겨 2D로 전환했어요. 경기는 계속됩니다.')
  }
 });
 canvas.addEventListener('webglcontextrestored',()=>{
@@ -263,7 +286,8 @@ canvas.addEventListener('webglcontextrestored',()=>{
  // Let the player finish aiming before switching cameras.
  if(lightView){
   lightView.disabled=false;
-  lightView.textContent='3D 화면으로 돌아가기'
+  lightView.textContent='3D 화면으로 돌아가기';
+  viewNotice('3D 화면이 복구됐어요. 원하는 때에 전환하세요.')
  }
  dirty=true
 });

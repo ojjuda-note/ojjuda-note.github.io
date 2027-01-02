@@ -435,6 +435,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 #panel #savedShots li button:first-of-type{font-size:21px}
 #panel button[aria-pressed=true]:not(.gold):not([data-pin]){background:#1a403e;color:#c0f6e7;border-color:#4d858177}
 #panel #sideline{font-size:13px;text-wrap:balance}
+#panel #viewNote{margin:0;color:#e0d6bb;font-size:14px;line-height:1.5;word-break:keep-all}
 #panel #metrics{margin:0;font-size:13px;font-variant-numeric:tabular-nums;color:#b6ccc8}
 #panel #sound,#panel #crowdSound,#panel #autoCamera,#panel #sideline,#panel #eventPace,#panel #flair{font-size:13px}
 #panel #venue{padding:4px 6px;font-size:14px}
@@ -551,7 +552,8 @@ body:has(#precision[open]) footer{visibility:hidden}
 <button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button>
 <button id="eventPace" aria-pressed="true">연출 · 천천히</button>
 </div>
-<button id="lightView" hidden>가벼운 2D 화면으로 전환</button>
+<button id="lightView" aria-describedby="viewNote" hidden>가벼운 2D 화면으로 전환</button>
+<p id="viewNote" role="status" hidden></p>
 <button id="openingFilm" hidden>오프닝 영상 보기</button>
 </section>
 <section class="menuSection" aria-label="소리와 연출"><h3>소리와 연출</h3>
@@ -653,6 +655,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d187&rev=pocket1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d188&rev=pocket1').catch(e=>{console.error(e);failed()})
 </script></html>
 
