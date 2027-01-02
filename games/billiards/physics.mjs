@@ -208,12 +208,13 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
     start.jaws.push({slot:index,t:t*60,...centre})
   }
   record();
-  let touched=false;
+  let touched=false,airborneInFrame=false;
   for(let step=1;step<=360*24;step++){
     if(sliced&&step%96===0)yield;
     changed.fill(0);
     let moving=false;
     const t=step*dt;
+    if(flight&&(flight.h||flight.up))airborneInFrame=true;
     for(let index=0;index<balls.length;index++){
       const b=balls[index];
       if(b.out)continue;
@@ -346,7 +347,10 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         // Reapplying the tangential velocity made thin cuts faster than the shot.
         // Keep the exact first direct contact for local playback. The
         // object has not moved yet, even on a tightly packed break.
-        if(capture&&!preview&&!s.online&&!flight&&!events.length&&!i&&back>0){
+        // A raised cue can settle before the first hit. Only split a
+        // fully grounded interval so no landing is interpolated away.
+        if(capture&&!preview&&!s.online&&!events.length&&!i&&back>0&&
+            (!flight||(s.shots>0&&!s.missionPocket&&drag===clothDeceleration&&!airborneInFrame))){
           Object.defineProperty(frames,'firstHit',{value:{
             t:(t-back)*60,slot:j,ax:a.x-a.vx*back,az:a.z-a.vz*back,
             bx:b.x,bz:b.z,speed:len(a.vx,a.vz)
@@ -370,7 +374,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
     }
     if(preview&&(changed[0]||cue.out||!moving))break;
     side*=.999;top*=.9978;
-    if(!(step%6))record();
+    if(!(step%6)){record();airborneInFrame=false}
     if(!moving)break;
   }
   record();

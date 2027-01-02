@@ -21,7 +21,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d69';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d38';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d39';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -1553,7 +1553,7 @@ function prepareBreak(shot,at){
  }
  const first=shot.events?.[0];
  const target=shot.world?first?.s/10:first?.t*60;
- // Require a measured cue-to-object impact. Leave clusters, jumps and
+ // Require a measured cue-to-object impact. Leave clusters, airborne hits and
  // camera changes on their normal event path.
  const direct=!shot.world&&shot.base.shots>0&&first?.type==='hit'&&first.from===0&&
   shot.frames.firstHit?.t===target&&!shot.scene&&!shot.practice&&

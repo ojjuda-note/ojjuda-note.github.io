@@ -557,6 +557,27 @@ test('a full simultaneous break preserves the eight offsets even as the audio cl
  }
 });
 
+test('a raised cue that settled before a direct hit keeps its exact local time',()=>{
+ const aimAtOne=s=>{const c=s.balls[0],b=s.balls.find(v=>v.n===1);return Math.atan2(b.x-c.x,c.z-b.z)};
+ const start={...rack(9),bankV:1},mid=shoot(start,0,1).next,base=shoot(mid,aimAtOne(mid),.54).next,aim=aimAtOne(base);
+ for(const lift of [5,10,18]){
+  const q=shoot(base,aim,.36,0,0,lift),hit=q.events[0],first=q.frames.firstHit;
+  assert.equal(hit.type,'hit');assert.equal(hit.n,1);
+  assert.equal(first.t,hit.t*60);assert.equal(q.frames[Math.floor(first.t)].height,0);
+  assert.ok(Math.abs(Math.hypot(first.ax-first.bx,first.az-first.bz)-2.24)<1e-9);
+  const online=shoot({...base,online:true},aim,.36,0,0,lift);
+  assert.equal(online.frames.firstHit,undefined);
+  assert.deepEqual(online.events,q.events);
+  assert(!JSON.stringify(q).includes('firstHit'));
+  assert.equal(shoot(base,aim,.36,0,0,lift,true).frames.firstHit,undefined);
+  assert.equal(shoot({...base,missionPocket:1},aim,.36,0,0,lift).frames.firstHit,undefined)
+ }
+ const bounce=shoot(base,aim,.36,0,0,25);
+ assert.equal(bounce.events[0].type,'land');assert.equal(bounce.frames.firstHit,undefined);
+ const near={...base,balls:base.balls.map(b=>b.n===1?{...b,x:base.balls[0].x,z:base.balls[0].z-2.5}:b)};
+ const air=shoot(near,0,.36,0,0,18);
+ assert.equal(air.events[0].type,'hit');assert(air.events[0].t<1/60);assert.equal(air.frames.firstHit,undefined)
+});
 test('local break lookahead respects solver times, cutoffs and cancellation',async()=>{
  const {contactVoices}=await import('../games/billiards/impact.mjs');
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
@@ -614,9 +635,9 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);voices.stop()
  }
  // Use the second shot of an actual rack with a separated first hit.
- for(const rule of [8,9])for(const mode of ['live','replay','cancel','crowded','missing','scene','practice','mission','online','busy','hidden','observer','pause']){
+ for(const rule of [8,9])for(const lift of [0,5])for(const mode of ['live','replay','cancel','crowded','missing','scene','practice','mission','online','busy','hidden','observer','pause']){
   const start={...rack(rule),bankV:1},base=shoot(start,0,1).next;
-  const shot={...shoot(base,(rule===8?-3:1)*Math.PI/24,.54),base,event:0,replay:mode==='replay'};
+  const shot={...shoot(base,(rule===8?-3:1)*Math.PI/24,.54,0,0,lift),base,event:0,replay:mode==='replay'};
   const first=shot.events[0];
   assert.equal(base.shots,1);
   assert.equal(first.type,'hit');assert.equal(shot.frames.firstHit.t,first.t*60);
