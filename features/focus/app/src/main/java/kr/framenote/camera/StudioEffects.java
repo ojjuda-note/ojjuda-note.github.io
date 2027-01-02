@@ -10,6 +10,22 @@ import java.util.concurrent.CancellationException;
 final class StudioEffects {
     static final int OUTPUT_EDGE=4096;
     private static final int STANDARD_EDGE=3072;
+    interface PreviewReader { Bitmap decode(int edge)throws IOException; }
+
+    static Bitmap originalPreview(long available,PreviewReader reader)throws IOException{
+        // Keep space for two standard ARGB render buffers and an encoded result.
+        // This estimates heap pressure, not the native detector's peak memory.
+        long reserve=8L*STANDARD_EDGE*STANDARD_EDGE+AiQualityRules.MAX_OUTPUT_BYTES;
+        int edge=AiPhotoFiles.PREVIEW_EDGE;
+        if(available<reserve+8L*edge*edge)edge=1280;
+        check();
+        try{return reader.decode(edge);}
+        catch(OutOfMemoryError limited){
+            check();
+            return reader.decode(edge==1280?960:1280);
+        }
+    }
+
     static byte[] render(Context ctx,AiEditOperation op,Uri first,Uri second,int amount,String scope,
                          Bitmap strokes,Bitmap protectedMask,int edge) throws Exception {
         if(edge>STANDARD_EDGE){
@@ -133,7 +149,7 @@ final class StudioEffects {
         }
     }
 
-    private static byte[] jpeg(Bitmap image, boolean preserveTexture)throws IOException{
+    static byte[] jpeg(Bitmap image, boolean preserveTexture)throws IOException{
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
         if(!image.compress(Bitmap.CompressFormat.JPEG,preserveTexture ? 99 : 96,bytes))
             throw new IOException("결과를 저장할 수 없어요");

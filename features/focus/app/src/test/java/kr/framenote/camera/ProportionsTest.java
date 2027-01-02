@@ -33,6 +33,38 @@ public class ProportionsTest {
     static List<GroupSelfie.Face> faces() {
         return Collections.singletonList(new GroupSelfie.Face(new RectF(.45f,.11f,.55f,.23f),.98f));
     }
+    @Test public void partialTorsoRejectsWrongFaceAndJoinedCouple(){
+        Guide.Pose p=pose();
+        Bitmap mask=matte();
+        try{
+            List<GroupSelfie.Face> pair=Arrays.asList(faces().get(0),
+                    new GroupSelfie.Face(new RectF(.70f,.11f,.80f,.23f),.98f));
+            p.p[9]=new float[]{.08f,.63f,.95f};
+            assertNull(Proportions.partialTorsoPlan(mask,p,pair,mask,Proportions.BALANCED));
+            assertNotNull(Proportions.partialTorsoPlan(mask,p,faces(),mask,Proportions.BALANCED));
+            p.p[0][1]=.75f;
+            assertNull(Proportions.partialTorsoPlan(mask,p,faces(),mask,Proportions.BALANCED));
+        }finally{mask.recycle();}
+    }
+
+    @Test public void crossingElbowStaysFixedWhenWristIsHidden(){
+        Guide.Pose p=pose();
+        Bitmap mask=matte();
+        try{
+            p.p[7]=new float[]{.40f,.53f,.95f};
+            p.p[9][2]=0;
+            Proportions plan=Proportions.plan(mask,p,faces(),mask);
+            assertNotNull(plan);
+            float[] delta=new float[2];
+            plan.displacement(.53f,.40f,delta);
+            assertTrue(Math.abs(delta[0])>0);
+            plan.protectForearms(p,1);
+            plan.displacement(.53f,.40f,delta);
+            assertEquals(0,delta[0],0);
+            assertEquals(0,delta[1],0);
+        }finally{mask.recycle();}
+    }
+
     @Test public void smallUniformHeadAndLongerHipToFootWithFixedSoles(){
         Bitmap m=matte(); Bitmap image=Bitmap.createBitmap(600,900,Bitmap.Config.ARGB_8888);
         image.eraseColor(Color.GRAY);

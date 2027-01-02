@@ -374,7 +374,8 @@ final class Vision implements AutoCloseable {
         boolean tracking,still,sceneCut,scenic,recognizedFood,globallySoft; ReferenceLook.Stats referenceStats;
         Guide.Advice referenceFraming;
         byte[] referenceScene;
-        int referencePeople;
+        int referencePeople,recentPeople;
+        long recentPeopleAt;
         int coupleMode=-1,portraitMode=-1,landscapeMode=-1;
         boolean landscapeFlipped,landscapeVerified,landscapeGuideOnly;
         boolean coupleAligned,coupleFlipped,portraitAligned,portraitFlipped;
@@ -384,6 +385,11 @@ final class Vision implements AutoCloseable {
         float referenceInverseLength;
         RectF target;
         Food.Frame food;GroupSelfie.Frame group;Guide.Pose p;Guide.Light light;Guide.Advice advice;float motion,frameZoom;long frameTime,subjectAt,sceneEvidenceAt;int period;int subject=-1;boolean sceneMatches;
+        // Rear-camera composition may see a group even when the pose detector returns one body.
+        // Keep this frame's actual count, not the reference selector's two-person cap.
+        int capturePeople(int visible){
+            return measuredFaces==null?visible:Math.max(visible,measuredFaces.size());
+        }
         boolean preserveDarkExposure(){
             return advice.id==14 || light.holiday && light.peaks>.015f
                     || (p.person||tracking||group!=null) && light.face>.22f;
@@ -450,7 +456,7 @@ final class Vision implements AutoCloseable {
                     }
                     groupFrame=new GroupSelfie.Frame(detected,prior);
                     int count=groupFrame.faces.size();
-                    if(count>=recentFaceCount||now-fullGroupAt>=2100){recentFaceCount=count;fullGroupAt=now;}
+                    if(count>=recentFaceCount||now-fullGroupAt>=Photo.GROUP_MEMORY_MS){recentFaceCount=count;fullGroupAt=now;}
                     if(groupFrame.faces.size()>=2){
                         holdGroupUntil=now+1700;
                     }
@@ -460,6 +466,9 @@ final class Vision implements AutoCloseable {
                 }
                 lastFacesAt=now;
             }
+            // Carry the evidence even when the UI has already switched back to a single pose.
+            r.recentPeople=recentFaceCount;
+            r.recentPeopleAt=fullGroupAt;
             if(Selfie.groupPose(lock)||now<holdGroupUntil){
                 if(groupFrame==null)groupFrame=new GroupSelfie.Frame(Collections.emptyList(),Collections.emptyList());
                 r.group=groupFrame;r.advice=groupFrame.advice();Selfie.groupDirection(groupFrame,lock,r.advice);r.sceneMatches=true;r.p=noPose;
@@ -623,23 +632,30 @@ final class Vision implements AutoCloseable {
         final Guide.Pose pose;final List<GroupSelfie.Face> faces;final int maskTurn;
         StillSubject(Guide.Pose p,List<GroupSelfie.Face> f,int t){pose=p;faces=f;maskTurn=t;}
     }
-    private StillSubject stillSubject(Bitmap image,boolean crop)throws Exception{
-        return stillSubject(image,crop,null);
-    }
-    private StillSubject stillSubject(Bitmap image,boolean crop,float[] embedding)throws Exception{
-        Guide.Pose p=new Guide.Pose(joints(image),crop);
+    private StillSubject stillSubject(Bitmap image,boolean crop,float[] embedding,boolean knownPair,
+                                      Photo.CaptureSubjects subjects)throws Exception{
+        // A required pair is remeasured per crop or rejected. A whole-frame
+        // pose can mix people and its single-face rotation cannot pass the pair gate.
+        Guide.Pose p=knownPair?noPose:new Guide.Pose(joints(image),crop);
         float aspect=image.getWidth()/(float)image.getHeight();
         int turn=Proportions.detectorTurn(p,aspect);
         boolean complete=Proportions.fullFigure(p,aspect);
         if(!crop&&!complete&&turn==0)return new StillSubject(noPose,Collections.emptyList(),0);
         if(groupDetector==null)groupDetector=new GroupSelfie(assets,models);
-        List<GroupSelfie.Face> faces=groupDetector.detect(image);
+        List<GroupSelfie.Face> faces=subjects!=null?groupDetector.detectCapturePreview(image,subjects):
+                knownPair?groupDetector.detectPairPreview(image):groupDetector.detect(image);
+        // A single rotated pose cannot resolve an incomplete group. Avoid
+        // another pose pass and scene inference on an already rejected edit.
+        if(subjects!=null&&subjects.multiple()&&faces.size()<2)
+            return new StillSubject(noPose,Collections.emptyList(),0);
         if(faces.size()<=1 && turn!=0 && (!complete||faces.isEmpty()||!faces.get(0).bounds.contains(p.p[0][1],p.p[0][0]))){
             Bitmap upright=quarterTurn(image,turn);
             try{
                 Guide.Pose other=new Guide.Pose(joints(upright));
                 if(Proportions.fullFigure(other,1/aspect)||crop&&other.person&&other.has(0)){
-                    List<GroupSelfie.Face> rotated=groupDetector.detect(upright);
+                    List<GroupSelfie.Face> rotated=groupDetector.detectRotatedPreview(upright,subjects);
+                    if(subjects!=null&&subjects.multiple())
+                        return new StillSubject(noPose,Collections.emptyList(),0);
                     if(rotated.size()==1 && !(toyInWholeScene(upright)&&toyAtPose(upright,other))){
                         GroupSelfie.Face face=rotated.get(0);RectF b=restoreFace(face.bounds,turn);
                         if(face.bounds.contains(other.p[0][1],other.p[0][0]) && (faces.isEmpty()||GroupSelfie.overlap(b,faces.get(0).bounds)>=.35f))
@@ -666,7 +682,7 @@ final class Vision implements AutoCloseable {
     PhotoEdit.Subject editSubject(Bitmap image)throws Exception{
         float[] vector=null;
         try{vector=sceneEmbedding(image);}catch(Exception error){android.util.Log.w("OjjudaFocus","Apparel scene unavailable",error);}
-        StillSubject person=stillSubject(image,true,vector);
+        StillSubject person=stillSubject(image,true,vector,false,null);
         PhotoEdit.Subject subject=PhotoEdit.Subject.from(person.pose,person.faces);
         if(subject.people==1 && subject.heads!=null){
             Bitmap mask=null;
@@ -1054,15 +1070,32 @@ final class Vision implements AutoCloseable {
             return second;
         }finally{if(input!=view)input.recycle();view.recycle();}
     }
-    Proportions portraitProportionPlan(Bitmap image, Mask mask) throws Exception {
+    Proportions portraitProportionPlan(Bitmap image, Mask mask, boolean requirePair,RectF[] source) throws Exception {
+        return portraitProportionPlan(image,mask,requirePair,source,false,null);
+    }
+    Proportions portraitProportionPlan(Bitmap image,Mask mask,boolean requirePair,RectF[] source,
+                                       boolean recomposed,Photo.CaptureSubjects subjects) throws Exception {
         float scale = Math.min(1f, 480f / Math.max(image.getWidth(), image.getHeight()));
         Bitmap small = Bitmap.createScaledBitmap(image, Math.max(1,Math.round(image.getWidth()*scale)),
                 Math.max(1,Math.round(image.getHeight()*scale)), true);
         Bitmap alpha=null;
         try {
-            StillSubject subject=stillSubject(small,true);
+            StillSubject subject=stillSubject(small,true,null,requirePair&&source!=null&&source.length==2,subjects);
+            // Scene filtering or a rejected warp must not promote one partner to a solo subject.
+            if(subjects!=null){
+                if(subjects.crowded())return null;
+                requirePair|=subjects.multiple();
+            }
             Guide.Pose measured=subject.pose;
-            if(measured==null||subject.faces.size()>1)return null;
+            if(measured==null||subject.faces.size()>2||(requirePair&&subject.faces.size()!=2))return null;
+            int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);
+            if(subject.faces.size()==2){
+                // Check the preview against the source before redetecting the
+                // full render. Segment only after all required faces agree.
+                PairPortrait.FullFaces full=source==null||recomposed?()->groupDetector.detectPhoto(image):null;
+                return PairPortrait.detect(small,subject.faces,source,full,profile,this::joints,
+                        ()->alignedMask(mask,small,subject.maskTurn),subject.maskTurn==0?mask::personAlpha:null);
+            }
             float aspect=small.getWidth()/(float)small.getHeight();
             List<GroupSelfie.Face> faces=subject.faces;
             if(faces.isEmpty()){
@@ -1075,7 +1108,6 @@ final class Vision implements AutoCloseable {
                         Math.min(1,x+1.25f*span),Math.min(1,y+2.05f*span*aspect));
                 faces=Collections.singletonList(new GroupSelfie.Face(box,.52f));
             }
-            int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);
             alpha=alignedMask(mask,small,subject.maskTurn);
             if(alpha==null)return null;
             PoseCompletion estimated=PoseCompletion.estimate(measured,aspect);

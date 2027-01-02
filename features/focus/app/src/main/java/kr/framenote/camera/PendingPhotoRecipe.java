@@ -60,7 +60,7 @@ final class PendingPhotoRecipe {
 
     void write(File file)throws IOException{
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(file)))){
-            out.writeInt(5);
+            out.writeInt(6);
             out.writeInt(shot.style);out.writeInt(shot.id);out.writeBoolean(shot.selfieFace);
             out.writeBoolean(shot.blur);out.writeBoolean(shot.proportions);out.writeBoolean(shot.chooseEdits);
             out.writeBoolean(naturalFace);out.writeInt(faceStyle);
@@ -89,6 +89,7 @@ final class PendingPhotoRecipe {
                 out.writeFloat(shot.personalRetouch.warmth);
             }
             out.writeBoolean(l!=null&&l.keepReferenceHorizon(shot.reference));
+            out.writeInt(shot.previewPeople);
         }
     }
     private static void writeValues(DataOutputStream out,int[] values)throws IOException{
@@ -106,7 +107,7 @@ final class PendingPhotoRecipe {
         shot=new MainActivity.Shot();learned=new int[3][];
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(file)))){
             int version=in.readInt();
-            if(version<1||version>5)throw new IOException("Unknown photo recipe");
+            if(version<1||version>6)throw new IOException("Unknown photo recipe");
             shot.style=in.readInt();shot.id=in.readInt();shot.selfieFace=in.readBoolean();
             shot.blur=in.readBoolean();shot.proportions=in.readBoolean();shot.chooseEdits=in.readBoolean();
             naturalFace=in.readBoolean();faceStyle=in.readInt();
@@ -138,6 +139,10 @@ final class PendingPhotoRecipe {
                     version>=4?in.readFloat():Float.NaN,version>=4?in.readFloat():Float.NaN);
             boolean preserveHorizon=version>=5?in.readBoolean():shot.reference!=null&&shot.reference.kind==ReferenceLook.HORIZON;
             if(shot.light!=null)shot.light.referenceHorizon=preserveHorizon;
+            if(version>=6){
+                shot.previewPeople=in.readInt();
+                if(shot.previewPeople<0||shot.previewPeople>1024)throw new IOException("Invalid preview count");
+            }
         }
     }
 
@@ -149,11 +154,11 @@ final class PendingPhotoRecipe {
         Vision vision=null;
         try{
             if(shot.blur||shot.proportions)try{mask=new Vision.Mask(c);}
-            catch(RuntimeException|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait effect unavailable",e);}
+            catch(RuntimeException|LinkageError|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait effect unavailable",e);}
             if(shot.proportions&&mask!=null)try{vision=new Vision(c);}
-            catch(Exception|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
+            catch(Exception|LinkageError|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
             Photo.finishCapture(c,capture,shot.style,shot.light,shot.id,mask,shot.blur,shot.selfieFace,shot.fills,
-                    vision,shot.reference,shot.filter,draft,shot.personalRetouch);
+                    vision,shot.reference,shot.filter,draft,shot.personalRetouch,shot.previewPeople);
         }finally{
             if(vision!=null)vision.close();
             if(mask!=null)mask.close();

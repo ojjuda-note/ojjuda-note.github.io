@@ -81,6 +81,12 @@ public class FocusSettingsTest {
             root=settings.get().getWindow().getDecorView();
             assertNotNull(find(root,"참고 사진 추가"));
             find(root,"참고 사진 접기").performClick();
+            boolean shortcuts=find(root,"오쭈다 앱 바로가기")!=null;
+            if(shortcuts){
+                assertNotNull(find(root,"오쭈다 마음"));
+                assertNull(find(root,"참고 사진 추가"));
+                return;
+            }
             assertNull(find(root,"참고 사진 추가"));
             assertNotNull(find(root,"오쭈다 마음 · 익명 카드로 나누는 일상 열기"));
         }
@@ -158,8 +164,19 @@ public class FocusSettingsTest {
                     {"오쭈다 소개팅 · 만 19세 이상 · 질문으로 만나는 소개팅 열기","/features/pajang/"},
                     {"오쭈다 서비스 이용약관","/terms.html"}
                 };
+                // The current settings screen uses text shortcuts instead of banners.
+                boolean shortcuts=find(root,"오쭈다 앱 바로가기")!=null;
+                if(shortcuts)destinations=new String[][]{
+                    {"오쭈다 라운지","/world.html?tab=hub"},
+                    {"오쭈다 마음","/park/"},
+                    {"오쭈다 소개팅","/pajang/"},
+                    {"오쭈다 별밤","/star/"},
+                    {"오쭈다 건강노트","/lifetime/"},
+                    {"오쭈다 서비스 이용약관","/terms.html"}
+                };
                 for(String[] item:destinations){
                     View link=find(root,item[0]);
+                    assertNotNull(item[0],link);
                     if (link instanceof LinearLayout) {
                         LinearLayout banner=(LinearLayout)link;
                         assertNotNull(((ImageView)banner.getChildAt(1)).getDrawable());
@@ -174,12 +191,19 @@ public class FocusSettingsTest {
                 assertEquals("https://ojjuda.kr/features/focus/privacy.html",Shadows.shadowOf(screen).getNextStartedActivity().getDataString());
                 // The camera's initial permission request is also in Robolectric's shared launch history.
                 Shadows.shadowOf(screen).clearNextStartedActivities();
-                find(root,"오쭈다 소개").performClick();AlertDialog about=ShadowAlertDialog.getLatestAlertDialog();
-                assertTrue(about.isShowing());
-                assertNull(find(about.getWindow().getDecorView(),"제작자 소개"));
-                about.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-                Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-                assertNull(Shadows.shadowOf(screen).getNextStartedActivity());
+                if(shortcuts){
+                    find(root,"오쭈다 소개").performClick();
+                    Intent guide=Shadows.shadowOf(screen).getNextStartedActivity();
+                    assertEquals(Intent.ACTION_VIEW,guide.getAction());
+                    assertEquals("https://ojjuda.kr/guide.html#main",guide.getDataString());
+                }else{
+                    find(root,"오쭈다 소개").performClick();AlertDialog about=ShadowAlertDialog.getLatestAlertDialog();
+                    assertTrue(about.isShowing());
+                    assertNull(find(about.getWindow().getDecorView(),"제작자 소개"));
+                    about.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                    Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+                    assertNull(Shadows.shadowOf(screen).getNextStartedActivity());
+                }
                 find(root,"촬영·저장 사용법").performClick();assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
                 ShadowAlertDialog.getLatestAlertDialog().dismiss();find(root,"상황별 촬영 팁").performClick();
                 Intent tips=Shadows.shadowOf(screen).getNextStartedActivity();assertEquals(TipsActivity.class.getName(),tips.getComponent().getClassName());

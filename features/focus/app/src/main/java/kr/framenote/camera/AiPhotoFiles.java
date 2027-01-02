@@ -11,12 +11,25 @@ final class AiPhotoFiles {
     private AiPhotoFiles(){}
     static Bitmap decode(Context context,Uri source,int maxEdge)throws IOException{
         if(source==null||!"content".equals(source.getScheme()))throw new IOException("사진 접근 권한이 없어요");
-        ImageDecoder.Source image=DetailPhotoSource.input(context,source);
+        return decodeUpright(DetailPhotoSource.input(context,source),maxEdge);
+    }
+    static Bitmap decodeUpright(ImageDecoder.Source image,int maxEdge)throws IOException{
+        return decodeUpright(image,maxEdge,0,0);
+    }
+    static final int PREVIEW_EDGE=1600;
+    private static Bitmap decodeUpright(ImageDecoder.Source image,int maxEdge,int beforeW,int beforeH)throws IOException{
         return ImageDecoder.decodeBitmap(image,(decoder,info,s)->{
             int w=info.getSize().getWidth(),h=info.getSize().getHeight();
             if(w<1||h<1||w>24000||h>24000)throw new IllegalArgumentException("사진 크기를 확인해 주세요");
             double ratio=Math.min(1.0,maxEdge/(double)Math.max(w,h));
-            decoder.setTargetSize(Math.max(1,(int)Math.round(w*ratio)),Math.max(1,(int)Math.round(h*ratio)));
+            int tw=Math.max(1,(int)Math.round(w*ratio)),th=Math.max(1,(int)Math.round(h*ratio));
+            // The saved image can already have been rounded once at 3072/4096.
+            // Align only rounding drift, never stretch a different composition.
+            if(beforeW>0&&beforeH>0&&Math.max(tw,th)==Math.max(beforeW,beforeH)
+                    &&Math.abs(tw-beforeW)<=1&&Math.abs(th-beforeH)<=1){
+                tw=beforeW;th=beforeH;
+            }
+            decoder.setTargetSize(tw,th);
             decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
         });
@@ -29,14 +42,13 @@ final class AiPhotoFiles {
         // Dimensions validated without allocating the full image.
     }
     static Bitmap preview(byte[] raw)throws IOException{
+        return preview(raw,0,0);
+    }
+    static Bitmap preview(byte[] raw,int beforeW,int beforeH)throws IOException{
         result(raw);
-        BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;
-        BitmapFactory.decodeByteArray(raw,0,raw.length,options);
-        int edge=Math.max(options.outWidth,options.outHeight);
-        int sample=1;while(sample*2<=edge/1600)sample*=2;
-        options.inJustDecodeBounds=false;options.inSampleSize=sample;
-        Bitmap bitmap=BitmapFactory.decodeByteArray(raw,0,raw.length,options);
-        if(bitmap==null)throw new IOException("AI 결과를 표시할 수 없어요");return bitmap;
+        // Match gallery orientation (including mirrored EXIF) and cap the decoded long edge.
+        int edge=beforeW>0&&beforeH>0?Math.min(PREVIEW_EDGE,Math.max(beforeW,beforeH)):PREVIEW_EDGE;
+        return decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(raw)),edge,beforeW,beforeH);
     }
     static Uri publish(Context ctx,byte[] result,String tool)throws IOException{
         result(result);

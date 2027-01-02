@@ -89,17 +89,58 @@ final class GroupSelfie implements AutoCloseable {
         return detectRegion(frame,null,.76f);
     }
 
+    List<Face> detectRotatedPreview(Bitmap upright,Photo.CaptureSubjects subjects)throws OrtException{
+        // A rotated pass can supply one aligned pose, but all confirmed
+        // people must still veto a single-target edit in the original view.
+        List<Face> faces=detect(upright);
+        if(subjects!=null)subjects.observe(faces.size());
+        return faces;
+    }
+
     List<Face> detectPhoto(Bitmap photo)throws OrtException{
+        return detectPhoto(photo,null);
+    }
+
+    List<Face> detectPhoto(Bitmap photo,Photo.CaptureSubjects subjects)throws OrtException{
+        List<Face> faces=scanStill(photo,false,subjects);
+        if(subjects!=null)subjects.observe(faces.size());
+        return faces;
+    }
+
+    // A portrait preview scaled to 480px may have a short edge below the network height.
+    // Any warp of a newly discovered pair still needs confirmation on the full image.
+    List<Face> detectCapturePreview(Bitmap photo,Photo.CaptureSubjects subjects)throws OrtException{
+        if(subjects.crowded())return Collections.emptyList();
+        List<Face> faces=scanStill(photo,true,subjects);
+        subjects.observe(faces.size());
+        // Scene classification may later remove one box. Never let that
+        // turn a group into a warpable pair. Full photo lighting is separate.
+        return subjects.crowded()?Collections.emptyList():faces;
+    }
+
+    List<Face> detectPairPreview(Bitmap photo)throws OrtException{
+        return detectCapturePreview(photo,new Photo.CaptureSubjects(true,0,0));
+    }
+
+    private List<Face> scanStill(Bitmap photo,boolean pairPreview,Photo.CaptureSubjects subjects)throws OrtException{
         int width=photo.getWidth(),height=photo.getHeight();
-        if(Math.max(width,height)<=W || Math.min(width,height)<H)return detect(photo);
+        if(Math.max(width,height)<=W || (!pairPreview&&Math.min(width,height)<H))return detect(photo);
         List<Face> candidates=detectRegion(photo,null,.50f);
         List<Face> confirmed=new ArrayList<>();
+        for(Face face:candidates)if(face.score>=.76f)confirmed.add(face);
+        if(confirmed.size()>1 || (pairPreview&&confirmed.isEmpty()))return confirmed;
+
+        // A weak box overlapping the known face can survive NMS and outrank
+        // a distant partner. Spend the single crop on a separate candidate.
         Face small=null;
         for(Face face:candidates){
-            if(face.score>=.76f)confirmed.add(face);
-            else if(small==null && face.bounds.width()<.16f && face.bounds.height()<.20f)small=face;
+            if(face.score<.76f && face.bounds.width()<.16f && face.bounds.height()<.20f
+                    && (confirmed.isEmpty()||separate(confirmed.get(0).bounds,face.bounds))){
+                small=face;
+                break;
+            }
         }
-        if(!confirmed.isEmpty() || small==null)return confirmed;
+        if(small==null)return confirmed;
 
         // A second, closer look is only for stills with a plausible small face.
         // A weak detection alone must never trigger skin treatment.
@@ -109,12 +150,60 @@ final class GroupSelfie implements AutoCloseable {
         int top=Math.max(0,Math.min(height-cropHeight,Math.round(small.bounds.centerY()*height-cropHeight*.5f)));
         Rect region=new Rect(left,top,left+cropWidth,top+cropHeight);
         List<Face> refined=detectRegion(photo,region,.90f);
+        float minRight=Float.POSITIVE_INFINITY,maxLeft=Float.NEGATIVE_INFINITY;
         for(Face face:refined){
             RectF b=face.bounds;
             b.set((left+b.left*cropWidth)/width,(top+b.top*cropHeight)/height,
                     (left+b.right*cropWidth)/width,(top+b.bottom*cropHeight)/height);
+            // A separate, high-confidence detection rules out a solo edit.
+            // Account for it before any ambiguous match returns the first face
+            // alone. It still needs an unambiguous match to be edited itself.
+            if(subjects!=null&&confirmed.size()==1&&face.score>=.90f
+                    &&separate(confirmed.get(0).bounds,b)){
+                // Two disjoint partners plus the original are a group, even
+                // if matching later returns only the original for lighting.
+                minRight=Math.min(minRight,b.right);
+                maxLeft=Math.max(maxLeft,b.left);
+                subjects.observe(minRight<maxLeft?3:2);
+            }
         }
-        return refined;
+        if(confirmed.isEmpty()){
+            // The crop covers much more than its seed. Without a known face,
+            // require the seed back and a unique original for each result.
+            // Dropping only an unmatched bystander could enable a solo edit.
+            Set<Face> matched=new HashSet<>();
+            for(Face face:refined){
+                if(!(face.score>=.90f))return confirmed;
+                Face match=null;
+                for(Face candidate:candidates)if(sameFace(candidate.bounds,face.bounds)){
+                    if(match!=null)return confirmed;
+                    match=candidate;
+                }
+                if(match==null||!matched.add(match))return confirmed;
+            }
+            return matched.contains(small)?refined:confirmed;
+        }
+        // A closer crop can also find the known face or an unrelated bystander.
+        // Preserve the first box and require exactly one matching new detection.
+        Face known=confirmed.get(0),partner=null;
+        for(Face face:refined){
+            RectF b=face.bounds;
+            if(!(face.score>=.90f))return confirmed;
+            if(sameFace(known.bounds,b))continue;
+            if(partner!=null||!separate(known.bounds,b)||!sameFace(small.bounds,b))return confirmed;
+            partner=face;
+        }
+        if(partner!=null)confirmed.add(partner.score>known.score?0:1,partner);
+        return confirmed;
+    }
+
+    private static boolean separate(RectF a,RectF b){
+        return a.right<b.left||b.right<a.left;
+    }
+
+    private static boolean sameFace(RectF a,RectF b){
+        return a.contains(b.centerX(),b.centerY())&&b.contains(a.centerX(),a.centerY())
+                &&overlap(a,b)>.32f;
     }
 
     private List<Face> detectRegion(Bitmap frame,Rect region,float minScore)throws OrtException{

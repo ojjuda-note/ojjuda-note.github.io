@@ -223,15 +223,20 @@ public class PhotoEditTest {
             shot.automatic=true;shot.epoch=camera.epoch;shot.sequence=++camera.sequence;
             shot.startedAt=android.os.SystemClock.elapsedRealtime();shot.id=-1;
             camera.shot=shot;camera.saving=true;
-            Bitmap frame=chart(160,120);camera.jpeg(jpeg(frame),0);frame.recycle();
+            Bitmap frame=chart(160,120);byte[] source=jpeg(frame);camera.jpeg(source,0);frame.recycle();
             camera.writer.submit(()->{}).get(15,java.util.concurrent.TimeUnit.SECONDS);
             Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             assertNotNull(camera.latest);
             assertEquals("media",camera.latest.getAuthority());
             assertNull(EditDraft.from(camera,camera.latest));
-            assertEquals(1,gallery.inserts);
-            assertEquals(1,gallery.updates);
-            assertTrue(gallery.file.length()>0);
+            // A visible automatic correction is published separately from the camera JPEG.
+            assertEquals(2,gallery.inserts);
+            assertEquals(2,gallery.updates);
+            assertArrayEquals(source,gallery.published.get(0));
+            assertTrue(gallery.publishedNames.contains(EditDraft.galleryName(shot.captureId,"original")));
+            assertTrue(gallery.publishedNames.contains(EditDraft.galleryName(shot.captureId,"보정")));
+            assertTrue(gallery.published.get(1).length>0);
+            assertFalse(Arrays.equals(source,gallery.published.get(1)));
             assertFalse(camera.dialogOpen);
         }finally{gallery.file.delete();}
     }
