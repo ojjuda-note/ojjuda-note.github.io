@@ -96,7 +96,25 @@ export function visibleContacts(marks,t){
   const age=Math.max(0,t-mark.t);
   if(age>=38)break;
   const q=age/mark.life;
-  if(q<1)out.push({...mark,q})
+  if(q>=1)continue;
+  // At a break, several rows can be hit between two display frames.
+  // Fill the remaining slots from the same opening burst as the sound.
+  // Keep later rails and landings ahead of a fading burst.
+  if(mark.rackPriority!=null){
+   const start=out.length;
+   for(;i>=0&&marks[i].rackPriority!=null;i--){
+    const hit=marks[i],progress=Math.max(0,t-hit.t)/hit.life;
+    if(progress>=1)break;
+    let at=start;
+    while(at<out.length&&out[at].rackPriority>hit.rackPriority)at++;
+    if(at<4){
+     out.splice(at,0,{...hit,q:progress});
+     if(out.length>4)out.pop()
+    }
+   }
+   break
+  }
+  out.push({...mark,q})
  }
  return out
 }
@@ -252,6 +270,19 @@ export function timeline(shot){
   const clean=direct&&contacts.length===1;
   pots.push({clean,length:0,n,t:i,cx,cz,r,angle:Math.atan2(dz,dx),bank:cushionsHit.some(m=>m.n===n&&scoringRail(m,{cx,cz})),turn:Math.sign(tangent)*bend*4.6,duration});
   end=Math.max(end,Math.ceil(i+duration))
+ }
+ // Rank only a continuous opening chain. Never change the solver order.
+ // Use unclamped speeds so two bright contacts can still be compared.
+ if(!base.carom&&base.shots===0&&(base.rule===8||base.rule===9)&&
+    marks[0]?.from===cue&&marks[0].kind==='hit'){
+  const start=marks[0].t;
+  let count=0;
+  while(count<marks.length&&marks[count].kind==='hit'&&marks[count].t-start<=.042*60+1e-9)count++;
+  if(count>2){
+   marks[0].rackPriority=Number.MAX_VALUE;
+   const hits=contacts.filter(hit=>hit.mark?.energy>0);
+   for(let i=1;i<count;i++)marks[i].rackPriority=hits[i].v
+  }
  }
  const targets=new Set();
  const scoreHit=base.carom&&shot.scored&&contacts.find(h=>{
