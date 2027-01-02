@@ -39,7 +39,11 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
  for(const [mode,dx,dy,v,i] of [
   ['pool8',.069756,-.997564,2169,33],['pool8',.477159,-.878817,1961,107],
-  ['carom4',.325568,-.945519,2064,51],['carom3',.788011,.615661,1995,76]
+  ['carom4',.325568,-.945519,2064,51],['carom3',.788011,.615661,1995,76],
+  ['pool8',.707107,-.707107,1961,99],['pool8',.92388,-.382683,1995,134],
+  ['pool8',-.913545,-.406737,2064,171],['pool8',-.71934,-.694658,1927,68],
+  ['pool8',-.700909,-.71325,2029,40],['carom4',.992546,-.121869,1927,21],
+  ['carom3',.906308,-.422618,1944,73]
  ]){
   const s=nn(mode,10);s.bankV=1;
   const q={dx,dy,v,side:0,top:0},raw=ta(s,q),{frames:f,events}=raw;
@@ -68,6 +72,15 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   }
   check(heard.length===2&&heard.every((e,n)=>e===rails[n]));
   check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
+ }
+ // A tie between different balls cannot reverse their event order,
+ // or take a frame already occupied by a nearby contact.
+ for(const [mode,dx,dy,v,step] of [
+  ['carom3',.906308,-.422618,2204,598],['pool8',-.034899,-.999391,1927,829]
+ ]){
+  const s=nn(mode,10);s.bankV=1;
+  const pair=ta(s,{dx,dy,v,side:0,top:0}).events.filter(e=>e.s===step);
+  check(pair.length===2&&pair.every(e=>e.t==='cush'&&!e.railTurn))
  }
 });
 test('a local rail just before a pot stays visible and audible through the actual entry',()=>{
