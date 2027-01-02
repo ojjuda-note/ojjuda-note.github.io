@@ -56,7 +56,7 @@ export function contactPoint(base,frames,e,world=false){
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
  const entry=kind==='pot'&&world&&!base.online&&frames.pocketEntries?.[b];
  if(entry){x=entry.x/10-25;z=entry.z/10-50}
- const speed=e.v/(world?10:1),energy=clamp((speed||0)/160);
+ const speed=world?(e.railTurn?.normalSpeed??e.v)/10:e.v,energy=clamp((speed||0)/160);
  let angle=0,cut=0,reject;
  if(kind==='hit'){
   angle=Math.atan2(bz-az,bx-ax);

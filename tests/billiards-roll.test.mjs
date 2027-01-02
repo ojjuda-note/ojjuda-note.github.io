@@ -112,6 +112,45 @@ test('pool corner returns draw both contacts and roll through the middle leg',()
   check(!ta(st,q,true,true).events.some(e=>e.railTurn))
  }
 });
+test('local carom folds both axes inside a single tick without moving the saved samples',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [mode,k,vertical] of [['carom4',250,false],['carom4',279,false],['carom4',315,true],['carom3',202,true],['carom3',450,true]]){
+  const cue=k%2,s=nn(mode,10),angle=k*Math.PI/360,power=.9+.01*(k%11);
+  s.turn=cue?'p2':'p1';s.bankV=1;
+  const q={dx:+Math.sin(angle).toFixed(6),dy:+(-Math.cos(angle)).toFixed(6),v:Math.round(40+800*power+1400*power**2),side:0,top:0};
+  const raw=ta(s,q),{events,frames}=raw;
+  const [a,b]=events.filter(e=>e.railTurn?.normalSpeed);
+  check(a.s===b.s&&a.b===b.b&&a.railTurn.vertical===vertical&&b.railTurn.vertical!==vertical);
+  const start=a.railTurn.t,end=b.railTurn.t,i=Math.floor(start),slot=a.b;
+  check(start<=end&&end-start<.1&&((start===end)===(k===450)));
+  const base={carom:true,cue,balls:s.balls.map(b=>({n:b.id}))},shot={...raw,base,world:true};
+  const pos=t=>draw(base,frames,t,true).balls[slot],heard=[],cursor=replayCursor();
+  const seek=t=>cursor(shot,t,(type,v,e)=>{if(e===a||e===b)heard.push(e)});
+  seek(start-.00001);check(!heard.length);
+  for(const e of [a,b]){
+   const m=contactPoint(base,frames,e,true),c=pos(m.t);
+   near([Math.hypot(m.x-c.x,m.z-c.z),m.energy],[1.1,Math.min(1,e.railTurn.normalSpeed/1600)]);
+   seek(m.t);seek(m.t)
+  }
+  check(heard.length===2&&heard[0]===a&&heard[1]===b);
+  if(start<end){
+   const mid=(start+end)/2,c=pos(mid),x=pos(start),z=pos(end);
+   near([c.x,c.z],[(x.x+z.x)/2,(x.z+z.z)/2]);
+   if(cue===slot){
+    const mix=rollMix(frames[i],frames[i+1],true,cue,{audioPan:()=>0},i,mid-i);
+    near([mix[0].speed],[Math.hypot(z.x-x.x,z.z-x.z)*60/(end-start)],.0001)
+   }
+  }
+  const rot=tapeRoll(frames,slot,end+.01,true,1.1);
+  tapeRoll(frames,slot,start-.01,true,1.1);
+  near(rot,tapeRoll(frames,slot,end+.01,true,1.1));
+  check(!JSON.stringify(raw).includes('normalSpeed'));
+  check(!ta(s,q,true,true).events.some(e=>e.railTurn))
+ }
+});
 test('local carom corners keep separate faces, speed and sound across the two contacts',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
@@ -125,7 +164,7 @@ test('local carom corners keep separate faces, speed and sound across the two co
   const s=nn(kind,10);s.turn=cue?'p2':'p1';
   const q={dx,dy,v,top:0,side:0},tape=ta(s,q),{events,frames}=tape,[a,b]=events;
   check(a.t==='cush'&&b.t==='cush'&&b.s-a.s<=10);
-  if(a.s===b.s){check(!a.railTurn&&!b.railTurn);continue}
+  if(a.s===b.s){check(a.railTurn.second===b.railTurn);continue}
   check(a.railTurn.vertical!==b.railTurn.vertical&&a.railTurn.t<b.railTurn.t);
   check((a.railTurn.second===b.railTurn)===!cue);
   const base={carom:true,cue,balls:s.balls.map(b=>({n:b.id}))},shot={...tape,base,world:true};

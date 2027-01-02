@@ -699,6 +699,19 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   }
  }
  {
+  for(const replay of [false,true]){
+   const events=[11.243623,11.262009].map((t,i)=>({t:'cush',b:0,s:103,v:i?1146:1687,
+    railTurn:{t,normalSpeed:i?1687:1181}}));
+   const anim={events,frames:Array(40)},base={carom:true};
+   const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};
+   const {calls,send,audio}=mixer(host,base),shot={...anim,base,world:true,replay};
+   const play=e=>replay?send(shot,e):host.play('rail',e.v,[11,20,1],0,e,anim.frames);
+   play(events[0]);audio.currentTime+=.1;play(events[1]);
+   assert.deepEqual(calls.map(c=>c[2]),[118.1,168.7]);
+   assert.ok(Math.abs(calls[1][1]-calls[0][1]-.018386/(replay?30:60))<1e-9)
+  }
+ }
+ {
   for(const mode of ['corner','cancel','slow','far','crowded','trim','online','observer']){
    const [a,b]=[10.66157632413,mode==='far'?11.76:11.69038338126].map((t,i)=>({
     t:'cush',b:0,s:97+10*i,v:850,railTurn:{t,paired:true}

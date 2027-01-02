@@ -13,11 +13,11 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=36';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=37';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=14';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=45';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=46';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d82';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
@@ -1661,6 +1661,7 @@ function tableContact(shot,type,v,e,planned,through){
  // The live path consumes its reservation in liveContacts. A replay
  // reaches this same event through the cursor instead.
  if(!world&&base.shots>0&&type==='hit'&&breakVoices.delete(e))return true;
+ if(world&&e?.railTurn?.normalSpeed)v=e.railTurn.normalSpeed/10;
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
  // A slower break spreads the selected hits over several solver ticks.
  // Keep the physical intervals in addition to the mixer's attack spacing.
@@ -1798,7 +1799,7 @@ function tableContact(shot,type,v,e,planned,through){
  if(!batch.length)return accepted;
  for(const {event,returnHit} of rails||[]){
   const point=contactPoint(base,frames,event,world),count=batch.length;
-  sound(returnHit?'hit':'rail',Math.max(.01,world?event.v/10:event.v),point,event,events,batch);
+  sound(returnHit?'hit':'rail',Math.max(.01,world?(event.railTurn?.normalSpeed??event.v)/10:event.v),point,event,events,batch);
   if(batch.length===count)break
  }
  // Four render blocks of lead at 48 kHz, bounded on low-rate devices.
@@ -2037,12 +2038,12 @@ function frame(base,frames,t,world,marks){
   if(bend?.slot===j&&!out){
    const n=path?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
    const second=bend.second;
-   if(!path&&second&&t>=bend.t&&t<=second.t){
+   if(second&&t>=bend.t&&t<second.t&&(!path||bend.normalSpeed)){
     const u=(t-bend.t)/(second.t-bend.t);
     x=(bend.x+(second.x-bend.x)*u)/10-25;
     z=(bend.z+(second.z-bend.z)*u)/10-50
    }else{
-    const face=second&&(path?(second.t-i)*n<=step+1:t>second.t)?second:bend;
+    const face=second&&(path&&!bend.normalSpeed?(second.t-i)*n<=step+1:t>=second.t)?second:bend;
     const at=(face.t-i)*n;
     if(at>=step&&at<=step+1){
      const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;

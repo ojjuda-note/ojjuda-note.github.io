@@ -335,10 +335,10 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
   if(bend?.slot===j/3){
    const path=a.railPath,n=path?10:1,step=Math.min(n-1,Math.floor(phase*n));
    const second=bend.second,time=frameIndex+phase;
-   if(!path&&second&&time>=bend.t&&time<second.t){
+   if(second&&time>=bend.t&&time<second.t&&(!path||bend.normalSpeed)){
     v=Math.hypot(second.x-bend.x,second.z-bend.z)*6/(second.t-bend.t)
    }else{
-    const face=second&&(path?(second.t-frameIndex)*n<=step+1:time>=second.t)?second:bend;
+    const face=second&&(path&&!bend.normalSpeed?(second.t-frameIndex)*n<=step+1:time>=second.t)?second:bend;
     const at=(face.t-frameIndex)*n;
     if(at>step&&at<step+1){
      const k=phase*n<at?step:step+1,idx=(k-1)*a.length/3*2+j/3*2;
