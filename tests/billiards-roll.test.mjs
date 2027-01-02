@@ -545,7 +545,7 @@ test('pool corner returns draw both contacts and roll through the middle leg',()
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
- for(const k of [257,258,267,268,452,453,462,463,711]){
+ for(const k of [9,257,258,267,268,452,453,462,463,711]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
@@ -568,6 +568,26 @@ test('pool corner returns draw both contacts and roll through the middle leg',()
   }
   check(heard.length===2&&heard.every((e,i)=>e===contacts[i]));
   const [one,two]=contacts.map(e=>e.railTurn),i=Math.floor(one.t);
+  if(k===9){
+   check(one.t===two.left&&i<one.t&&one.t<two.t&&two.t<i+1&&two.jaw);
+   const dense=f.slice(0,i+1);dense[i]=f[i].slice();
+   for(const p of [one,two])dense.push([p.x,p.z,1]);
+   dense.push(f[two.right]);
+   const times=[i,one.t,two.t,two.right];
+   for(const leg of [2,1,0,1,2]){
+    const t=(times[leg]+times[leg+1])/2;
+    const p=pos(t),b=pos(t+.00001),n=Math.floor(t);
+    const mix=rollMix(f[n],f[n+1],true,0,{audioPan:()=>0},n,t-n);
+    near([mix[0].speed],[Math.hypot(b.x-p.x,b.z-p.z)*6e6],.0001);
+    near(tapeRoll(f,0,t,true,1.1),tapeRoll(dense,0,i+leg+.5,true,1.1),.00001)
+   }
+   for(let u=i;u<two.right;u+=.01){
+    const b=pos(u),pt=contactPoint(base,f,contacts[1],true);
+    check(Math.hypot(b.x-pt.x,b.z-pt.z)>=1.1-1e-6)
+   }
+   near(tapeRoll(f,0,two.right,true,1.1),tapeRoll(dense,0,i+3,true,1.1),.00001);
+   near([pos(two.right).x,pos(two.right).z],[f[two.right][0]/10-25,f[two.right][1]/10-50])
+  }
   if(k===258){
    check(one.second===two&&two.jaw);
    const mid=(one.t+two.t)/2,b=pos(mid);

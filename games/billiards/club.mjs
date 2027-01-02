@@ -17,9 +17,9 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=50';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=51';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d86';
+import {build,overhead} from './scene.mjs?v=3d87';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -1761,7 +1761,8 @@ function tableContact(shot,type,v,e,planned,through){
     }
     break
    }
-   if(next.t!=='cush'||!(next.v>0)||next.s<e.s||next.s-e.s>10||next.s>frames.length*10)break;
+   const linked=corner&&next.railTurn?.left===e.railTurn.t;
+   if(next.t!=='cush'||!(next.v>0)||next.s<e.s||!linked&&next.s-e.s>10||next.s>frames.length*10)break;
    // Pool can have several balls in motion after a break. Schedule
    // only two measured rebounds from this frame, with room for the
    // audio lead before any later hit, pot or third cushion.
@@ -2199,7 +2200,7 @@ function frame(base,frames,t,world,marks){
    }
   }
   const pass=world&&!base.online&&a.jawPass;
-  if(pass?.slot===j&&!out){
+  if(pass?.slot===j&&!out&&t>=pass.left){
    const before=t<pass.t;
    const u=(t-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
    x=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;

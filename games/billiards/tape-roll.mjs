@@ -49,6 +49,12 @@ function interval(q,frames,j,world,radius,spin,k,fraction=1){
  // sound and the visible reflection, even when seeking backwards.
  const pass=world&&a.jawPass;
  if(pass?.slot===j/3){
+  // A bank and a jaw can share a frame. Integrate the leading
+  // approach before switching to the two legs of the jaw pass.
+  if(pass.left>k){
+   const dt=pass.left-k;
+   q=turn(q,(pass.ax-a[j])*.1,(pass.az-a[j+1])*.1,radius,spin,k,Math.min(dt,fraction),dt)
+  }
   const move=(start,end,before)=>{
    if(end<=start)return;
    const span=(before?pass.left:pass.right??pass.left+2)-pass.t;
@@ -56,7 +62,7 @@ function interval(q,frames,j,world,radius,spin,k,fraction=1){
    const dz=((before?pass.az:pass.bz)-pass.z)/span;
    q=turn(q,dx*.1,dz*.1,radius,spin,start,end-start)
   };
-  move(k,Math.min(k+fraction,pass.t),true);
+  move(Math.max(k,pass.left),Math.min(k+fraction,pass.t),true);
   move(Math.max(k,pass.t),Math.min(k+fraction,pass.right??k+1),false);
   return q
  }

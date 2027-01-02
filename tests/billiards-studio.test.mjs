@@ -774,16 +774,18 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   }
  }
  {
-  for(const replay of [false,true]){
-   const events=[10.05335,10.83631].map((t,i)=>({t:'cush',b:0,s:91+8*i,v:900,railTurn:{t,paired:true}}));
+  for(const replay of [false,true])for(const linked of [false,true]){
+   const ticks=linked?[251,262]:[91,99],times=linked?[26.09942,26.88289]:[10.05335,10.83631];
+   const events=times.map((t,i)=>({t:'cush',b:0,s:ticks[i],v:900,railTurn:{t,paired:true}}));
+   if(linked)events[1].railTurn.left=times[0];
    const anim={events,frames:Array(40)},base={carom:false};
    const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};
    const {calls,send,audio}=mixer(host,base),shot={...anim,base,world:true,replay};
    const play=e=>replay?send(shot,e):host.play('rail',e.v,[11,20,1],0,e,anim.frames);
    play(events[0]);assert.equal(calls.length,2);
    audio.currentTime+=.1;play(events[1]);
-   assert.deepEqual(calls.map(c=>c[0]),[91,99]);
-   assert.ok(Math.abs(calls[1][1]-calls[0][1]-.78296/(replay?30:60))<1e-9)
+   assert.deepEqual(calls.map(c=>c[0]),ticks);
+   assert.ok(Math.abs(calls[1][1]-calls[0][1]-(times[1]-times[0])/(replay?30:60))<1e-9)
   }
  }
  {
