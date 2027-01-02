@@ -40,12 +40,22 @@ const letter=(index:number)=>String.fromCharCode(65+index);
 export const heartLimit=200;
 // Only reveal a control after the member actively selected an answer; never
 // scroll on initial load, polling or account refresh.
-function revealAnswerControl(control:HTMLElement|null){
-  if(!control||!control.scrollIntoView)return;
-  const dock=document.querySelector('.station-nav')?.getBoundingClientRect();
+function revealAnswerControl(control:HTMLElement|null,trailing?:HTMLElement|null){
+  if(!control)return;
+  // The browser considers the pixels behind a fixed dock visible. Calculate
+  // the unobstructed viewport explicitly, including the save below the editor.
+  const dock=document.querySelector('.station-nav');
+  const mast=document.querySelector('.pajang-mast');
+  const dockBounds=dock?.getBoundingClientRect(), mastBounds=mast?.getBoundingClientRect();
+  const top=(mast&&mastBounds&&["fixed","sticky"].includes(getComputedStyle(mast).position)?Math.max(0,mastBounds.bottom):0)+8;
+  const bottom=(dock&&dockBounds&&dockBounds.height&&getComputedStyle(dock).position==="fixed"
+    ?Math.min(window.innerHeight,dockBounds.top):window.innerHeight)-8;
   const bounds=control.getBoundingClientRect();
-  const bottom=dock&&dock.height?Math.min(window.innerHeight,dock.top):window.innerHeight;
-  if(bounds.bottom>bottom-8||bounds.top<0)control.scrollIntoView({block:"nearest",behavior:"auto"});
+  if(!bounds.height||bottom<=top)return;
+  const last=Math.max(bounds.bottom,trailing?.getBoundingClientRect().bottom??bounds.bottom);
+  const fits=last-bounds.top<=bottom-top;
+  const delta=fits&&last>bottom?last-bottom:bounds.top<top||!fits?bounds.top-top:0;
+  if(delta)window.scrollBy({top:delta,behavior:"instant"});
 }
 const slotName=(slot:Slot)=>slot==="am"?"오전":"오후";
 // 받침에 따라 '은/는'을 고른다. 가치관은 · 심리는 · 질문은
@@ -315,7 +325,8 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
   useLayoutEffect(()=>{
     if(!revealNext.current)return;
     const target=revealNext.current==="write"?writtenControl.current:saveControl.current;
-    revealNext.current=null;revealAnswerControl(target);
+    const trailing=revealNext.current==="write"?saveControl.current:null;
+    revealNext.current=null;revealAnswerControl(target,trailing);
   });
   const draftBase=useRef(saved);
   const customDraft=useRef({body:savedSample?"":saved,base:saved,dirty:false});

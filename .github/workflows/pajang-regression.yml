@@ -169,5 +169,9 @@ jobs:
           npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
           cd tests
           npx playwright install --with-deps chromium
+      - name: Check the answer editor above the fixed dock
+        run: |
+          npm --prefix features/pajang run build
+          node tests/pajang-answer-dock-browser.cjs
       - name: Check upload, positioning, consent and account changes
         run: node --test tests/pajang-card-background-ui.test.cjs
