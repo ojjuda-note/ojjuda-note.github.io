@@ -843,7 +843,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (anim.contact?.[2]>0&&(kind==='land'||kind==='rail')||event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.run||event.railTurn?.inRun||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (anim.contact?.[2]>0&&(kind==='land'||kind==='rail'||kind==='hit'&&event)||event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.run||event.railTurn?.inRun||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1742,20 +1742,24 @@ function tableContact(shot,type,v,e,planned,through){
  const follow=world&&!base.carom&&e?.railTurn?.followHit;
  // Local jump tapes use 600 Hz ticks, except that a measured rail
  // can sit between ticks. Use the same crossing as the host and replay.
- if(world&&!base.online&&shot.contact?.[2]>0&&(type==='land'||type==='rail')&&
+ if(world&&!base.online&&shot.contact?.[2]>0&&(type==='land'||type==='rail'||type==='hit')&&
     !shot.reel&&!shot.demo&&shot.paused==null&&!host?.online&&!host?.watching){
   const i=events.indexOf(e),next=events[i+1];
   const stamp=v=>v.bankTime??v.railTurn?.t??v.pocketTime??v.hitTime??v.s/10;
-  if(i>=0&&next?.v>0&&(type==='land'?next.t==='cush':next.t==='land')&&
+  const hit=type==='hit'?e:next?.t==='hit'?next:null;
+  // Only an isolated lead hit can share the cloth clock. Leave rack
+  // clusters and measured bank sequences on their dedicated clocks.
+  if(i>=0&&next?.v>0&&(type==='land'?next.t==='cush'||next.t==='hit':next.t==='land')&&
+     (!hit||hit.hitTime==null&&hitOrder(events,hit)===0)&&
      e.bankTime==null&&next.bankTime==null&&stamp(next)<=frames.length&&
      (!events[i-1]||stamp(e)-stamp(events[i-1])>=2.1)&&
      (!events[i+2]||stamp(events[i+2])-stamp(next)>=2.1)){
    const delta=stamp(next)-stamp(e);
-   if(delta>0&&delta<=1+1e-9&&contacts.admits(next.t==='land'?'land':'rail',1)){
+   if(delta>0&&delta<=1+1e-9&&contacts.admits(next.t==='cush'?'rail':next.t,1)){
     const scene=shot.scene&&showDirector(shot)?shot.scene:null;
     const clock=v=>scene?cameraTime(stamp(v),scene,!!shot.replay,true):stamp(v);
     const offset=(clock(next)-clock(e))/(shot.replay?1000*replayRate(shot):60);
-    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,mixed:true}];
+    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:true}];
     else if(scene?.rate&&offset>.037&&offset<=.067&&!floor)
      return deferContact(shot,type,v,at,e,next,scene,offset)
    }
@@ -1859,7 +1863,7 @@ function tableContact(shot,type,v,e,planned,through){
    const cushion=next.type==='rail'&&(next.jaw||next.railCentre);
    const hit=type==='hit'?e:next.type==='hit'?next:null;
    const landing=type==='land'||next.type==='land';
-   const pair=cushion||type==='rail'&&(hit||landing);
+   const pair=cushion||type==='rail'&&(hit||landing)||hit&&landing;
    // A landing is a separate cloth transient, even if the rail falls
    // on the same refresh. Leave room for both voices before reserving.
    if(pair&&(!hit&&!landing||!frames.bank&&(base.bankV===2||base.missionPocket)&&
@@ -1977,7 +1981,7 @@ function prepareBank(shot,at){
   }
   const left=plan.when-audio.currentTime;
   if(left>.034)return;
-  const kind=shot.world?(rail.t==='land'?'land':'rail'):rail.type;
+  const kind=shot.world?(rail.t==='cush'?'rail':rail.t):rail.type;
   const due=shot.world?(rail.railTurn?.t??rail.s/10):rail.t*60;
   if(left<.003||due<=at||!contacts.admits(kind)){queuedRail=null;return}
   const batch=[],point=contactPoint(shot.base,shot.frames,rail,shot.world);
@@ -2136,8 +2140,10 @@ function liveContacts(shot,t,balls){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
+   const other=e.type==='hit'?'land':'hit';
    const adjacent=(e.type==='hit'||e.type==='land')&&(shot.base?.bankV===2||shot.base?.missionPocket)&&
-    (shot.events[shot.event]?.type==='rail'||shot.events[shot.event-2]?.type==='rail');
+    (shot.events[shot.event]?.type==='rail'||shot.events[shot.event-2]?.type==='rail'||
+     shot.events[shot.event]?.type===other||shot.events[shot.event-2]?.type===other);
    if(!shot.base?.online&&(adjacent||e.type==='rail'&&(e.jaw||e.railCentre))||
       shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||
       shot.base.shots===0&&e.type==='hit'&&e===shot.events[0]&&!shot.base.online))
