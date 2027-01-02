@@ -149,7 +149,7 @@
 <script src="config.js?v=20261211-member-settings1" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261201-message-apps1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261205-received-coupon1" defer></script>
-<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20270102-jg29" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20270102-jg31" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/games/janggi/replay.css?v=20261110-janggi-replay1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261129-mole-garden1"></script>
@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270102-jg30" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270102-jg31" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -2343,7 +2343,12 @@ function jgSolid(r,ink,glyph){
  });
  const point=([x,y],z)=>x.toFixed(2)+','+(y-z).toFixed(2);
  const palette=jgMaterials[jgStyle];
- if(jgStyle==='cyber')ink=ink===Ip.c?'#49edff':'#ff8589';
+ // Keep the rim in team colours. The smaller glyph needs its own
+ // contrast on warm faces and a dark relief on the luminous cyber set.
+ const cyber=jgStyle==='cyber',cho=ink===Ip.c;
+ if(cyber)ink=cho?'#49edff':'#ff8589';
+ const lettering=cyber?(cho?'#49edff':'#ff969b'):(cho?'#144EA1':'#A51B29');
+ const shadow=cyber?'0 .75px #030e20':'0 .7px #fff,0 -.45px #54331566';
  const walls=[0,1,2].map(k=>{
   const a=vertices[k],b=vertices[k+1];
   return '<polygon points="'+[point(a,0),point(b,0),point(b,depth),point(a,depth)].join(' ')+'" fill="'+palette[3+k]+'"/>';
@@ -2355,7 +2360,7 @@ function jgSolid(r,ink,glyph){
  <polygon points="${face}" fill="url(#jgFace)" stroke="#fff9df" stroke-width=".8"/>
  <polygon points="${face}" transform="scale(.87)" fill="none" stroke="${ink}" stroke-width="1.25"/>
  <polygon points="${face}" transform="scale(.97)" fill="url(#jgFinish)" opacity=".36" pointer-events="none"/>
- <text class="bd-han" text-anchor="middle" font-size="${r*1.16}" font-weight="800" y="${r*.36}" style="text-shadow:0 .7px #fff,0 -.45px #54331566" fill="${ink}">${glyph}</text>
+ <text class="bd-han" text-anchor="middle" font-size="${r*1.16}" font-weight="800" y="${r*.36}" style="text-shadow:${shadow}" fill="${lettering}">${glyph}</text>
  </g></g>`;
 }
 function jgWhy(s,m){
