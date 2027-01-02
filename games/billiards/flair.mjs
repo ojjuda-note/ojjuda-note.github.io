@@ -270,6 +270,8 @@ export function timeline(shot){
  const path=count===1&&!base.online&&!shot.demo?scoringPath(shot,pot,contacts,cushionsHit,at,impulse):null;
  let reel=null,accent='';
  const roll=shot.lottery??1;
+ // One rare slot per eligible shot, even on a clean long bank.
+ const rare=roll<.04;
  if(hit||pot){
   const t=pot?.t??hit.t,n=scoreHit?cue:pot?.n??hit.n;
   const begin=Math.max(0,Math.floor(t)-62);
@@ -295,7 +297,7 @@ export function timeline(shot){
    // Leave the deciding ball unobstructed even if a second ball drops later.
    accent=''
   }else if(pot&&!n){
-   if(roll<.28)accent='void'
+   if(rare)accent='void'
   }else if(shot.scored===false||shot.foul||shot.lost||pot&&shot.scored&&!count){
    // Keep the replay camera and pocket motion on a turnover or foul.
    // Never present a potted ball as a success solely because it sank.
@@ -307,8 +309,8 @@ export function timeline(shot){
   }else if(path){
    accent=path.kind;
   }else if(pot){
-   if((combo||lucky||long||bank)&&roll<.13)accent='ufo';
-   else if(pot.clean&&roll<.09)accent='chick';
+   if(rare&&(combo||lucky||long||bank))accent='ufo';
+   else if(rare&&pot.clean)accent='chick';
    else if(title&&roll<.21)accent='meteor';
    else if(title&&roll<.38)accent='crowd';
    else if(pot.clean&&roll<.155)accent='ripple';

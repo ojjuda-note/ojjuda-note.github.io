@@ -13,7 +13,7 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=30';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=31';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
@@ -1148,7 +1148,9 @@ function arrange(shot){
  const choice=timeline(shot);
  if(shot.base.carom&&!shot.won&&arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
  if(arcade&&!reducedFX?.matches&&!table.flat)shot.scene=chooseScene(shot,choice,shot.pass);
- quiet=choice.accent||followed?4:Math.max(0,quiet-1);
+ // Leave five complete shots between draws. Guaranteed scoring effects
+ // still use the actual result and never depend on the lottery.
+ quiet=choice.accent||followed?5:Math.max(0,quiet-1);
  return shot
 }
 function hit(p,requested=now()){

@@ -87,7 +87,7 @@ test('embedded 8-ball resolves the painted number and the matching pocket on the
  assert(s.balls[e.b].drop>0)
 });
 test('rare gags, blackout on reduced motion, final frames and scoring independent of effects',()=>{
- for(const [stage,lottery,expected] of [[0,.04,'chick'],[0,.13,'ripple'],[4,.06,'ufo'],[4,.3,'crowd'],[4,.8,''],[-1,.1,'void']]){
+ for(const [stage,lottery,expected] of [[0,.03,'chick'],[0,.13,'ripple'],[4,.02,'ufo'],[4,.3,'crowd'],[4,.8,''],[-1,.01,'void']]){
   const shot=stage<0?{base:missionRack(0),...shoot(missionRack(0),5*Math.PI/180,.9)}:shotAt(stage);
   const before=JSON.stringify([shot.next,shot.events]);
   const d=timeline({...shot,lottery}),p=d.pots[0];
@@ -103,6 +103,36 @@ test('rare gags, blackout on reduced motion, final frames and scoring independen
   assert(d.end>=p.t+p.length);
   assert.equal(JSON.stringify([shot.next,shot.events]),before)
  }
+});
+test('rare pocket scenes share a four-percent slot and reuse the decision on replay',()=>{
+ for(const [stage,name] of [[0,'chick'],[4,'ufo'],[-1,'void']]){
+  const base=missionRack(0),raw=stage<0?{base,...shoot(base,5*Math.PI/180,.9)}:shotAt(stage);
+  const before=JSON.stringify([raw.events,raw.next]);
+  let hits=0;
+  for(let i=0;i<100;i++){
+   const shot={...raw,frames:raw.frames.slice(),lottery:i/100},data=timeline(shot);
+   const rare=['chick','ufo','void'].includes(data.accent);
+   assert.equal(rare,i<4);
+   if(rare){hits++;assert.equal(data.accent,name)}
+   assert.equal(timeline({...shot,replay:true,lottery:1}).accent,data.accent);
+   assert.equal(data.pots.filter(p=>p.trick).length,rare?1:0)
+  }
+  assert.equal(hits,4);
+  assert.equal(JSON.stringify([raw.events,raw.next]),before)
+ }
+});
+test('five full intervening shots before another live draw, with replays excluded',()=>{
+ const arrange=Function('timeline','missionCleared',
+  "const $=()=>({}),arcade=true,followed=false,reducedFX=null,table={flat:true},mission=true,missionIndex=0,Math={random:()=>.01,max:globalThis.Math.max};let quiet=0;"+
+  club.slice(club.indexOf('function arrange('),club.indexOf('function hit('))+';return arrange')(timeline,missionCleared);
+ const accents=[];
+ for(let i=0;i<7;i++){
+  const shot=arrange(shotAt(0));
+  accents.push(timeline(shot).accent);
+  assert.equal(timeline({...shot,replay:true}).accent,accents[i]);
+  assert.equal(shot.scored,true)
+ }
+ assert.deepEqual(accents,['chick','','','','','','chick'])
 });
 for(const kind of ['carom3','carom4'])test(kind+' legal score gates all four variations, no decoration on a miss or foul',()=>{
  const html=read('world.html');
