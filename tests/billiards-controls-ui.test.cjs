@@ -611,6 +611,31 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.locator('#view').click({position:{x:142,y:201}});
   assert.deepEqual(errors,[]);
   console.log('transient WebGL failure recovers in place with venue, records and aiming intact');
+  // Lose only the fixture canvas. A user must still be able to play
+  // while the renderer is offline and choose when to resume 3D.
+  const viewLabel=()=>flat.locator('#view').getAttribute('aria-label');
+  await flat.evaluate(()=>{
+   const canvas=document.getElementById('view');
+   window.loss=(canvas.getContext('webgl2')||canvas.getContext('webgl')).getExtension('WEBGL_lose_context');
+   window.loss.loseContext()
+  });
+  await flat.waitForFunction(()=>document.getElementById('lightView').disabled,null,{timeout:5000});
+  assert.equal(await viewLabel(),'2D 당구대');
+  await flat.setViewportSize({width:568,height:320});
+  await flat.locator('#zoom').click();
+  await flat.waitForFunction(()=>document.getElementById('zoom').textContent.includes('2×'));
+  await flat.evaluate(()=>window.loss.restoreContext());
+  await flat.waitForFunction(()=>!document.getElementById('lightView').disabled,null,{timeout:6000});
+  assert.equal(await viewLabel(),'2D 당구대');
+  assert.equal(await flat.evaluate(()=>JSON.stringify(localStorage)),priorState);
+  await flat.locator('#menu').click();
+  await retry3D.click();
+  assert.match(await viewLabel(),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await flat.locator('#venue').inputValue(),savedView);
+  await flat.locator('#resume').click();
+  await flat.locator('#power:enabled').waitFor({timeout:7000});
+  assert.deepEqual(errors,[]);
+  console.log('lost WebGL switches to 2D, keeps zoom, and restores 3D on request');
   // Test the film preference in a separate tab, including keyboard skip,
   // a repeated visit without a movie request and the existing explicit on/off values.
   const entry=await context.newPage();

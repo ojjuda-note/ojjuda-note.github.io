@@ -19,7 +19,7 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=38';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d71';
+import {build,overhead} from './scene.mjs?v=3d72';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d39';
 import {maker} from './maker.mjs?v=2';
@@ -237,10 +237,36 @@ if(lightView)lightView.onclick=()=>{
  if(useTable(light)){
   try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
  }else lightView.textContent='3D 사용 불가 · 다시 시도'
+ syncTableView();openMenu()
+};
+function syncTableView(){
  table.venue(venue.value);
  if(tour)table.finishCue?.(tour.record.cue);
- dirty=true;panMode=false;hudKey='';openMenu()
-};
+ dirty=true;panMode=false;hudKey='';updateViewMode()
+}
+// A lost context can outlive the current turn. Keep the game clock and
+// replay running on the light canvas without changing the saved choice.
+canvas.addEventListener('webglcontextlost',event=>{
+ if(!mainTable||mainTable.flat)return;
+ event.preventDefault();
+ if(table===mainTable){
+  if(drag||points.size)cancelGesture();
+  table.clearEffect();useTable(true);syncTableView()
+ }
+ if(lightView){
+  lightView.disabled=true;
+  lightView.textContent='2D 사용 중 · 3D 복구 대기'
+ }
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+ if(!mainTable||mainTable.flat||table!==lightTable)return;
+ // Let the player finish aiming before switching cameras.
+ if(lightView){
+  lightView.disabled=false;
+  lightView.textContent='3D 화면으로 돌아가기'
+ }
+ dirty=true
+});
 const venue=$('venue'),bell=windBell(),clicker=makeDetent(),sight=sightLine();
 let choseView=false;
 let chime=0;
