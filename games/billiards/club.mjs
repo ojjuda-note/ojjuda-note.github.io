@@ -842,7 +842,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.run||event.railTurn?.inRun||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1654,7 +1654,7 @@ function tableContact(shot,type,v,e,planned,through){
    const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
    floor=Math.min(queuedRail.when,limit)
   }else if(queuedRail.until!=null)floor=queuedRail.until+.004
- }else if(same&&(base.carom&&type==='rail'||e?.hitTime!=null||e?.railTurn?.returnRail||e?.railTurn?.triple))floor=queuedRail.until||0;
+ }else if(same&&(base.carom&&type==='rail'||e?.hitTime!=null||e?.railTurn?.returnRail||e?.railTurn?.inRun||e?.railTurn?.triple))floor=queuedRail.until||0;
  // A reserved ball hit is consumed before the later cushion is due.
  const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
  if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
@@ -1727,15 +1727,33 @@ function tableContact(shot,type,v,e,planned,through){
  let rails;
  const shared=world&&!base.carom&&e?.railTurn&&frames?.[Math.floor(e.railTurn.t)]?.railBySlot;
  const corner=world&&!base.carom&&e?.railTurn?.paired;
+ const run=world&&!base.carom&&e?.railTurn?.run;
  const triple=world&&!base.carom&&e?.railTurn?.triple;
  const follow=world&&!base.carom&&e?.railTurn?.followHit;
- if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow||triple)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+ if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow||triple||run)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
   const index=events.indexOf(e);
   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
   const fps=shot.replay?1000*replayRate(shot):60;
   for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
    const next=events[i];
+   if(run){
+    // Only queue a whole run when it fits the local audio lead.
+    // At half speed keep the cursor in charge of longer sequences.
+    const end=events[index+run-1],after=events[index+run];
+    if(end&&!host?.online&&!host?.watching&&(!after||after.s-end.s>=20)){
+     const group=[];
+     for(const v of events.slice(index+1,index+run)){
+      const hit=v.t==='hit',t=hit?v.hitTime:v.railTurn?.t;
+      if(t==null||!hit&&!v.railTurn?.inRun||hit&&!audibleHit(events,v)||!(v.v>0))break;
+      const offset=(clock(t)-clock(e.railTurn.t))/fps;
+      if(!(offset>0&&offset<=.034&&offset>=(group.at(-1)?.offset??0)))break;
+      group.push({event:v,offset,returnHit:hit})
+     }
+     if(group.length===run-1)rails=group
+    }
+    break
+   }
    if(triple){
     const after=events[index+3];
     if(triple===1&&next.railTurn?.triple===2&&events[index+2]?.railTurn?.triple===3&&

@@ -258,6 +258,45 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
  }
 });
+test('spin breaks preserve short runs of independent rails and hits',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [step,dx,dy,v,top,side] of [
+  [681,.052336,-.99863,1428,.08,-.74],[758,.694658,-.71934,1796,.01,.75],
+  [1159,-.961262,-.275637,2133,-.07,-.75],[889,-.707107,-.707107,2133,.45,.5]
+ ]){
+  const st=nn('pool8',10),q={dx,dy,v,top,side};st.bankV=1;
+  const tape=ta(st,q),{frames:f,events}=tape,i=events.findIndex(e=>e.s===step);
+  const group=events.slice(i,i+(step===758?4:3));
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=t=>run(shot,t,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
+  const time=e=>e.hitTime??e.railTurn.t;
+  if(step!==889)check(group[0].railTurn.run===group.length);
+  if(step===758)check(time(group[1])===time(group[2]));
+  let last=-1;
+  for(const e of group){
+   const m=contactPoint(base,f,e,true),t=m.t,b=draw(base,f,t,true).balls;
+   check(t>=last&&time(e)===t);
+   if(e.t==='cush')near([Math.hypot(b[e.b].x-m.x,b[e.b].z-m.z)],[1.1]);
+   else near([Math.hypot(b[e.b].x-b[e.a].x,b[e.b].z-b[e.a].z)],[2.2]);
+   pos.anim.position=t-.00001;check(!ready(e));
+   pos.anim.position=t;play(t);play(t);check(ready(e));last=t
+  }
+  check(heard.length===group.length&&heard.every((e,n)=>e===group[n]));
+  const slots=new Set(group.flatMap(e=>e.t==='hit'?[e.a,e.b]:[e.b]));
+  for(let t=Math.floor(time(group[0]));t<Math.ceil(last);t+=.025){
+   const b=draw(base,f,t,true).balls;
+   for(const j of slots)check(!b.some((v,h)=>h!==j&&!v.out&&Math.hypot(b[j].x-v.x,b[j].z-v.z)<2.2-1e-6))
+  }
+  check(!/railTurn|hitTime|bankCentres/.test(JSON.stringify(tape)));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).events.some(e=>e.railTurn||e.hitTime!=null))
+ }
+});
 test('nearby pool contacts preserve the rail, hit and pocket order through a tie',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
