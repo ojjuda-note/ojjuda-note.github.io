@@ -271,6 +271,27 @@ test('Janggi starts in 2D without 3D downloads and stays playable while the rend
   assert.equal(requests, 0);
   assert.equal(await page.locator('.jg-scene').count(), 0);
   assert.equal(await page.locator('.bd-svg .bd-pc').count(), 32);
+  // Check the rendered SVG fills against the darkest stop of the piece face.
+  // During a slow 3D download, players must still be able to read both sides.
+  const ink = await page.locator('.bd-svg[data-surface="flat"]').evaluate(svg => {
+    function luminance(rgb) {
+      const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(channel => {
+        const x = Number(channel) / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    const paper = Math.min(...Array.from(svg.querySelectorAll('#jgw stop'),
+      stop => luminance(getComputedStyle(stop).stopColor)));
+    return Array.from(svg.querySelectorAll('.bd-pc .bd-han'), label => ({
+      piece: label.textContent,
+      contrast: (paper + 0.05) / (luminance(getComputedStyle(label).fill) + 0.05)
+    }));
+  });
+  assert.equal(ink.length, 32);
+  for (const {piece, contrast} of ink) {
+    assert.ok(Number.isFinite(contrast) && contrast >= 4.5, piece + ' contrast ' + contrast);
+  }
   const requested = page.waitForRequest(request => new URL(request.url()).pathname === '/games/janggi/board-3d.mjs');
   await page.locator('.jg-turn-view').selectOption('oak');
   await requested;

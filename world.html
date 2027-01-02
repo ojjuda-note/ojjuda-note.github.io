@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270102-jg29" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270102-jg30" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -2447,7 +2447,9 @@ function jgImpact(piece,delay,capture,escaped){
  return true;
 }
 
-function bl(t,e){if(jgStyle!=="flat")return jgSolid(e,Ip[ue(t)],d2[ue(t)][t.toUpperCase()]);let o=ue(t),r=t.toUpperCase(),a=Ip[o],i=l=>Array.from({length:8},(s,c)=>{let d=Math.PI/8+c*Math.PI/4;return`${(l*Math.cos(d)).toFixed(1)},${(l*Math.sin(d)).toFixed(1)}`}).join(" ");return`<ellipse cx="1.5" cy="${(e*.9).toFixed(1)}" rx="${(e*.95).toFixed(1)}" ry="${(e*.28).toFixed(1)}" fill="#000" opacity=".22"/><polygon points="${i(e)}" fill="url(#jgw)" stroke="${a}" stroke-width="2.2"/><polygon points="${i(e*.8)}" fill="none" stroke="${a}" stroke-width=".8" opacity=".55"/><text x="0" y="${(e*.37).toFixed(1)}" text-anchor="middle" font-size="${(e*1.05).toFixed(1)}" font-weight="700" fill="${a}" class="bd-han">${d2[o][r]}</text>`}
+// Keep the 2D glyphs above 4.5:1 even at the dark edge of the face.
+const jgFlatInk={c:'#1A5EC0',h:'#BB242D'};
+function bl(t,e){if(jgStyle!=="flat")return jgSolid(e,Ip[ue(t)],d2[ue(t)][t.toUpperCase()]);let o=ue(t),r=t.toUpperCase(),a=Ip[o],i=l=>Array.from({length:8},(s,c)=>{let d=Math.PI/8+c*Math.PI/4;return`${(l*Math.cos(d)).toFixed(1)},${(l*Math.sin(d)).toFixed(1)}`}).join(" ");return`<ellipse cx="1.5" cy="${(e*.9).toFixed(1)}" rx="${(e*.95).toFixed(1)}" ry="${(e*.28).toFixed(1)}" fill="#000" opacity=".22"/><polygon points="${i(e)}" fill="url(#jgw)" stroke="${a}" stroke-width="2.2"/><polygon points="${i(e*.8)}" fill="none" stroke="${a}" stroke-width=".8" opacity=".55"/><text x="0" y="${(e*.37).toFixed(1)}" text-anchor="middle" font-size="${(e*1.05).toFixed(1)}" font-weight="700" fill="${jgFlatInk[o]}" class="bd-han">${d2[o][r]}</text>`}
 // Normal moves only change one transform. Keep the hit map, drag handlers,
 // camera, focus and resize observer alive. Mode changes, captures, restores,
 // analysis, online revisions, undo and result screens still get a full render.
