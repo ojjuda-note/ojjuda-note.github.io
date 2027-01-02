@@ -988,7 +988,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           onPeople={setMatchPeople}
           onChanged={()=>setFeedRevision(value=>value+1)}
           onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??"",assessment:item.activity?.kind==="assessment"}})}
-          onSignal={openMatchSignal} onCancelSignal={cancelOwnSignal} onChat={startChat} onNext={goAnswers} onAssessments={goAssessments}/>
+          onSignal={openMatchSignal} onCancelSignal={cancelOwnSignal} onChat={startChat} onNext={goAnswers} onToday={()=>go("today")} onAssessments={goAssessments}/>
       </div>
       <div className="harmony-panel" role="tabpanel" id="harmony-panel-answers" aria-labelledby="harmony-tab-answers"
         hidden={harmonyView!=="answers"}>

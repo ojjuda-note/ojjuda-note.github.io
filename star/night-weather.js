@@ -18,6 +18,11 @@ function bestTime(hours,observer,now){
   .filter(r=>r.sky.good).sort((a,b)=>a.cloud-b.cloud)[0];
 }
 
+function observingVerdict(best,now,stateNow){
+ if(stateNow?.good)return '지금 관측하기 좋은 편이에요';
+ if(best)return (date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start).slice(0,2)+'시 무렵 관측 추천';
+ return '앞으로 24시간 맑은 밤 예보 없음';
+}
 function heroContent({label,current,stateNow,best,now,weather}){
  const art=weatherArt(stateNow);
  const place=el('span',label,'sky-place'),time=el('span',weather?'현재 날씨':'현재 날씨 확인 불가','sky-time');
@@ -29,7 +34,7 @@ function heroContent({label,current,stateNow,best,now,weather}){
   el('span','바람 '+current.wind+' m/s · 강수 '+current.rain+' mm','sky-cond'));
  if(current.cloud<70&&(current.cloud>30||current.rain>0)) conditions.append(el('span','별지도는 시뮬레이션 · 실제 관측이 어려울 수 있어요.','sky-cond'));
  const metric=el('span',current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%','sky-metric');
- const body=el('span',undefined,'sky-body');body.append(head,main,conditions,metric);
+ const body=el('span',undefined,'sky-body');body.append(el('span',observingVerdict(best,now,stateNow),'sky-verdict'),head,main,conditions,metric);
  const hint=el('span',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start).slice(0,2)+'시 · 구름 '+Math.round(best.cloud)+'%, 어두운 밤·비 없음'
   :'앞으로 하루 맑은 밤 예보가 없어요','sky-hint');
  const more=el('span',undefined,'sky-detail'),arrow=el('i','›');
@@ -148,6 +153,7 @@ export function mountForecast(button,loc,signal){
  let run=0,timer;
  const top=document.getElementById('weatherOpen');
  const cloudNotice=document.getElementById('cloudPreview');
+ const verdict=document.getElementById('nightVerdict');
  const displayCloud=value=>{if(!cloudNotice)return;const cloudy=Number.isFinite(value)&&value>=70;cloudNotice.hidden=!cloudy;cloudNotice.textContent=cloudy?'구름 '+Math.round(value)+'% · 실제 관측 어려움 · 별지도는 미리보기':'';};
  const wide=matchMedia('(min-width:600px)');
  async function refresh(){
@@ -156,6 +162,7 @@ export function mountForecast(button,loc,signal){
   const point=nearest(loc);
   top.removeAttribute('data-brief');
   displayCloud(null);
+  if(verdict)verdict.textContent='관측 조건 확인 중';
   if(signal.aborted||document.hidden){
    button.replaceChildren();
    delete button.dataset.state;
@@ -183,6 +190,7 @@ export function mountForecast(button,loc,signal){
    displayCloud(current.cloud);
    const shown={...current,start:Date.parse(current.time)};
    const best=bestTime(hours,observer,now);
+   if(verdict)verdict.textContent=observingVerdict(best,now,stateNow);
    if(button.hidden)top.dataset.brief=weather?point[1]+' '+weather.temp+'°C '+weather.label:point[1]+' · 현재 날씨 확인 불가';
    button.replaceChildren(heroContent({label,current:shown,stateNow,best,now,weather}));
    button.dataset.state='ready';
@@ -190,6 +198,7 @@ export function mountForecast(button,loc,signal){
    if(id!==run||signal.aborted)return;
    button.dataset.state='error';
    button.textContent=label+' · 날씨 다시 보기 ›';
+   if(verdict)verdict.textContent='관측 예보 확인 불가 · 날씨에서 다시 확인';
   }
   timer=setTimeout(refresh,Math.min(900000,hour-Date.now()%hour+500));
  }

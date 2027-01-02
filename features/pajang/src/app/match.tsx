@@ -74,11 +74,12 @@ type Props = {
   onCancelSignal:(id:string)=>void;
   onChat:(id:string)=>void;
   onNext?:()=>void;
+  onToday?:()=>void;
   onAssessments?:()=>void;
   onChanged?:()=>void;
 };
 
-export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSignal,onCancelSignal,onChat,onNext,onAssessments,onChanged}:Props){
+export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSignal,onCancelSignal,onChat,onNext,onToday,onAssessments,onChanged}:Props){
   const [gender,setGender]=useState<Gender>("all");
   const [items,setItems]=useState<MatchPerson[]>([]);
   const [meta,setMeta]=useState<{total:number;next:number|null}|null>(null);
@@ -87,7 +88,6 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
   const request=useRef(0);
   const itemsRef=useRef<MatchPerson[]>([]);
   const dataScope=useRef("");
-  const fetchedAt=useRef(0);
   const scope=JSON.stringify([station.authenticated?station.me?.id??"":"",station.day,gender,revision]);
   const reload=useRef<()=>void>(()=>{});
   const more=useRef<(offset:number)=>void>(()=>{});
@@ -130,7 +130,7 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     let closed=false;
     const current=++request.current;
     let reading=false,expanded=false,controller:AbortController|null=null;
-    if(dataScope.current!==scope||(active&&Date.now()-fetchedAt.current>60000)){
+    if(dataScope.current!==scope){
       dataScope.current=scope;itemsRef.current=[];setItems([]);setMeta(null);onPeople([]);setError("");
     }
     if(!active){setPending(false);return;}
@@ -150,12 +150,12 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
           if(closed||current!==request.current) return;
           const rows=append?[...new Map([...itemsRef.current,...next.items].map(item=>[item.id,item])).values()]:next.items;
           expanded=append;
-          fetchedAt.current=Date.now();itemsRef.current=rows;
+          itemsRef.current=rows;
           setItems(rows);onPeople(rows);
           setMeta({total:next.total,next:next.next});setError("");
         }).catch(cause=>{
           if(closed||current!==request.current) return;
-          if(!append){itemsRef.current=[];setItems([]);onPeople([]);}
+          if(!append&&!itemsRef.current.length){setItems([]);onPeople([]);}
           setError(message(cause,"활동 회원을 불러오지 못했어요."));
         }).finally(()=>{
           clearTimeout(timer);controller=null;reading=false;
@@ -213,7 +213,9 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     {!waiting&&!visibleItems.length&&!error?<div className="empty">
       <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
       <h3>아직 추천할 회원이 없어요</h3>
-      <p>성향검사를 하면 잘 맞는 사람부터 차례로 보여 드려요.</p>
+      <p>오늘의 질문에 답하고 성향검사를 완료해 보세요. 추천은 조건에 맞는 회원이 있을 때 갱신돼요.</p>
+      <p className="pj-signal-hint">정확한 추천 시간은 정해져 있지 않아요. 서로 신호를 보낸 경우에만 대화가 열려요.</p>
+      {onToday&&<button type="button" className="secondary today-empty-start" onClick={onToday}>오늘의 질문 답하기</button>}
       {onAssessments&&<button type="button" className="secondary assessment-empty-start" onClick={onAssessments}>성향검사 시작하기</button>}
     </div>:null}
     {dataScope.current===scope&&meta?.next!=null&&<button type="button" className="secondary history-more" disabled={pending}

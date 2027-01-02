@@ -31,7 +31,7 @@ test('Park menus use 18px and app release is synchronized',()=>{
  const {version}=JSON.parse(read('park/version.json'));
  assert.ok(read('park/index.html').includes('name="ojjuda-app-version" content="'+version+'"'));
  assert.ok(read('world.html').includes("park:{name:'오쭈다 마음',version:'"+version+"'"));
- assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20270101-centered1/);
+ assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20270102-evening1/);
 });
 
 test('decorative ink gets a native reading copy; delicate fonts have a contrast floor',()=>{
@@ -56,4 +56,15 @@ test('native reading copy and full-text disclosure are mutually exclusive',()=>{
   vm.runInNewContext(fn+'\nrefreshExpandedBodies();',ctx);
   assert.equal(readable.hidden,hidden);
  }
+});
+
+test('brush cards keep short messages and display long messages in the native reading font',()=>{
+ const helpers=source.slice(source.indexOf('function shortBrushText('),source.indexOf('function applyVisualStyle('));
+ const rule=vm.runInNewContext(helpers+';readableCardStyle');
+ const saved={font:'calligraphy',size:'large'};
+ assert.equal(rule(saved,'오늘도 힘내요').font,'calligraphy');
+ assert.equal(rule(saved,'가'.repeat(39)).font,'default');
+ assert.equal(rule(saved,'첫 줄\n둘째 줄\n세 번째').font,'default');
+ assert.equal(saved.font,'calligraphy');
+ assert.equal(rule({font:'serif'},'가'.repeat(100)).font,'serif');
 });

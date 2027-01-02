@@ -171,3 +171,9 @@
 .chart:has(> #cloudPreview:not([hidden])) #view :is(#space,#chart){filter:brightness(.72)}
 #view .az-num{color:#e0fffa;background:#101a2cef;font-weight:700}
 #view .sky-day-context,#view #skyForecast .sky-foot,#view #skyForecast .sky-time{color:#e3eef9}
+
+/* Forecast conclusion is visible in the header even when the weather card is compact. */
+#nightVerdict{margin:3px 0 0;font-size:13px;line-height:1.35;font-weight:700;color:#d7f6e8;max-width:34ch;overflow-wrap:anywhere}
+#skyForecast .sky-verdict{font-size:13px;font-weight:750;color:#d7f6e8;white-space:normal;line-height:1.25}
+#skyForecast[data-mode="mid"] .sky-verdict,#skyForecast[data-mode="mini"] .sky-verdict{display:none}
+@media(max-width:350px){#nightVerdict{font-size:11px}}
