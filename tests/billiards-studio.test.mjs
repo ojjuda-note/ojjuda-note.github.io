@@ -736,6 +736,57 @@ test('isolated local cushions, landings and ball contacts share a clock across l
  }
 });
 
+test('embedded jump sounds keep the recorded order, velocity and gap through the host and replay',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const bind=Function('shot','host',`
+  const calls=[],s=shot.base,document={},enabled=true,output={},audio={currentTime:1,sampleRate:48000,state:'running'};
+  const contactPoint=(base,frames,e,world)=>world?e.b:-1,contacts={admits:()=>!host.busy};
+  const showDirector=()=>true,cameraTime=(t,scene)=>t/scene.rate,hostShot=()=>shot;
+  let queuedRail,pendingCue,bankAttack,last=shot;
+  function sound(kind,v,p,e,events,batch){
+   const start=(time=audio.currentTime)=>calls.push([kind,v,p,time]);
+   if(batch)batch.push(start);else start();
+   return true
+  }
+  ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
+  ${src.slice(src.indexOf('host?.registerImpact?.(('),src.indexOf('let lift=0;'))}
+  return {audio,calls,prepareBank,send:e=>tableContact(shot,e.t==='land'?'land':'rail',e.v/10,e),stop(){queuedRail=null}}
+ `);
+ for(const carom of [true,false])for(const replay of [false,true])for(const first of ['cush','land'])
+ for(const mode of ['normal','busy','legacy','online','watch','cancel','stalled','near','wide','slow']){
+  const a={t:first,b:1,s:100,v:370},b={t:first==='cush'?'land':'cush',b:1,s:106,v:130};
+  const rail=first==='cush'?a:b;
+  rail.railTurn={t:rail.s/10+.1,normalSpeed:240};
+  const events=[a,b],frames=Array(30),base={carom,online:mode==='online',shots:1};
+  if(mode==='near')events.push({t:'hit',s:115});
+  if(mode==='wide')b.s=118;
+  if(mode==='wide'&&rail===b)rail.railTurn.t=11.9;
+  const shot={base,frames,events,world:true,replay,contact:[0,0,mode==='legacy'?0:32]};
+  if(mode==='slow')shot.scene={rate:replay ? .4 : .2};
+  const host={anim:()=>shot,sound:()=>true,registerImpact(fn){this.play=fn},online:base.online,watching:mode==='watch',busy:mode==='busy'};
+  const u=bind(shot,host);
+  const play=e=>replay?u.send(e):host.play(e.t==='land'?'land':'rail',e.v,[10,10,1,130,150,1],1,e,frames);
+  play(a);
+  if(mode==='slow'){
+   assert.equal(u.calls.length,1);
+   u.audio.currentTime=1.03;u.prepareBank(shot,10.3)
+  }
+  const group=['normal','cancel','stalled','slow'].includes(mode);
+  assert.equal(u.calls.length,group?2:1,mode);
+  if(mode==='cancel'){u.stop();u.calls.pop()}
+  if(mode!=='stalled')u.audio.currentTime=1.1;
+  play(b);
+  assert.equal(u.calls.length,2,mode);
+  assert.deepEqual(u.calls.map(c=>[c[0],c[2]]),events.slice(0,2).map(e=>[e===rail?'rail':'land',1]));
+  if(group&&mode!=='cancel'){
+   const duration=(first==='cush' ? .5 : .7)/(replay?30:60)/(shot.scene?.rate||1);
+   assert.ok(Math.abs(u.calls[1][3]-u.calls[0][3]-duration)<1e-8,mode);
+   assert.deepEqual(u.calls.map(c=>c[1]),first==='cush'?[24,13]:[37,24])
+  }else assert.equal(u.calls[1][3],1.1,mode)
+ }
+});
+
 test('carom rail pairs follow the physical gap through live play and replay, including same-tick contacts',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const mixer=Function('host','s',`

@@ -843,7 +843,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.run||event.railTurn?.inRun||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (anim.contact?.[2]>0&&(kind==='land'||kind==='rail')||event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.run||event.railTurn?.inRun||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1740,7 +1740,28 @@ function tableContact(shot,type,v,e,planned,through){
  const run=world&&!base.carom&&e?.railTurn?.run;
  const triple=world&&!base.carom&&e?.railTurn?.triple;
  const follow=world&&!base.carom&&e?.railTurn?.followHit;
- if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow||triple||run)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+ // Local jump tapes use 600 Hz ticks, except that a measured rail
+ // can sit between ticks. Use the same crossing as the host and replay.
+ if(world&&!base.online&&shot.contact?.[2]>0&&(type==='land'||type==='rail')&&
+    !shot.reel&&!shot.demo&&shot.paused==null&&!host?.online&&!host?.watching){
+  const i=events.indexOf(e),next=events[i+1];
+  const stamp=v=>v.bankTime??v.railTurn?.t??v.pocketTime??v.hitTime??v.s/10;
+  if(i>=0&&next?.v>0&&(type==='land'?next.t==='cush':next.t==='land')&&
+     e.bankTime==null&&next.bankTime==null&&stamp(next)<=frames.length&&
+     (!events[i-1]||stamp(e)-stamp(events[i-1])>=2.1)&&
+     (!events[i+2]||stamp(events[i+2])-stamp(next)>=2.1)){
+   const delta=stamp(next)-stamp(e);
+   if(delta>0&&delta<=1+1e-9&&contacts.admits(next.t==='land'?'land':'rail',1)){
+    const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+    const clock=v=>scene?cameraTime(stamp(v),scene,!!shot.replay,true):stamp(v);
+    const offset=(clock(next)-clock(e))/(shot.replay?1000*replayRate(shot):60);
+    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,mixed:true}];
+    else if(scene?.rate&&offset>.037&&offset<=.067&&!floor)
+     return deferContact(shot,type,v,at,e,next,scene,offset)
+   }
+  }
+ }
+ if(!rails&&world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow||triple||run)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
   const index=events.indexOf(e);
   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
@@ -1848,17 +1869,8 @@ function tableContact(shot,type,v,e,planned,through){
     const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
     // Cover one 30 Hz refresh plus a render block during slow motion.
     if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit||landing}]
-    else if(scene?.rate&&offset>.037&&offset<=.067&&!floor){
-     // A camera ramp can spread two adjacent contacts beyond the
-     // short reservation window. Wait for a later frame to arm the second.
-     const batch=[],accepted=sound(type,v,at,e,events,batch);
-     if(batch.length)try{
-      const start=audio.currentTime;
-      batch[0](start);
-      queuedRail={events,pending:new Set(),target:next,scene,start,when:start+offset}
-     }catch{}
-     return accepted
-    }
+    else if(scene?.rate&&offset>.037&&offset<=.067&&!floor)
+     return deferContact(shot,type,v,at,e,next,scene,offset)
    }
   }
  }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
@@ -1906,7 +1918,7 @@ function tableContact(shot,type,v,e,planned,through){
  if(!batch.length)return accepted;
  for(const {event,returnHit} of rails||[]){
   const point=contactPoint(base,frames,event,world),count=batch.length;
-  const kind=returnHit?'hit':!world&&event.type==='land'?'land':'rail';
+  const kind=returnHit?'hit':(world?event.t:event.type)==='land'?'land':'rail';
   sound(kind,Math.max(.01,world?(event.railTurn?.normalSpeed??event.v)/10:event.v),point,event,events,batch);
   if(batch.length===count)break
  }
@@ -1944,6 +1956,17 @@ function followBank(shot,start,next){
  const fps=shot.replay?1000*replayRate(shot):60;
  queuedRail={events,pending:new Set(),target:next,start,when:start+gap*60/fps,fps}
 }
+// A camera ramp can spread adjacent contacts beyond the short
+// reservation window. Wait for a later frame to arm the second.
+function deferContact(shot,type,v,at,e,next,scene,offset){
+ const {events}=shot,batch=[],accepted=sound(type,v,at,e,events,batch);
+ if(batch.length)try{
+  const start=audio.currentTime;
+  batch[0](start);
+  queuedRail={events,pending:new Set(),target:next,scene,start,when:start+offset}
+ }catch{}
+ return accepted
+}
 function prepareBank(shot,at){
  const plan=queuedRail,rail=plan?.target;
  if(!rail||plan.events!==shot.events)return;
@@ -1954,9 +1977,12 @@ function prepareBank(shot,at){
   }
   const left=plan.when-audio.currentTime;
   if(left>.034)return;
-  if(left<.003||rail.t*60<=at||!contacts.admits(rail.type)){queuedRail=null;return}
-  const batch=[],point=contactPoint(shot.base,shot.frames,rail);
-  sound(rail.type,Math.max(.01,rail.v),point,rail,shot.events,batch);
+  const kind=shot.world?(rail.t==='land'?'land':'rail'):rail.type;
+  const due=shot.world?(rail.railTurn?.t??rail.s/10):rail.t*60;
+  if(left<.003||due<=at||!contacts.admits(kind)){queuedRail=null;return}
+  const batch=[],point=contactPoint(shot.base,shot.frames,rail,shot.world);
+  const speed=shot.world?(rail.railTurn?.normalSpeed??rail.v)/10:rail.v;
+  sound(kind,Math.max(.01,speed),point,rail,shot.events,batch);
   queuedRail=null;
   if(batch.length)try{
    batch[0](plan.when);
