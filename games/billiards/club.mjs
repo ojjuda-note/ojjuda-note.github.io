@@ -1817,18 +1817,23 @@ function tableContact(shot,type,v,e,planned,through){
     else if(end-offset>=.012)rails=[{event:rail,offset}]
    }
   }
- }else if(!world&&type==='rail'&&e?.type==='rail'&&(e.jaw||e.railCentre)&&
-          !base.online&&!base.carom&&!shot.demo&&!shot.reel&&shot.paused==null&&!host?.online&&!host?.watching){
-  // Two isolated cushions can land in one refresh. Keep their solver
-  // interval in seconds, including mission racks without a bank version.
-  const i=events.indexOf(e),next=events[i+1];
-  if(i>=0&&next?.type==='rail'&&next.v>0&&(next.jaw||next.railCentre)&&
-     next.t>e.t&&next.t-e.t<=1/60+1e-9&&next.t*60<=frames.length&&
+ }else if(!world&&!base.online&&!base.carom&&!shot.demo&&!shot.reel&&shot.paused==null&&
+          (type==='rail'&&(e?.jaw||e?.railCentre)||type==='hit'&&!frames.bank&&e?.type==='hit'&&
+           (base.bankV===2||base.missionPocket))&&!host?.online&&!host?.watching){
+  // Reserve at most one measured neighbour. Preserve the dedicated
+  // opening cluster, direct bank and archived tape paths.
+  const i=events[shot.event-1]===e?shot.event-1:events.indexOf(e),next=events[i+1];
+  if(i>=0&&next?.v>0&&next.t>e.t&&next.t-e.t<=1/60+1e-9&&next.t*60<=frames.length&&
      !(e.t-events[i-1]?.t<.035)&&!(events[i+2]?.t-next.t<.035)){
-   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
-   const clock=t=>scene?cameraTime(t*60,scene,!!shot.replay,true):t*60;
-   const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
-   if(offset>0&&offset<=.034)rails=[{event:next,offset}]
+   const cushion=next.type==='rail'&&(next.jaw||next.railCentre);
+   const hit=type==='hit'?e:next.type==='hit'?next:null;
+   if((cushion||type==='rail'&&hit)&&(!hit||!frames.bank&&(base.bankV===2||base.missionPocket)&&
+      hitOrder(events,hit)===0&&contacts.admits(next.type,1))){
+    const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+    const clock=t=>scene?cameraTime(t*60,scene,!!shot.replay,true):t*60;
+    const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
+    if(offset>0&&offset<=.034)rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit}]
+   }
   }
  }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
           !shot.demo&&!shot.reel&&e===events[0]&&e?.from===0){
@@ -1878,8 +1883,9 @@ function tableContact(shot,type,v,e,planned,through){
   sound(returnHit?'hit':'rail',Math.max(.01,world?(event.railTurn?.normalSpeed??event.v)/10:event.v),point,event,events,batch);
   if(batch.length===count)break
  }
- // Four render blocks of lead at 48 kHz, bounded on low-rate devices.
- const lead=batch.length>1?Math.min(.012,512/audio.sampleRate):0;
+ // A mixed pair needs less lead so its first voice can retire
+ // before a following rack scatter fills all eight slots.
+ const lead=batch.length>1?Math.min(.012,(rails?.[0]?.mixed?128:512)/audio.sampleRate):0;
  const clock=Math.max(floor,audio.currentTime+lead);
  try{
   batch[0](clock);
@@ -2060,7 +2066,9 @@ function liveContacts(shot,t,balls){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
-   if(e.type==='rail'&&(e.jaw||e.railCentre)&&!shot.base?.online||
+   const adjacent=e.type==='hit'&&(shot.base?.bankV===2||shot.base?.missionPocket)&&
+    (shot.events[shot.event]?.type==='rail'||shot.events[shot.event-2]?.type==='rail');
+   if(!shot.base?.online&&(adjacent||e.type==='rail'&&(e.jaw||e.railCentre))||
       shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||
       shot.base.shots===0&&e.type==='hit'&&e===shot.events[0]&&!shot.base.online))
     tableContact(shot,e.type,Math.max(.01,e.v),e,undefined,t);

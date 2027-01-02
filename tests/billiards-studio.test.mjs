@@ -611,11 +611,12 @@ test('the local host schedules both bank voices from one clock without moving on
  }
 });
 
-test('isolated local cushions share a clock across live, mission and replay refreshes',()=>{
+test('isolated local cushions and ball contacts share a clock across live, mission and replay refreshes',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const mix=Function(`
   const host={},audio={currentTime:1,sampleRate:48000},calls=[],breakVoices=new Set();
   const roll=()=>{},contactPoint=(b,f,e)=>e.n,showDirector=()=>true,cameraTime=(t,s)=>t/s.rate;
+  const contacts={admits:()=>!host.busy},audibleHit=()=>true,hitOrder=(events,e)=>e.rank??0;
   let queuedRail,pendingCue,bankAttack;
   function sound(kind,v,p,e,events,batch){
    if(host.busy&&batch?.length)return true;
@@ -628,6 +629,29 @@ test('isolated local cushions share a clock across live, mission and replay refr
   ${src.slice(src.indexOf('function liveContacts('),src.indexOf('function playback('))}
   return {calls,audio,host,liveContacts,tableContact,stop(){queuedRail=null}}
  `);
+ for(const first of ['rail','hit'])for(const replay of [false,true])for(const mode of ['local','mission','ranked','watch','cancel','busy','trim','clustered','legacy']){
+  const a={type:first,t:.1,v:12,n:4},b={type:first==='rail'?'hit':'rail',t:.108,v:18,n:7};
+  const [rail,hit]=first==='rail'?[a,b]:[b,a];
+  const shot={events:[a,b],event:0,frames:Array(20),struck:true,base:{shots:1,bankV:2},replay};
+  const u=mix();
+  if(mode==='mission')shot.base={shots:1,missionPocket:[25,-50]};
+  if(mode!=='legacy')rail.railCentre={};
+  if(mode==='ranked')hit.rank=1;
+  if(mode==='watch')u.host.watching=true;
+  if(mode==='busy')u.host.busy=true;
+  if(mode==='trim')shot.reel={};
+  if(mode==='clustered')shot.events.push({type:'rail',t:.11,v:1});
+  const send=e=>replay?u.tableContact(shot,e.type,e.v,e):u.liveContacts(shot,e.t*60+1e-8);
+  send(a);
+  const reserve=mode==='local'||mode==='mission'||mode==='cancel';
+  assert.equal(u.calls.length,reserve?2:1,mode);
+  if(reserve)assert.ok(u.calls[0][1]-u.audio.currentTime<=128/48000+1e-9);
+  if(reserve)assert.ok(Math.abs(u.calls[1][1]-u.calls[0][1]-(replay ? .016 : .008))<1e-9);
+  if(mode==='cancel'){u.stop();u.calls.pop()}
+  u.audio.currentTime=2;send(b);
+  if(mode!=='local'&&mode!=='mission')assert.equal(u.calls[1][1],2,mode);
+  assert.deepEqual(u.calls.map(([n,,v])=>[n,v]),[[4,12],[7,18]],mode)
+ }
  for(const mode of ['live','mission','replay','camera','skip','cancel','busy','online','watching','cut','paused','cluster','legacy','end','long']){
   const a={type:'rail',t:.1,v:4,n:6,jaw:true},b={type:'rail',t:.111,v:3,n:13,railCentre:{}};
   const shot={events:[a,b],event:0,frames:Array(30),struck:true,base:mode==='mission'?{}:{bankV:2}};
