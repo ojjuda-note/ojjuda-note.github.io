@@ -27,11 +27,15 @@ test('fast side and corner jaw returns remain distinct from adjacent cushion hit
    assert.equal(Math.sign(point.x),dir);
    if(point.reject){
     if(v===200&&z===2.35){
-     // The rounded detour would require a speed spike at this power.
-     assert.equal(e.railTurn,undefined);
-     assert.equal(point.t,e.s/10);
-     assert.deepEqual(e,before);
-     continue
+     // A longer departure now fits the lip without speeding up.
+     const r=e.railTurn;
+     assert.equal(r.right-r.left,6);
+     const incoming=Math.hypot(r.ax-r.x,r.az-r.z)*6/(r.t-r.left);
+     const outgoing=Math.hypot(r.bx-r.x,r.bz-r.z)*6/(r.right-r.t);
+     assert.ok(Math.abs(incoming-e.v/10)<1e-7);
+     assert.ok(outgoing<=incoming&&outgoing>=.65*incoming);
+     assert.ok(Math.abs(incoming-r.incoming)<1e-7&&Math.abs(outgoing-r.outgoing)<1e-7);
+     for(let i=r.left;i<r.right;i++)assert.equal(frames[i].jawPass,r)
     }
     if(v===200&&z===47.6){
      // Three frames fit this slow corner without exceeding the
@@ -63,8 +67,8 @@ test('fast side and corner jaw returns remain distinct from adjacent cushion hit
 test('a local jaw return reaches the lip once and a clean pot has no return sound',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const frame=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
- for(const sign of [-1,1])for(const dir of [-1,1])for(const z of [2.35,47.6]){
-  const tape=shot(1450,z,dir,sign),{base,frames,events}=tape,e=events[0];
+ for(const sign of [-1,1])for(const dir of [-1,1])for(const z of [2.35,47.6])for(const v of [200,1450]){
+  const tape=shot(v,z,dir,sign),{base,frames,events}=tape,e=events[0];
   const p=contactPoint(base,frames,e,true),at=t=>frame(base,frames,t,true).balls[0];
   const gap=t=>Math.hypot(at(t).x-p.x,at(t).z-p.z);
   assert.ok(p.reject&&e.railTurn.jaw);
@@ -74,7 +78,7 @@ test('a local jaw return reaches the lip once and a clean pot has no return soun
   const step=t=>play(tape,t,(kind,v,hit)=>{if(hit===e)heard.push(kind)});
   step(p.t-.0001);assert.deepEqual(heard,[]);
   step(p.t);step(p.t);assert.deepEqual(heard,['rail']);
-  assert.equal(shot(1450,z,dir,sign,true).events.some(h=>h.railTurn),false);
+  assert.equal(shot(v,z,dir,sign,true).events.some(h=>h.railTurn),false);
   assert.ok(!JSON.stringify(tape).includes('railTurn'));
   const pot=shot(1450,0,dir,sign),first=pot.events[0];
   assert.equal(first.t,'pocket');

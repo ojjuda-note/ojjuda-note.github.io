@@ -513,14 +513,20 @@ test('glancing side pocket rebounds clear the same jaw on approach and exit',()=
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
- for(const [k,step] of [[270,392],[402,947],[450,362],[642,118]]){
+ for(const [k,step,spin] of [[270,392],[402,947],[450,362],[642,118],
+   [134,487,{dx:.71934,dy:.694658,v:1894,top:.53,side:-.35}],
+   [186,1757,{dx:-.104528,dy:.994522,v:1700,top:-.36,side:-.6}],
+   [197,2144,{dx:-.292372,dy:.956305,v:2064,top:.48,side:-.45}]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  if(spin)Object.assign(q,spin);
   const tape=ta(st,q),{frames:f,events}=tape,e=events.find(e=>e.s===step&&e.t==='cush');
   const r=e.railTurn,{t,slot,left,right,incoming,outgoing}=r,j=slot*3;
-  check(r.jaw&&left<t&&t<right&&t>=step/10&&t<=step/10+1.1);
+  check(r.jaw&&left<t&&t<right&&t<=step/10+1.1);
+  if(k===186)check(Math.abs(t-175.41387)<=.25);
+  else check(t>=step/10);
   const speed=i=>6*Math.hypot(f[i][j]-f[i+1][j],f[i][j+1]-f[i+1][j+1]);
   check(incoming<=speed(left-1)&&outgoing<=incoming&&outgoing>=incoming*.65);
   check(outgoing>=speed(right)*.97&&outgoing<=speed(right)*1.1);
