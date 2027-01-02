@@ -17,9 +17,9 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=49';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=50';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d85';
+import {build,overhead} from './scene.mjs?v=3d86';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -842,7 +842,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1654,7 +1654,7 @@ function tableContact(shot,type,v,e,planned,through){
    const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
    floor=Math.min(queuedRail.when,limit)
   }else if(queuedRail.until!=null)floor=queuedRail.until+.004
- }else if(same&&base.carom&&(type==='rail'||e?.hitTime!=null))floor=queuedRail.until||0;
+ }else if(same&&(base.carom&&(type==='rail'||e?.hitTime!=null)||e?.railTurn?.returnRail))floor=queuedRail.until||0;
  // A reserved ball hit is consumed before the later cushion is due.
  const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
  if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
@@ -1736,13 +1736,18 @@ function tableContact(shot,type,v,e,planned,through){
   for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
    const next=events[i];
    if(follow){
-    // Schedule only the measured pair after this rail. Consume its
-    // reservation when the normal live or replay cursor catches up.
-    const after=events[i+1];
-    if(next.t==='hit'&&next.hitTime!=null&&next.v>0&&(!after||after.s-next.s>=20)&&
+    // Reserve a short measured rail-hit-rail run only if the whole
+    // phrase fits the audio lead and does not overlap a later event.
+    const after=events[i+1],back=after?.railTurn?.returnRail;
+    const final=back?after:next,later=back?events[i+2]:after;
+    if(next.t==='hit'&&next.hitTime!=null&&next.v>0&&(!later||later.s-final.s>=20)&&
        audibleHit(events,next)&&!host?.online&&!host?.watching){
      const offset=(clock(next.hitTime)-clock(e.railTurn.t))/fps;
-     if(offset>0&&offset<=.034)rails=[{event:next,offset,returnHit:true}]
+     const end=back?(clock(after.railTurn.t)-clock(e.railTurn.t))/fps:offset;
+     if(offset>0&&end<=.034&&(!back||end>offset&&after.v>0)){
+      rails=[{event:next,offset,returnHit:true}];
+      if(back)rails.push({event:after,offset:end})
+     }
     }
     break
    }
@@ -2049,8 +2054,9 @@ function frame(base,frames,t,world,marks){
    const sample=axis=>point(step,axis)+(point(step+1,axis)-point(step,axis))*(u-step);
    x=sample(0)/10-25;z=sample(1)/10-50
   }
-  const bend=world&&!base.online&&(a.railBySlot?a.railBySlot[j]:a.railTurn);
+  let bend=world&&!base.online&&(a.railBySlot?a.railBySlot[j]:a.railTurn);
   if(bend?.slot===j&&!out){
+   if(bend.second?.second&&t>=bend.second.t)bend=bend.second;
    const n=path&&!bend.sharedTime?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
    const second=bend.second;
    if(second&&t>=bend.t&&t<second.t&&(!path||bend.normalSpeed)){

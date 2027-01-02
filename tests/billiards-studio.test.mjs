@@ -631,6 +631,23 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   return {calls,audio,send:(shot,e)=>tableContact(shot,e.t==='hit'?'hit':'rail',e.v/10,e),stop(){queuedRail=null}}
  `);
 
+ for(const mode of ['live','replay','busy','long','crowded','cancel']){
+  const rail={t:'cush',b:1,s:594,v:720,railTurn:{t:60.35,followHit:true}};
+  const hit={t:'hit',a:0,b:1,s:597,v:400,hitTime:60.68};
+  const back={t:'cush',b:1,s:601,v:430,railTurn:{t:mode==='long'?61.51:61.08,returnRail:true}};
+  const events=[rail,hit,back],frames=Array(100),base={carom:false,shots:1};
+  if(mode==='crowded')events.push({t:'hit',s:608});
+  const anim={events,frames},host={anim:()=>anim,sound:()=>true,busy:mode==='busy',registerImpact(fn){this.play=fn}};
+  const {calls,audio,send,stop}=mixer(host,base),shot={...anim,base,world:true,replay:['long','replay'].includes(mode)};
+  const play=e=>shot.replay?send(shot,e):host.play(e.t==='hit'?'hit':'rail',e.v,[10,10,1,11,20,1],e.b,e,frames);
+  play(rail);
+  const group=['live','replay','cancel'].includes(mode);
+  assert.equal(calls.length,group?3:1,mode);
+  if(group)for(const [n,dt] of [[1,.33],[2,.73]])assert.ok(Math.abs(calls[n][1]-calls[0][1]-dt/(shot.replay?30:60))<1e-9);
+  if(mode==='cancel'){stop();calls.length=1}
+  audio.currentTime+=.1;play(hit);play(back);
+  assert.deepEqual(calls.map(c=>c[2]),[72,40,43])
+ }
  for(const mode of ['live','replay','crowded','hidden','clip','silent','busy']){
   const rail={t:'cush',b:2,s:245,v:700,railTurn:{t:25.45,followHit:true}};
   const hit={t:'hit',a:0,b:1,s:253,v:420,hitTime:26.24};

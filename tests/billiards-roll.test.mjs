@@ -83,6 +83,52 @@ test('carom contacts in short runs keep every centre on the same clock as replay
   check(!/hitTime|railTurn|sharedTime/.test(JSON.stringify(tape)))
  }
 });
+test('pool rebounds keep the hit between both rails, including a three-contact frame',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [dx,dy,v,step] of [
+  [-.446198,.894934,2098,2047],[-.96363,-.267238,2240,1401],
+  [-.707107,-.707107,1995,601],[-.069756,-.997564,2169,322],[-.017452,-.999848,1995,1374]
+ ]){
+  const s=nn('pool8',10);s.bankV=1;
+  const q={dx,dy,v,top:0,side:0},tape=ta(s,q),{frames:f,events}=tape;
+  const i=events.findIndex(e=>e.s===step&&e.t==='cush'),group=events.slice(i-2,i+1);
+  const [rail,hit,back]=group,j=rail.b;
+  check(rail.railTurn.followHit&&back.railTurn.returnRail&&hit.t==='hit');
+  const base={carom:false,cue:0,balls:s.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=t=>run(shot,t,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
+  const pos=t=>draw(base,f,t,true).balls;
+  for(const e of group){
+   const m=contactPoint(base,f,e,true),t=m.t,p=pos(t);
+   if(e===hit){
+    near([Math.hypot(p[e.a].x-p[e.b].x,p[e.a].z-p[e.b].z)],[2.2]);
+    near([m.x,m.z],[(p[e.a].x+p[e.b].x)/2,(p[e.a].z+p[e.b].z)/2])
+   }else near([Math.hypot(p[e.b].x-m.x,p[e.b].z-m.z)],[1.1]);
+   play(t-.00001);check(!heard.includes(e));play(t);play(t)
+  }
+  check(heard.length===3&&heard.every((e,n)=>e===group[n]));
+  if(step===2047){
+   const left=Math.floor(hit.hitTime),a=f[left],b=f[left+1];
+   const knots=[rail.railTurn,rail.railTurn.second,back.railTurn];
+   check(knots[1].second===knots[2]&&knots[1].t===hit.hitTime);
+   const dense=f.slice(0,left),times=[left,...knots.map(k=>k.t),left+1];
+   dense.push(a.slice(),...knots.map(k=>{
+    const r=a.slice();r[3*j]=k.x;r[3*j+1]=k.z;return r
+   }),b.slice());
+   for(const n of [3,2,1,0,2]){
+    const u=(times[n]+times[n+1])/2,p=pos(u)[j],r=pos(u+.00001)[j];
+    near(tapeRoll(f,j,u,true,1.1),tapeRoll(dense,j,left+n+.5,true,1.1));
+    const mix=rollMix(a,b,true,j,{audioPan:()=>0},left,u-left);
+    near([mix[0].speed],[Math.hypot(p.x-r.x,p.z-r.z)*6e6],.0001)
+   }
+  }
+  check(!JSON.stringify(tape).includes('returnRail'));
+  check(!ta(s,q,true,true).events.some(e=>e.railTurn||e.hitTime!=null))
+ }
+});
 test('a pool rebound and an independent collision each use their own contact clock',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();

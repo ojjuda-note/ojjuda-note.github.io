@@ -1,4 +1,4 @@
-import {rollPath} from './tape-roll.mjs?v=12';
+import {rollPath} from './tape-roll.mjs?v=13';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -333,8 +333,9 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
    const dz=path[idx+1]-(step?path[idx+1-stride]:a[j+1]);
    v=Math.hypot(dx,dz)*60
   }
-  const bend=world&&(a.railBySlot?a.railBySlot[j/3]:a.railTurn);
+  let bend=world&&(a.railBySlot?a.railBySlot[j/3]:a.railTurn);
   if(bend?.slot===j/3){
+   if(bend.second?.second&&frameIndex+phase>=bend.second.t)bend=bend.second;
    const path=!bend.sharedTime&&a.railPath,n=path?10:1,step=Math.min(n-1,Math.floor(phase*n));
    const second=bend.second,time=frameIndex+phase;
    if(second&&time>=bend.t&&time<second.t&&(!path||bend.normalSpeed)){

@@ -74,8 +74,9 @@ function interval(q,frames,j,world,radius,spin,k,fraction=1){
   for(let n=1;n<=steps&&t<fraction;n++){
    const idx=(n-1)*stride+j/3*2,end=n/steps;
    if(bend.t-k>t&&bend.t-k<end)move(bend.x,bend.z,bend.t-k);
-   const next=bend.second;
-   if(next&&next.t-k>t&&next.t-k<end)move(next.x,next.z,next.t-k);
+   for(let next=bend.second;next;next=next.second){
+    if(next.t-k>t&&next.t-k<end)move(next.x,next.z,next.t-k)
+   }
    move(path?path[idx]:b[j],path?path[idx+1]:b[j+1],end)
   }
   return q
