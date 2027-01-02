@@ -806,7 +806,7 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   const document={},host={sound:()=>!host.muted,registerImpact(){}},arcade=false,table={audioPan:()=>audio.side??0};
   audio.pans=[];
   audio.createStereoPanner=()=>({...node(),pan:{setValueAtTime:x=>audio.pans.push(x)}});
-  const hits={hit:0,cue:0},library={choose:()=>1,get:()=>1},replayRate=()=>.03;
+  const hits={hit:0,cue:0,rail:0},library={choose:()=>1,get:()=>1},replayRate=()=>.03;
   const pick=null,distanceMix=()=>({level:1,cutoff:1}),breakVoices=new Set();
   const contactPoint=()=>({}),showDirector=()=>true,cameraTime=(t,scene)=>t>(scene.from??0)?t+scene.offset:t;
   const bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell,endRoll=()=>{},pressure=()=>{};
@@ -817,7 +817,8 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
   const roll=()=>{};
   ${src.slice(src.indexOf('function liveContacts('),src.indexOf('function playback('))}
-  return {calls,document,host,audio,breakVoices,prepareBreak,silence,liveContacts,
+  return {calls,document,host,audio,breakVoices,prepareBreak,silence,liveContacts,prepareBank,
+   contact:(shot,e)=>{output={};tableContact(shot,e.type,e.v,e)},
    cue:shot=>sound('cue',155,null,shot.frames,shot.events),
    deliver:(shot,from=0,end)=>{output={};for(const e of shot.events.slice(from,end))tableContact(shot,'hit',e.v/10,e)}}
  `);
@@ -850,6 +851,62 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   if(shot.replay)u.deliver(shot,0,events.indexOf(group[7])+1);
   else u.liveContacts(shot,group[7].t*60+1e-7);
   assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);voices.stop()
+ }
+ // Local direct banks must stay ordered even while the device's audio
+ // clock is stuck on the first block. Replays must not schedule twice.
+ for(const replay of [false,true])for(const mode of ['normal','cold','held','cancel','seek','hidden','late','busy','drift']){
+  const hit={type:'hit',n:1,from:0,t:.020,v:120},rail={type:'rail',n:1,t:.096,v:81};
+  const events=[hit,rail],frames=Array(60);
+  frames.firstHit={t:hit.t*60};frames.bank={t:rail.t*60};
+  const shot={events,frames,replay,base:{bankV:2,shots:1,rule:9},event:0};
+  const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,false);
+  const scale=replay?2:1,origin=mode==='cold' ? .008 : 1;
+  u.audio.currentTime=origin;
+  u.cue(shot);u.calls.length=0;
+  u.prepareBreak(shot,0);
+  if(mode==='cold')assert.equal(u.calls.length,0);
+  else assert.equal(u.calls.length,1);
+  if(replay)u.contact(shot,hit);else u.liveContacts(shot,hit.t*60+.001);
+  assert.equal(u.calls.length,1);
+  const at=rail.t*60-.03*60/scale;
+  if(mode!=='cold')u.audio.currentTime=origin+rail.t*scale-.03;
+  if(mode==='drift')u.audio.currentTime+=.06;
+  if(mode==='held')shot.paused=0;
+  if(mode==='hidden')u.document.hidden=true;
+  if(mode==='busy')for(let i=0;i<7;i++)voices.track({stop(){}},()=>{});
+  u.prepareBank(shot,mode==='late'?rail.t*60+.01:at);
+  if(['held','cold','hidden','late','busy','drift'].includes(mode))assert.equal(u.calls.length,1,mode);
+  else assert.equal(u.calls.length,2,mode);
+  if(mode==='cancel'||mode==='seek'){
+   u.silence();assert.ok(u.calls.every(v=>v.stop));
+   if(mode==='seek'){
+    u.calls.length=0;u.contact(shot,rail);
+    assert.equal(u.calls.length,1);
+    assert.equal(u.calls[0].t,u.audio.currentTime)
+   }
+   continue
+  }
+  if(mode==='busy'){voices.stop();continue}
+  u.document.hidden=false;shot.paused=null;
+  if(mode!=='cold')u.audio.currentTime+=.033;
+  if(replay)u.contact(shot,rail);else u.liveContacts(shot,rail.t*60+.001);
+  assert.equal(u.calls.length,2,mode);
+  const gap=u.calls[1].t-u.calls[0].t;
+  assert.ok(gap>0,mode);
+  if(mode==='normal')assert.ok(Math.abs(gap-(rail.t-hit.t)*scale)<1e-9);
+  voices.stop()
+ }
+ // A third contact must never pass the paired rail on a frozen clock.
+ for(const gap of [.012,.06]){
+  const hit={type:'hit',n:1,from:0,t:.02,v:120},rail={type:'rail',n:1,t:.02+gap,v:81};
+  const next={...rail,t:.7};
+  const frames=Array(60);frames.bank={t:rail.t*60};
+  const shot={events:[hit,rail,next],frames,base:{bankV:2,shots:1,rule:9},event:0};
+  const u=setup(contactVoices(),shotSounds(),hitOrder,audibleHit,contactMix,false);
+  u.audio.currentTime=.008;
+  u.liveContacts(shot,49);
+  assert.equal(u.calls.length,3);
+  assert.ok(u.calls[0].t<u.calls[1].t&&u.calls[1].t<u.calls[2].t)
  }
  // Use the second shot of an actual rack with a separated first hit.
  for(const rule of [8,9])for(const lift of [0,5])for(const mode of ['live','replay','cancel','crowded','missing','scene','practice','mission','online','busy','hidden','observer','pause']){

@@ -357,6 +357,7 @@ function roll(shot,at,balls){
  })
  const active=shot===clip?clip:last;
  if(breakCue&&active?.frames===shot.frames)prepareBreak(active,at);
+ if(queuedRail?.target&&active?.events===queuedRail.events)prepareBank(active,at);
  const focus=showDirector(active)?directorMix(active.scene,at):0;
  rollBus?.gain.setTargetAtTime?.(1+(active?.scene?.kind==='gap'?0:focus*.54),t,.018);
  room?.send.gain.setTargetAtTime?.(1-focus*.85,t,.026)
@@ -1570,9 +1571,17 @@ function tableContact(shot,type,v,e,planned){
  if(e&&queuedRail?.pending.delete(e))return true;
  // A slow graph build can leave a scheduled tap ahead of the visual
  // cursor. The next rail on this tape must not overtake it.
- const floor=type==='rail'&&base.carom&&queuedRail&&queuedRail.events===events
-  ?queuedRail.until:0;
- if(queuedRail&&(!queuedRail.pending.size||queuedRail.events!==events))queuedRail=null;
+ const same=!!queuedRail&&queuedRail.events===events;
+ const bank=same&&!world&&base.bankV===2&&!base.online;
+ let floor=0;
+ if(type==='rail'&&same){
+  if(bank&&e&&queuedRail.target===e)floor=Math.min(queuedRail.when,queuedRail.start+.016);
+  else if(bank&&queuedRail.until>audio.currentTime)floor=queuedRail.until+.004;
+  else if(base.carom)floor=queuedRail.until||0
+ }
+ // A reserved ball hit is consumed before the later cushion is due.
+ const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
+ if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
  // The live path consumes its reservation in liveContacts. A replay
  // reaches this same event through the cursor instead.
  if(!world&&base.shots>0&&type==='hit'&&breakVoices.delete(e))return true;
@@ -1662,7 +1671,19 @@ function tableContact(shot,type,v,e,planned){
   if(next?.t==='cush'&&next.b===e.b&&next.v>0&&next.bankTime>e.bankTime&&
      next.bankTime<=(shot.reel?.finish??frames.length))rails=[{event:next,offset:0}]
  }
- if(!rails&&!(floor&&floor>audio.currentTime))return sound(type,v,at,e??frames,events);
+ if(!rails&&!(floor&&floor>audio.currentTime)){
+  const next=type==='hit'&&e&&e===events[0]&&directBank(shot);
+  if(next){
+   const batch=[],accepted=sound(type,v,at,e,events,batch);
+   if(batch.length)try{
+    const start=audio.currentTime;
+    batch[0](start);
+    followBank(shot,start,next)
+   }catch{}
+   return accepted
+  }
+  return sound(type,v,at,e??frames,events)
+ }
  // Read one clock after building the graphs. Stop at the first refusal
  // so a dropped voice cannot shift the offsets of later contacts.
  const batch=[];
@@ -1687,8 +1708,41 @@ function tableContact(shot,type,v,e,planned){
  }catch{bankAttack=null}
  return true
 }
-// Use the cue clock for a full rack or an isolated first contact.
-// The host and replay cursor still advance on the original visual tape.
+// A local bank can reach the rail while a just-resumed audio clock
+// is still on the first block. Keep the order even on that cold start.
+// Reserve a voice only near contact so seeking never plays a stale rail.
+function directBank(shot){
+ const {events,frames,world,base}=shot,[first,next,third]=events;
+ if(world||base.online||base.carom||base.bankV!==2||!base.shots||shot.scene||shot.practice||shot.demo||shot.reel||
+    first?.type!=='hit'||first.from!==0||next?.type!=='rail'||next.n!==first.n||!(next.v>0)||!frames.bank||
+    next.t*60!==frames.bank.t||third&&third.t-next.t<.03)return;
+ const gap=next.t-first.t;
+ if(!(gap>1/60&&gap<=.12))return;
+ return next
+}
+function followBank(shot,start,next){
+ const {events}=shot,gap=next.t-events[0].t;
+ const fps=shot.replay?1000*replayRate(shot):60;
+ queuedRail={events,pending:new Set(),target:next,start,when:start+gap*60/fps,fps}
+}
+function prepareBank(shot,at){
+ const plan=queuedRail,rail=plan?.target;
+ if(!rail||plan.events!==shot.events)return;
+ const ahead=(rail.t*60-at)/plan.fps;
+ if(ahead>.048||ahead<=0||shot.paused!=null||document.hidden||
+    !enabled||!output||audio.state!=='running')return;
+ const now=audio.currentTime,remaining=plan.when-now;
+ if(remaining<.008||Math.abs(remaining-ahead)>.018)return;
+ const batch=[],point=contactPoint(shot.base,shot.frames,rail);
+ sound('rail',Math.max(.01,rail.v),point,rail,shot.events,batch);
+ if(batch.length)try{
+  // The contact first appears on a refresh after the crossing.
+  const when=now+Math.max(ahead+.006,Math.min(ahead+.011,remaining));
+  batch[0](when);
+  queuedRail={events:shot.events,pending:new Set([rail]),until:when}
+ }catch{}
+}
+// Keep the first impact on the same clock as the cue when possible.
 function prepareBreak(shot,at){
  const cue=breakCue;
  if(!cue||cue.frames!==shot.frames)return;
@@ -1736,11 +1790,19 @@ function prepareBreak(shot,at){
  if(!ready||!enabled||document.hidden||audio.state!=='running'||!output||
     (host&&!host.sound()))return;
  if(direct){
+  // On Android an AudioContext can report running while its clock is
+  // still stationary. Leave the hit on the visible event until it advances.
+  const next=directBank(shot);
+  if(next){
+   if(now<.04)return;
+   when=now+ahead+.007
+  }
   const batch=[],point=contactPoint(shot.base,shot.frames,first);
   if(!point)return;
   sound('hit',first.v,point,first,shot.events,batch);
   if(batch.length)try{
    const pan=batch[0](when);
+   if(next)followBank(shot,when,next);
    if(pan)breakCue={frames:shot.frames,at:when,target,pan,point};
    breakVoices.add(first)
   }catch{}
