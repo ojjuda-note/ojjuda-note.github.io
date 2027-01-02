@@ -611,6 +611,59 @@ test('the local host schedules both bank voices from one clock without moving on
  }
 });
 
+test('isolated local cushions share a clock across live, mission and replay refreshes',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const mix=Function(`
+  const host={},audio={currentTime:1,sampleRate:48000},calls=[],breakVoices=new Set();
+  const roll=()=>{},contactPoint=(b,f,e)=>e.n,showDirector=()=>true,cameraTime=(t,s)=>t/s.rate;
+  let queuedRail,pendingCue,bankAttack;
+  function sound(kind,v,p,e,events,batch){
+   if(host.busy&&batch?.length)return true;
+   const start=(at=audio.currentTime)=>calls.push([p,at,v]);
+   if(batch){audio.currentTime+=.003;batch.push(start)}else start();
+   return true
+  }
+  ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
+  ${src.slice(src.indexOf('function liveContacts('),src.indexOf('function playback('))}
+  return {calls,audio,host,liveContacts,tableContact,stop(){queuedRail=null}}
+ `);
+ for(const mode of ['live','mission','replay','camera','skip','cancel','busy','online','watching','cut','paused','cluster','legacy','end','long']){
+  const a={type:'rail',t:.1,v:4,n:6,jaw:true},b={type:'rail',t:.111,v:3,n:13,railCentre:{}};
+  const shot={events:[a,b],event:0,frames:Array(30),struck:true,base:mode==='mission'?{}:{bankV:2}};
+  const u=mix();
+  if(mode==='replay')shot.replay=true;
+  if(mode==='camera')shot.scene={rate:.5};
+  if(mode==='busy')u.host.busy=true;
+  if(mode==='online')shot.base.online=true;
+  if(mode==='watching')u.host.watching=true;
+  if(mode==='cut')shot.reel={};
+  if(mode==='paused')shot.paused=0;
+  if(mode==='cluster')shot.events.push({type:'hit',t:.125});
+  if(mode==='legacy')delete b.railCentre;
+  if(mode==='end')shot.frames.length=6;
+  if(mode==='long')b.t=.12;
+  const send=e=>shot.replay?u.tableContact(shot,e.type,e.v,e):u.liveContacts(shot,e.t*60+1e-8);
+  if(mode==='skip')send(b);else send(a);
+  if(['busy','online','watching','cut','paused','cluster','legacy','long'].includes(mode)){
+   assert.equal(u.calls.length,1,mode);
+   u.audio.currentTime=2;send(b);
+   assert.equal(u.calls[1][1],2,mode);
+  }else if(mode==='end'){
+   assert.equal(u.calls[1][1],1);
+  }else{
+   assert.equal(u.calls.length,2,mode);
+   const dt=(mode==='replay'||mode==='camera') ? .022 : .011;
+   assert.ok(Math.abs(u.calls[1][1]-u.calls[0][1]-dt)<1e-9,mode);
+   assert.ok(u.calls[0][1]>u.audio.currentTime);
+   if(mode==='cancel'){u.stop();u.calls.pop()}
+   u.audio.currentTime=2;send(b);
+   if(mode==='cancel')assert.equal(u.calls[1][1],2)
+  }
+  assert.deepEqual(u.calls.map(([n,,v])=>[n,v]),[[6,4],[13,3]],mode)
+ }
+});
+
 test('carom rail pairs follow the physical gap through live play and replay, including same-tick contacts',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const mixer=Function('host','s',`

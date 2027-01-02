@@ -1817,6 +1817,19 @@ function tableContact(shot,type,v,e,planned,through){
     else if(end-offset>=.012)rails=[{event:rail,offset}]
    }
   }
+ }else if(!world&&type==='rail'&&e?.type==='rail'&&(e.jaw||e.railCentre)&&
+          !base.online&&!base.carom&&!shot.demo&&!shot.reel&&shot.paused==null&&!host?.online&&!host?.watching){
+  // Two isolated cushions can land in one refresh. Keep their solver
+  // interval in seconds, including mission racks without a bank version.
+  const i=events.indexOf(e),next=events[i+1];
+  if(i>=0&&next?.type==='rail'&&next.v>0&&(next.jaw||next.railCentre)&&
+     next.t>e.t&&next.t-e.t<=1/60+1e-9&&next.t*60<=frames.length&&
+     !(e.t-events[i-1]?.t<.035)&&!(events[i+2]?.t-next.t<.035)){
+   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+   const clock=t=>scene?cameraTime(t*60,scene,!!shot.replay,true):t*60;
+   const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
+   if(offset>0&&offset<=.034)rails=[{event:next,offset}]
+  }
  }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
           !shot.demo&&!shot.reel&&e===events[0]&&e?.from===0){
   // A standalone bank uses seconds. Preserve the first hit-to-rubber
@@ -2047,7 +2060,8 @@ function liveContacts(shot,t,balls){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
-   if(shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||
+   if(e.type==='rail'&&(e.jaw||e.railCentre)&&!shot.base?.online||
+      shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||
       shot.base.shots===0&&e.type==='hit'&&e===shot.events[0]&&!shot.base.online))
     tableContact(shot,e.type,Math.max(.01,e.v),e,undefined,t);
    else if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
