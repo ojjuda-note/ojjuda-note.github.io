@@ -46,7 +46,7 @@
   breakout:'1.16.1',
   spot:'1.21.1',
   screw:'2.32.1',
-  janggi:'1.28.0',
+  janggi:'1.28.1',
   chess:'1.13.1',
   billiards:'2.40.11',
   matgo:'1.16.1'
