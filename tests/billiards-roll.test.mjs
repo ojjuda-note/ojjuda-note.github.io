@@ -129,6 +129,53 @@ test('pool rebounds keep the hit between both rails, including a three-contact f
   check(!ta(s,q,true,true).events.some(e=>e.railTurn||e.hitTime!=null))
  }
 });
+test('an isolated rail stays visible while other balls collide across the table',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [k,step] of [[62,756],[124,874],[274,936],[354,1015],[355,933],[362,982],
+                        [364,1024],[434,1851],[658,719],[710,394],[666,1057],[629,877]]){
+  const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape,i=events.findIndex(e=>e.s===step&&e.t==='cush');
+  const rail=events[i],r=rail.railTurn,next=events[i+1];
+  // A nearby ball or an imminent second hit on the same ball
+  // leaves no independent approach and return.
+  if(k===666||k===629){check(!r);continue}
+  const {slot,left,right,t}=r,j=3*slot;
+  check(t===step/10&&left<t&&t<right&&next.t==='hit'&&slot!==next.a&&slot!==next.b);
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=u=>run(shot,u,(kind,v,e)=>{if(e===rail||e===next)heard.push(e)});
+  const balls=u=>draw(base,f,u,true).balls,pt=contactPoint(base,f,rail,true);
+  near([pt.t,Math.hypot(balls(t)[slot].x-pt.x,balls(t)[slot].z-pt.z)],[t,1.1]);
+  pos.anim.position=t-.0001;play(pos.anim.position);check(!ready(rail)&&!heard.length);
+  pos.anim.position=t;play(t);play(t);check(ready(rail)&&heard[0]===rail);
+  play(next.s/10+.0001);check(heard.filter(e=>e===rail).length===1);
+  for(let n=left;n<=right;n++){
+   const all=balls(n),b=all[slot];
+   check(Math.hypot(b.x-f[n][j]/10+25,b.z-f[n][j+1]/10+50)<=1.100001);
+   if(n===left||n===right)near([b.x,b.z],[f[n][j]/10-25,f[n][j+1]/10-50]);
+   check(!all.some((v,h)=>h!==slot&&!v.out&&Math.hypot(b.x-v.x,b.z-v.z)<2.2-1e-6))
+  }
+  for(const u of [t-.001,t+.001]){
+   const n=Math.floor(u),b=balls(u)[slot],c=balls(u+.00001)[slot];
+   const mix=rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,u-n)[0];
+   near([mix.speed,Math.hypot(c.x-b.x,c.z-b.z)*6e6],Array(2).fill(u<t?r.incoming:r.outgoing),.0001)
+  }
+  const end=tapeRoll(f,slot,right,true,1.1);
+  tapeRoll(f,slot,left,true,1.1);
+  near(tapeRoll(f,slot,right,true,1.1),end);
+  check(!JSON.stringify(tape).includes('jawPass'));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).frames.some(row=>row.jawPass))
+ }
+});
+
 test('a pool rebound and an independent collision each use their own contact clock',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
