@@ -172,21 +172,24 @@ export function paintContacts(marks,stroke,low=false){
   }else{
    // Light contacts stay pin-sized. Head-on impacts send out two arcs.
    // On a cut the streaks follow the incoming tangent.
+   // A packed rack hides the first light inside the two touching balls.
+   // Start just above their crowns and settle as the front row separates.
+   const lift=marks[j].rackPriority===Number.MAX_VALUE?(1-q)**2:0;
    const radius=.19+.4*strength;
-   stroke(x,z,1.34,angle+Math.PI/2,radius*2,radius,0xfff9de,fade);
+   stroke(x,z,1.34+(2*R+.14-1.34)*lift,angle+Math.PI/2,radius*2,radius,0xfff9de,fade);
    if(energy<.13)continue;
    if(Math.abs(cut)>.52){
     const n=low?2:5;
     for(let k=0;k<n;k++){
      const a=angle+Math.sign(cut)*(Math.PI/2+(k-(n-1)/2)*.19);
      const d=.34+spread*(1.15+strength*(1+k%3));
-     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,1.39+q*.3,a,.38+strength*.63,.12,warm,fade)
+     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,1.39+q*.3+(2*R+.14-1.39)*lift,a,.38+strength*.63,.12,warm,fade)
     }
    }else{
     const n=low?5:9,r=.75+spread*(1.26+2.35*strength);
     for(const side of [0,Math.PI])for(let k=0;k<n;k++){
      const u=(k+.5)/n-.5,a=angle+side+1.7*u;
-     stroke(x+r*Math.cos(a),z+r*Math.sin(a),1.22,a+Math.PI/2,r*1.81/n,
+     stroke(x+r*Math.cos(a),z+r*Math.sin(a),1.22+(2*R+.24-1.22)*lift,a+Math.PI/2,r*1.81/n,
        .12+.11*strength,cool,fade*(1-2.8*u*u))
     }
    }

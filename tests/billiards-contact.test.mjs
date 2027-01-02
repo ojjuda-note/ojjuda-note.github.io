@@ -64,6 +64,26 @@ test('the opening contact and strongest transfers survive a full rack on both re
   assert.equal(JSON.stringify([raw.events,raw.next]),before)
  }
 });
+test('the first break flash clears both balls and settles without extra strokes',()=>{
+ for(const low of [true,false])for(const energy of [.06,.38,1])for(const cut of [0,-.8,.8]){
+  const draw=(q,lead)=>{
+   const lines=[];
+   paintContacts([{kind:'hit',energy,q,cut,angle:0,x:0,z:0,
+    rackPriority:lead?Number.MAX_VALUE:100}],(...args)=>lines.push(args),low);
+   return lines
+  };
+  const start=draw(0,true),mid=draw(.5,true),end=draw(1,true),original=draw(0,false);
+  assert.equal(start.length,original.length);
+  if(energy<.13)assert.equal(start.length,1);
+  start.forEach((line,i)=>{
+   assert(line[2]>D&&line[2]<D+.25);
+   assert(line[2]>mid[i][2]&&mid[i][2]>end[i][2]);
+   assert.deepEqual(line.filter((_,k)=>k!==2),original[i].filter((_,k)=>k!==2))
+  });
+  assert.deepEqual(end,draw(1,false))
+ }
+});
+
 test('a new rail leads a fading break and an embedded simultaneous tie keeps solver order',()=>{
  const base={rule:8,shots:0,balls:[0,1,2,3,4,5].map(n=>({n}))};
  const frames=Array.from({length:50},()=>base.balls.flatMap(b=>[100+22*b.n,300,1]));
