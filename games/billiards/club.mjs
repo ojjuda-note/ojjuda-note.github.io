@@ -428,9 +428,13 @@ function playReturns(shot,t){
   if(age<5&&contacts.admits('return'))try{item.play(audio.currentTime)}catch{}
  }
 }
-let pendingCue,bankAttack,queuedRail,breakCue;
+let pendingCue,bankAttack,queuedRail,breakCue,replayRack;
 function silence(keepReturns=false){
- bankAttack=null;queuedRail=null;breakCue=null;breakVoices.clear();pendingCue?.();
+ bankAttack=null;queuedRail=null;breakCue=null;
+ if(keepReturns&&replayRack){
+  contacts.stop();holdRack()
+ }else replayRack=null;
+ breakVoices.clear();pendingCue?.();
  if(!keepReturns)pocketReturns.clear();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
@@ -442,6 +446,66 @@ function silence(keepReturns=false){
   volume.disconnect();output.disconnect();
   volume=output=null
  }
+}
+// Keep only timing and tape references across a pause. The old audio
+// graph is always stopped, including sources that haven't started yet.
+function watchHit(start){
+ if(!audio.createAnalyser||!start.source)return;
+ try{
+  const tap=audio.createAnalyser();tap.fftSize=4096;
+  start.source.connect(tap);
+  return tap
+ }catch{}
+}
+function holdRack(){
+ const rack=replayRack;
+ if(!rack||rack.held)return;
+ const now=audio.currentTime;
+ if(rack.items.every(item=>item.when<now-.05)){replayRack=null;return}
+ // currentTime can lag the render thread by a quantum. Inspect only
+ // the local break sources near that boundary, after disconnecting.
+ let samples;
+ for(const item of rack.items){
+  item.pending=breakVoices.has(item.hit);
+  item.left=item.when-now;
+  if(item.played)continue;
+  let played=item.left<-.5/audio.sampleRate;
+  if(item.tap&&Math.abs(item.left)<.016)try{
+   samples??=new Float32Array(item.tap.fftSize);
+   item.tap.getFloatTimeDomainData(samples);
+   played=samples.some(x=>Math.abs(x)>1e-6)
+  }catch{}
+  item.tap=null;
+  item.played=played
+ }
+ rack.held=true
+}
+function resumeRack(shot,t){
+ const rack=replayRack;
+ if(!rack)return;
+ if(rack.shot!==shot||rack.events!==shot.events||rack.cut!==shot.cut||t>rack.end+6){
+  replayRack=null;return
+ }
+ if(!rack.held)return;
+ if(!output||audio.state!=='running'||!enabled){replayRack=null;return}
+ // A hit can have sounded ahead of the display, or the cursor can
+ // have passed a hit while its source is still waiting to start.
+ const batch=[],items=[];
+ for(const item of rack.items){
+  if(item.pending)breakVoices.add(item.hit);
+  if(item.played)continue;
+  const hit=item.hit,point=contactPoint(shot.base,shot.frames,hit,false);
+  const index=batch.length;
+  sound('hit',hit.v,point,hit,shot.events,batch);
+  if(batch.length>index)items.push(item)
+ }
+ rack.held=false;
+ if(!items.length)return;
+ const clock=audio.currentTime+Math.max(0,Math.min(.012,512/audio.sampleRate)-items[0].left);
+ for(const [i,item] of items.entries())try{
+  item.when=clock+item.left;item.tap=watchHit(batch[i]);
+  batch[i](item.when,true)
+ }catch{}
 }
 function syncVolume(){
  if(!enabled||document.hidden)return silence();
@@ -698,7 +762,10 @@ function sound(type,v,ball,event,events,batch){
    contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()},when+mix.delay)
    return pan?.pan
   };
-  if(batch)batch.push(start);else start();
+  if(batch){
+   if(type==='hit'){start.hit=event;start.source=src;start.delay=mix.delay}
+   batch.push(start)
+  }else start();
   // Keep the last three voices available for actual drops even on a break.
   if(type==='pot'&&take&&admits('return')){
    // The ball continues below the cloth. The same pan and distance follow
@@ -1541,6 +1608,9 @@ function replayTime(shot,time){
  // less than six frames. Later stalls still advance one visible sample.
  const first=shot.replay&&shot.lastTape==null&&shot.seekAt==null;
  const previous=shot.seekAt??shot.lastTape??0;
+ // A queued animation frame may predate the resume click. Only a seek
+ // is allowed to rewind the tape and reset the contact cursor.
+ if(shot.replay&&shot.seekAt==null)raw=Math.max(previous,raw);
  if(raw-previous>=6||first&&raw>0){
   const next=previous+(shot.lastTape==null||shot.seekAt!=null?0:1);
   const lost=(raw-next)/rate;
@@ -1638,6 +1708,11 @@ function tableContact(shot,type,v,e,planned,through){
     // multiple voices actually survived the limit.
     const safe=audio.currentTime+(batch.length>1?Math.min(.012,512/audio.sampleRate):0);
     const clock=Math.max(safe,planned??0);
+    if(shot.replay&&!world&&!shot.demo&&!shot.reel&&!shot.practice&&base.bankV===2&&
+       !host?.watching&&!host?.online){
+     const items=batch.map((start,i)=>({hit:start.hit,tap:watchHit(start),when:clock+offsets[i]+start.delay}));
+     replayRack={shot,events,items,cut:shot.cut,end}
+    }
     if(planned!=null)breakVoices.add(e);
     for(let i=0;i<batch.length;i++)try{batch[i](clock+offsets[i])}catch{}
     return true
@@ -1834,7 +1909,7 @@ function replaySound(shot,t,ending=false,balls){
  // A seek, restart or new tape must still discard the previous mix.
  const nextAngle=shot.reel&&shot.cursor&&shot.seekAt==null&&shot.cut===shot.audioCut+1;
  if(start){
-  queuedRail=null;breakVoices.clear();
+  queuedRail=null;replayRack=null;breakVoices.clear();
   // Prime at the selected instant, not at the next animation callback.
   // A contact between those two instants still belongs to this replay.
   const seek=replayPosition(shot.reel,shot.seekAt??0,shot.series);
@@ -1857,6 +1932,7 @@ function replaySound(shot,t,ending=false,balls){
   if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
+ if(replayRack)resumeRack(shot,t);
  shot.cursor(shot,t,(type,v,e)=>tableContact(shot,type,v,e,undefined,t));
  if(!ending)roll(shot,t,balls)
 }
@@ -2386,7 +2462,7 @@ $('seek').oninput=e=>{
  const index=Number(e.target.value)/1000*(duration(clip)-1);
  clip.start=(clip.paused??now())-index/replayRate(clip);
  Object.assign(clip,{anchor:index,clockOff:null,clockStarted:false,gasp:false,hush:false,landed:false});
- if(output||pocketReturns.size)silence();
+ if(output||pocketReturns.size||replayRack)silence();
  clip.cursor=null;clip.seekAt=index;
  dirty=true
 };

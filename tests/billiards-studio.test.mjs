@@ -303,7 +303,7 @@ test('the return channel follows the actual drop and never outlives its tape',()
 test('pause keeps an unplayed pocket return until the same replay reaches the drop',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const setup=Function('timeline',`
-  let output={},enabled=true,bankAttack,queuedRail,breakCue,pendingCue,room,burstAt,burst,maxLatched,volume;
+  let output={},enabled=true,bankAttack,queuedRail,breakCue,replayRack,pendingCue,room,burstAt,burst,maxLatched,volume;
   const audio={state:'running',currentTime:1},document={},reducedFX={matches:false},arcade=true;
   const breakVoices=new Set(),bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell;
   const contacts={...bell,admits:()=>true},pressure=()=>{},endRoll=()=>{};
@@ -810,14 +810,14 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   const pick=null,distanceMix=()=>({level:1,cutoff:1}),breakVoices=new Set();
   const contactPoint=()=>({}),showDirector=()=>true,cameraTime=(t,scene)=>t>(scene.from??0)?t+scene.offset:t;
   const bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell,endRoll=()=>{},pressure=()=>{};
-  let enabled=true,output={},volume,room,queuedRail,pendingCue,bankAttack,breakCue,burstAt,burst,maxLatched;
+  let enabled=true,output={},volume,room,queuedRail,pendingCue,bankAttack,breakCue,replayRack,burstAt,burst,maxLatched;
   const pocketReturns=new Set();
   ${src.slice(src.indexOf('function silence('),src.indexOf('function syncVolume()'))}
   ${src.slice(src.indexOf('function sound(type,'),src.indexOf('// Use the impact frame'))}
   ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
   const roll=()=>{};
   ${src.slice(src.indexOf('function liveContacts('),src.indexOf('function playback('))}
-  return {calls,document,host,audio,breakVoices,prepareBreak,silence,liveContacts,prepareBank,
+  return {calls,document,host,audio,breakVoices,prepareBreak,silence,liveContacts,prepareBank,resumeRack,
    cross:(shot,e,t)=>tableContact(shot,e.type,e.v,e,undefined,t),
    contact:(shot,e)=>{output={};tableContact(shot,e.type,e.v,e)},
    cue:shot=>sound('cue',155,null,shot.frames,shot.events),
@@ -1039,6 +1039,43 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   }
   voices.stop()
  }
+ // Stop between two draws. The audio clock can be on either side
+ // of the visual cursor. Resume each attack exactly once.
+ for(const rule of [8,9])for(const mode of ['early','middle','elapsed','again','seek','other','mute','hidden','suspended','quantum']){
+  const base=rack(rule);base.bankV=2;
+  const shot={...shoot(base,0,.55),base,event:0,replay:true};
+  const group=shot.events.filter(e=>e.type==='hit'&&audibleHit(shot.events,e)).slice(0,8);
+  const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,false);
+  if(mode==='quantum'){
+   let count=0;
+   u.audio.createAnalyser=()=>{
+    const index=count++;
+    return {getFloatTimeDomainData(data){data.fill(0);if(index<3)data[0]=.01}}
+   }
+  }
+  const first=group[0].t*60+1e-7,end=group[7].t*60+1e-7;
+  u.cross(shot,group[0],first);
+  assert.equal(u.calls.length,8);
+  const initial=u.calls.slice();
+  u.audio.currentTime=mode==='quantum'?initial[1].t:mode==='elapsed'?1.05:mode==='middle'?initial[3].t+.0001:1.002;
+  const played=mode==='quantum'?3:initial.filter(c=>c.t<u.audio.currentTime).length;
+  u.silence(true);u.silence(true);assert.ok(initial.every(c=>c.stop));
+  u.calls.length=0;u.audio.currentTime=3;
+  if(mode==='seek'||mode==='mute'||mode==='hidden')u.silence();
+  if(mode==='suspended')u.audio.state='suspended';
+  u.resumeRack(mode==='other'?{...shot}:shot,end);
+  if(['seek','other','mute','hidden','suspended'].includes(mode)){
+   assert.equal(u.calls.length,0);assert.equal(u.breakVoices.size,0);continue
+  }
+  if(mode==='again'){
+   u.silence(true);u.audio.currentTime=5;u.calls.length=0;u.resumeRack(shot,end)
+  }
+  for(const e of group.slice(1))u.cross(shot,e,end);
+  assert.equal(u.calls.length,8-played,mode);
+  for(let i=1;i<u.calls.length;i++)
+   assert(Math.abs(u.calls[i].t-u.calls[0].t-(initial[i+played].t-initial[played].t))<1e-9,mode);
+  assert.equal(u.breakVoices.size,0);voices.stop()
+ }
  // A frame can jump from 65 ms before the first collision to 20 ms after it.
  for(const rule of [8,9])for(const mode of ['gap','busy','reset','drift','replay','camera']){
   const base=rack(rule),shot={...shoot(base,0,1),base,event:0,replay:mode==='replay'};
@@ -1176,6 +1213,13 @@ test('local replay stalls preserve the cue and first contacts without changing o
   assert.ok(Math.abs(elapsed(seek,410)-12.3)<1e-9);
   assert.equal(seek.start,0)
  }
+ // A queued frame can be older than the resume or the first render.
+ const resumed={base:{},replay:true,start:1000,lastTape:15.4};
+ const timer=read(null,null);
+ assert.equal(timer(resumed,1500),15.4);
+ assert.equal(timer(resumed,1520),15.6);
+ resumed.seekAt=5;resumed.start=1500;
+ assert.equal(timer(resumed,1530),5);
  const other={at:3,frames:[]},elapsed=read(null,other);
  const shot={base:{},start:0,frames:[]};
  assert.equal(elapsed(shot,100),3);
