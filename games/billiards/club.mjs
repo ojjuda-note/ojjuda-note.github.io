@@ -13,13 +13,13 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=34';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=35';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=41';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=14';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=42';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d79';
+import {build,overhead} from './scene.mjs?v=3d80';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -1732,7 +1732,7 @@ function tableContact(shot,type,v,e,planned,through){
   for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
    const next=events[i];
    if(next.t!=='cush'||!(next.v>0)||next.s<e.s||next.s-e.s>10||next.s>frames.length*10)break;
-   const offset=(clock(next.s/10)-clock(e.s/10))/fps;
+   const offset=(clock(next.railTurn?.t??next.s/10)-clock(e.railTurn?.t??e.s/10))/fps;
    if(!(offset>=0&&offset<=.034))break;
    (rails??=[]).push({event:next,offset})
   }
@@ -1949,7 +1949,7 @@ function finishReplay(shot){
 function liveContacts(shot,t,balls){
  if(shot.world){
   if(!shot.struck)return;
-  while(shot.event<shot.events.length&&(t>=shot.frames.length||(shot.events[shot.event].bankTime??shot.events[shot.event].s/10)<=t+1e-9)){
+  while(shot.event<shot.events.length&&(t>=shot.frames.length||(shot.events[shot.event].bankTime??shot.events[shot.event].railTurn?.t??shot.events[shot.event].s/10)<=t+1e-9)){
    pendingCue?.();
    const e=shot.events[shot.event++],kind=e.t==='cush'?'rail':e.t==='pocket'?'pot':e.t;
    if(kind==='off'||kind==='hit'&&!audibleHit(shot.events,e))continue;
@@ -2015,6 +2015,18 @@ function frame(base,frames,t,world,marks){
    const point=(n,axis)=>n?path[(n-1)*stride+2*j+axis]:a[idx+axis];
    const sample=axis=>point(step,axis)+(point(step+1,axis)-point(step,axis))*(u-step);
    x=sample(0)/10-25;z=sample(1)/10-50
+  }
+  const bend=world&&!base.online&&a.railTurn;
+  if(bend?.slot===j&&!out){
+   const n=path?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
+   const at=(bend.t-i)*n;
+   if(at>=step&&at<=step+1){
+    const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;
+    const point=axis=>!k?a[idx+axis]:path?path[idx2+axis]:b[idx+axis];
+    const mix=k===at?0:(u-at)/(k-at);
+    x=(bend.x+(point(0)-bend.x)*mix)/10-25;
+    z=(bend.z+(point(1)-bend.z)*mix)/10-50
+   }
   }
   // A straight chord between the two 60 Hz samples misses the rubber.
   // Split it at the solver's bank centre. The embedded table records
@@ -2837,7 +2849,7 @@ function listMoments(){
   contactList.push({label:text,ids:[number(last.base.cue||0)]})
  }
  for(const e of last.events){
-  const t=last.world?(e.bankTime??e.s/10)/60:e.t;
+  const t=last.world?(e.bankTime??e.railTurn?.t??e.s/10)/60:e.t;
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?number(e.b):e.n;
   const label=type==='hit'?name(last.world?number(e.a):e.from)+' → '+name(b):

@@ -3,6 +3,35 @@ import {tapeRoll} from '../games/billiards/tape-roll.mjs';
 const R=1.12;
 import {readFileSync} from 'node:fs';
 import {contactPoint} from '../games/billiards/flair.mjs';
+import {replayCursor} from '../games/billiards/sound/studio.mjs';
+test('embedded flat rail flashes, audio and the drawn centre meet on the crossing tick',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const mode of ['carom4','carom3','pool8'])for(const sign of [-1,1]){
+  const st=nn(mode,10),q={dx:sign,dy:0,top:0,side:0,v:2030};
+  if(sign===1&&mode!=='pool8')st.turn='p2';
+  const s=ta(st,q),{frames,events}=s,e=events[0],base={carom:mode!=='pool8',balls:st.balls.map(b=>({n:b.id}))};
+  check(e.t==='cush'&&!!e.railTurn);
+  const pt=contactPoint(base,frames,e,true),t=pt.t,i=Math.floor(t);
+  check(t>e.s/10+.89999&&t<e.s/10+1.00001);
+  const x=u=>draw(base,frames,u,true).balls[e.b].x*sign;
+  near([x(t),pt.x*sign],[23.9,25]);
+  check(x(t-.001)<x(t)&&x(t+.001)<x(t));
+  const row=frames[i],evt={...s,base,world:true},cursor=replayCursor(),heard=[];
+  const run=u=>cursor(evt,u,(kind,v,o)=>{if(kind==='rail')heard.push(o)});
+  pos.anim.position=t-.00001;run(pos.anim.position);
+  check(!ready(e)&&!heard.length);
+  pos.anim.position=t/60*60;run(pos.anim.position);run(t);
+  check(ready(e)&&heard.length===1&&heard[0]===e);
+  check(!JSON.stringify(s).includes('railTurn')&&row.railTurn===e.railTurn);
+  for(const tape of [ta(st,q,true,true),ta(st,q,true,false,null,true)])
+   check(!tape.events.some(r=>r.railTurn)&&!tape.frames.some(r=>r.railTurn))
+ }
+});
 test('carom roll and cloth speed follow each solver step through the rail on either turn',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
@@ -21,14 +50,19 @@ test('carom roll and cloth speed follow each solver step through the rail on eit
    const k=(n*s.balls.length+slot)*2;
    dense.push([path[k],path[k+1],1])
   }
-  for(const n of [9,4,0,7,1,3,6,2,5,8,4]){
-   const [x,z]=dense[i+n],next=dense[i+n+1],phase=(n+.5)/10;
-   const v=Math.hypot(next[0]-x,next[1]-z)*60;
+  const bend=start.railTurn,u=(bend.t-i)*10,k=Math.floor(u);
+  check(bend.slot===slot&&u>k&&u<k+1);
+  dense.splice(i+k+1,0,[bend.x,bend.z,1]);
+  const times=Array.from({length:11},(_,n)=>n);
+  times.splice(k+1,0,u);
+  for(const n of [10,9,4,0,7,1,3,6,2,5,8,4]){
+   const [x,z]=dense[i+n],next=dense[i+n+1],phase=(times[n]+times[n+1])/20;
+   const v=Math.hypot(next[0]-x,next[1]-z)*60/(times[n+1]-times[n]);
    near(at(i+phase),tapeRoll(dense,0,i+n+.5,true,1.1));
    const mix=rollMix(start,f[i+1],true,slot,table,i,phase)[0];
    near([mix?.speed||0],[v<1.2?0:v])
   }
-  near(at(i+1),tapeRoll(dense,0,i+10,true,1.1));
+  near(at(i+1),tapeRoll(dense,0,i+11,true,1.1));
   check(!ta(s,shot,true,true).frames.some(row=>row.railPath))
  }
 });

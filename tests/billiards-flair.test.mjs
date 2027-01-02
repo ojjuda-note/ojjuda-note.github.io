@@ -409,7 +409,7 @@ test('a real two-rail eight-ball pot lights the painted five in order, including
  assert.equal(d.path.kind,'bank');assert.equal(d.reel.n,5);
  const slot=st.balls.findIndex(b=>b.id===5);
  assert.notEqual(slot,5);
- assert.deepEqual(d.path.turns.map(m=>m.t),raw.events.filter(e=>e.b===slot&&e.t==='cush').map(e=>e.s/10));
+ assert.deepEqual(d.path.turns.map(m=>m.t),raw.events.filter(e=>e.b===slot&&e.t==='cush').map(e=>e.railTurn?.t??e.s/10));
  assert.equal(d.path.turns.length,2);
  assert(d.path.turns[0].distance<d.path.turns[1].distance);
  for(const p of d.path.dots){

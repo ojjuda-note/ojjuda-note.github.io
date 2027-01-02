@@ -39,7 +39,7 @@ function worldRail(frames,b,e,x,z){
 // Interpolate adjacent frames and use the pre-impact velocity. Embedded events address slots
 // and 600 Hz ticks. Standalone events address painted numbers and seconds.
 export function contactPoint(base,frames,e,world=false){
- const t=world?(e.bankTime??e.s/10):e.t*60,raw=world?e.t:e.type;
+ const t=world?(e.bankTime??e.railTurn?.t??e.s/10):e.t*60,raw=world?e.t:e.type;
  const kind=raw==='cush'?'rail':raw==='pocket'?'pot':raw;
  const slot=n=>world?n:base.balls.findIndex(b=>b.n===n);
  const b=slot(world?e.b:e.n),a=kind==='hit'?slot(world?e.a:e.from):b;
@@ -68,10 +68,12 @@ export function contactPoint(base,frames,e,world=false){
  }else if(kind==='rail'){
   const bank=frames.bank;
   const turn=!world&&(e.jaw||!base.online&&e.railCentre);
-  if(turn){x=turn.x;z=turn.z}
+  const bend=world&&!base.online&&e.railTurn;
+  if(bend){x=bend.x/10-25;z=bend.z/10-50}
+  else if(turn){x=turn.x;z=turn.z}
   else if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
   else if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
-  const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
+  const vertical=bend?bend.vertical:e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
   // Older tapes and the embedded solver have no jaw metadata.
   const mouth=!world&&e.jaw!==undefined?!!e.jaw:vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
   if(mouth&&!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
@@ -233,7 +235,7 @@ export function timeline(shot){
  const pace=relaxed?1.8:1;
  let end=frames.length,previous=-10;
  for(const e of events){
-  const t=world?(e.bankTime??e.s/10):e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
+  const t=world?(e.bankTime??e.railTurn?.t??e.s/10):e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
   if(!Number.isFinite(t))continue;
   if(kind==='rail'||kind==='cush')rails.add(n);
   let mark;

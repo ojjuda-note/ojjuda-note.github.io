@@ -25,7 +25,14 @@ test('fast side and corner jaw returns remain distinct from adjacent cushion hit
    const point=contactPoint(base,frames,e,true);
    assert.equal(!!point.reject,z<2.6||z>47.4);
    assert.equal(Math.sign(point.x),dir);
-   assert.equal(point.t,e.s/10);
+   if(point.reject){
+    assert.equal(e.railTurn,undefined);
+    assert.equal(point.t,e.s/10)
+   }else{
+    assert.equal(point.t,e.railTurn.t);
+    assert.ok(point.t>=e.s/10+.9-1e-9&&point.t<=e.s/10+1+1e-9);
+    assert.equal(e.railTurn.x,dir>0?489:11)
+   }
    assert.deepEqual(e,before)
   }
  }
