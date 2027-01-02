@@ -95,7 +95,7 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
     <section className="ojjuda-settings-group od-pajang-fallback"><h2 className="ojjuda-settings-heading">다른 앱 열기</h2>
       <div className="ojjuda-settings-list">{[
         ["오쭈다 라운지","/world.html?tab=hub"],["오쭈다 마음","/park/"],["오쭈다 소개팅 · 현재 앱",""],["오쭈다 별밤","/star/"],["오쭈다 건강노트","/lifetime/"],
-        ["오쭈다 카메라(Android · 테스터 전용)","https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko"],
+        ["오쭈다 카메라(Android · 테스터 전용)","/focus/"],
       ].map(([label,href])=>!href?<span key={label} aria-current="page" className="ojjuda-settings-row">{label}</span>:<a key={href} className="ojjuda-settings-row" href={href} target="_top"><span className="ojjuda-settings-label">{label}</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span></a>)}</div>
     </section>
     {createElement("ojjuda-service-banners", {current:"pajang"})}

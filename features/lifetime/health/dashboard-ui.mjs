@@ -188,7 +188,7 @@ function dailyMetrics(){
  return `<section class="overview" aria-label="오늘의 핵심 기록">
  ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${stepHint}</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span>${remaining?'<span class="stepHint">'+(phone.unavailable&&phone.steps[day]?'마지막 수신 · ':'')+remaining+'</span>':''}</span>`,'hero')}
  ${['water','sleep'].some(k=>amount(x,k,day)!=null)?'<div class="metrics core-metrics">'+['water','sleep'].filter(k=>amount(x,k,day)!=null).map(mini).join('')+'</div>':''}
- ${['water','sleep'].some(k=>amount(x,k,day)==null)?'<div class="core-record-actions">'+['water','sleep'].filter(k=>amount(x,k,day)==null).map(k=>action('log:'+k,ic(M[k].icon,18)+M[k].name+' 기록하기','secondary')).join('')+'</div>':''}</section>`;
+ ${['water','sleep'].some(k=>amount(x,k,day)==null)?'<div class="core-record-actions">'+['water','sleep'].filter(k=>amount(x,k,day)==null).map((k,i)=>action('log:'+k,ic(M[k].icon,20)+(k==='water'?(day===current?'오늘 물 한 잔 기록하기':'마신 물 기록하기'):'수면 기록하기'),i===0?'solid core-record-primary':'secondary')).join('')+'</div>':''}</section>`;
 }
 function eventRow(i,dt,withDate=false){
  const yes=i.done.includes(dt),e=E[i.k],extra=care?.scheduleText(i)||'';
@@ -809,7 +809,7 @@ function settings(){
   opt('clocksetup','clock','생일·수명 추정',instrument.hasBirth?'생일 설정':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
   '<ojjuda-directory current="lifetime"></ojjuda-directory><details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
-  [['/world.html?tab=hub','오쭈다 라운지'],['/park/','오쭈다 마음'],['/pajang/','오쭈다 소개팅'],['/star/','오쭈다 별밤'],['https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','오쭈다 카메라']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>오쭈다 건강노트 · 현재 앱</span></nav></details>'+
+  [['/world.html?tab=hub','오쭈다 라운지'],['/park/','오쭈다 마음'],['/pajang/','오쭈다 소개팅'],['/star/','오쭈다 별밤'],['/focus/','오쭈다 카메라']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>오쭈다 건강노트 · 현재 앱</span></nav></details>'+
   `<details class="settingsAdvanced"><summary>연동 및 데이터 관리</summary>${phone.enabled?deviceButton(phone.linked?'헬스 커넥트 연동 관리':'헬스 커넥트 연결','soft wide','connect')+deviceButton('휴대폰 활동 기록 삭제','soft wide','clear'):''}
   <p class="note">한국 시간 기준 · 건강 기록은 이 기기에 저장해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}</details>`);
  modal.dataset.liveView='settings';modal.dataset.stale=String(phone.unavailable);

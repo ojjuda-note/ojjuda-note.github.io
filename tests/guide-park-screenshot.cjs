@@ -7,7 +7,7 @@ const {chromium} = require('playwright');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const output = path.join(root, 'assets/guide/park-cards-current.jpg');
 const origin = 'https://park-guide.test';
-const play = 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko';
+const play = 'https://ojjuda.kr/focus/';
 const legacy = fs.readFileSync(path.join(root,'download.html'),'utf8');
 const script = legacy.match(/<script>([\s\S]*?)<\/script>/)[1];
 for(const query of ['?app=focus&from=world','?app=focus&from=https://example.invalid','?app=park','']){
@@ -15,7 +15,7 @@ for(const query of ['?app=focus&from=world','?app=focus&from=https://example.inv
  vm.runInNewContext(script,{URLSearchParams,location:{search:query,replace:url=>redirect=url}});
  assert.equal(redirect,query.startsWith('?app=focus')?play:undefined);
 }
-assert.ok(legacy.includes(play.replace('&','&amp;')),'visible no-script installation link');
+assert.ok(legacy.includes('href="/focus/"'),'visible no-script installation link');
 const guide = fs.readFileSync(path.join(root,'guide.html'),'utf8');
 assert.doesNotMatch(guide,/10 · PAJANG|14 · FOCUS|수명시계 카드|park-cards-20261118\.jpg/);
 assert.doesNotMatch(guide,/오쭈다포커스|arcade-together-20261118|href="\/agit2\//);

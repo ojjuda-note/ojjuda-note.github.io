@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko',star:'/star/',lifetime:'/lifetime/'};
+const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'/focus/',star:'/star/',lifetime:'/lifetime/'};
 
 async function newPage(t){
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});

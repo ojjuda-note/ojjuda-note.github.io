@@ -558,3 +558,22 @@ html:has(body.pj3 #station:not([hidden])){scroll-padding-bottom:calc(100px + env
  .pj3 #station .station-content .match-board{padding-bottom:16px}
  .pj3 #station .station-content :is(.matchcard,.balance-reason){scroll-margin-bottom:calc(95px + env(safe-area-inset-bottom,0px))}
 }
+
+/* On short wide screens, question samples need the same horizontal treatment
+   as balance choices; the custom editor and save stay together. */
+@media(min-width:520px) and (max-height:720px){
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-list>.pj-visual-option{min-height:52px;padding:8px 10px;gap:6px;align-items:center}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-list>.pj-visual-option:not(:first-child)::before{display:none}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-custom{min-height:44px;margin-top:5px;padding:7px 12px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-flow{gap:5px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pajang-answer-card .balance-actions{margin-top:5px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-heading{margin-block:0 3px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pajang-written{padding:9px 12px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pajang-written textarea{min-height:50px}
+}
+@media(max-width:519px){
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-list>.pj-visual-option{min-height:52px;padding:8px 12px;gap:10px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-custom{margin-top:5px;min-height:44px}
+ .pj3 #station .pj-visual-today.pj-today-editorial .pajang-answer-card .balance-actions{margin-top:6px}
+}

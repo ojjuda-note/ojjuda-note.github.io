@@ -38,6 +38,15 @@ const questions=catalogue as Question[];
 const byIndex=new Map(questions.map(question=>[question.index,question]));
 const letter=(index:number)=>String.fromCharCode(65+index);
 export const heartLimit=200;
+// Only reveal a control after the member actively selected an answer; never
+// scroll on initial load, polling or account refresh.
+function revealAnswerControl(control:HTMLElement|null){
+  if(!control||!control.scrollIntoView)return;
+  const dock=document.querySelector('.station-nav')?.getBoundingClientRect();
+  const bounds=control.getBoundingClientRect();
+  const bottom=dock&&dock.height?Math.min(window.innerHeight,dock.top):window.innerHeight;
+  if(bounds.bottom>bottom-8||bounds.top<0)control.scrollIntoView({block:"nearest",behavior:"auto"});
+}
 const slotName=(slot:Slot)=>slot==="am"?"오전":"오후";
 // 받침에 따라 '은/는'을 고른다. 가치관은 · 심리는 · 질문은
 function topicWord(word:string){
@@ -106,6 +115,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const [reason,setReason]=useState("");
   const revision=useRef(0);
   const reasonDirty=useRef(false),saving=useRef(false),mutation=useRef(0);
+  const reasonForm=useRef<HTMLFormElement>(null),revealReason=useRef(false);
+  useLayoutEffect(()=>{if(revealReason.current&&reasonForm.current){revealReason.current=false;revealAnswerControl(reasonForm.current);}});
   const alive=useRef(true);
   const write=useRef<AbortController|null>(null);
   const owner=station.me?.id;
@@ -148,6 +159,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         {p_day:today,p_slot:slot,p_choice:skip?null:choice,p_skip:skip,p_reason:line??"",p_location:location,p_expected_person:owner});
       if(!alive.current)return;
       reasonDirty.current=false;
+      if(!skip&&line===undefined)revealReason.current=true;
       setData(next);setEditing(false);setReason(next.mine?.reason??"");
       onVoted(skip?null:(next.mine?.choice??null));
       onToast(skip?"이번 선택은 건너뛰었어요.":(line?"속마음을 남겼어요.":"선택을 저장했어요."));
@@ -231,7 +243,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
             </div>
           </>:<>
             {voted?<div className="balance-follow">
-              <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
+              <form ref={reasonForm} className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
                 <label className="balance-reason-label" htmlFor="balance-reason">속마음 한마디 (선택)</label>
                 <textarea id="balance-reason" rows={2} value={reason} aria-invalid={maskedTextLength(reason)>heartLimit||undefined}
                   placeholder="선택한 이유를 적어 보세요"
@@ -298,6 +310,13 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
   const [pending,setPending]=useState(false);
   const [error,setError]=useState<keyof typeof saveMessages|"">("");
   const dirty=useRef(false),saving=useRef(false);
+  const writtenControl=useRef<HTMLDivElement>(null),saveControl=useRef<HTMLDivElement>(null);
+  const revealNext=useRef<"write"|"save"|null>(null);
+  useLayoutEffect(()=>{
+    if(!revealNext.current)return;
+    const target=revealNext.current==="write"?writtenControl.current:saveControl.current;
+    revealNext.current=null;revealAnswerControl(target);
+  });
   const draftBase=useRef(saved);
   const customDraft=useRef({body:savedSample?"":saved,base:saved,dirty:false});
   const committed=useRef<"sample"|"write"|null>(null);
@@ -333,7 +352,7 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
     const draft=customDraft.current;
     draftBase.current=draft.base;
     dirty.current=draft.body!==draftBase.current||draftBase.current!==saved;
-    setWriting(true);setPicked("");setValue(draft.body);setError("");
+    revealNext.current="write";setWriting(true);setPicked("");setValue(draft.body);setError("");
   }
   async function save(body:string){
     if(!alive.current||!currentStationQuestion(station)||saving.current||busy) return;
@@ -363,7 +382,7 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
         <div className="pj-answer-list">
         {samples.map(sample=><label className="pajang-option pj-visual-option" key={sample}>
           <input type="radio" name="today-sample" value={sample} checked={!writing&&picked===sample}
-            onChange={()=>{setWriting(false);editDraft(sample,sample);}}/><span className="pj-visual-option-text"><ChoiceCopy text={sample}/></span></label>)}
+            onChange={()=>{revealNext.current="save";setWriting(false);editDraft(sample,sample);}}/><span className="pj-visual-option-text"><ChoiceCopy text={sample}/></span></label>)}
         </div>
         <label className="pajang-option pj-visual-option pj-answer-custom">
           <input type="radio" name="today-sample" value="custom" checked={writing} onChange={writeOwnAnswer}/>
@@ -371,7 +390,7 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
           <span className="pj-visual-option-text">직접 쓰기</span>
         </label>
       </fieldset>:null;
-  const writtenField=writing?<div key="written" className="pajang-written">
+  const writtenField=writing?<div key="written" ref={writtenControl} className="pajang-written">
         <label className="formlabel pajang-screen-reader" htmlFor="today-answer-body">내 답변</label>
         <textarea id="today-answer-body" rows={3} value={value} disabled={pending||busy}
           aria-invalid={tooLong||undefined} aria-describedby="today-answer-count"
@@ -390,7 +409,7 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
       {writtenField}
     </div>
     {error?<p id="today-answer-error" className="notice" role="alert">{saveMessages[error]}</p>:null}
-    <div className="balance-actions">
+    <div ref={saveControl} className="balance-actions">
       {!unchanged||pending?<button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong||unchanged}
         aria-describedby={error?"today-answer-error":undefined}
         onClick={()=>void save(value)}>{pending?"저장 중…":error==="unknown"?"다시 시도":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>:null}

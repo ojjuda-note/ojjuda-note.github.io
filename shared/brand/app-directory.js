@@ -16,7 +16,7 @@
     ['pajang','오쭈다 소개팅','/pajang/','pajang'],
     ['star','오쭈다 별밤','/star/','star'],
     ['lifetime','오쭈다 건강노트','/lifetime/','lifetime'],
-    ['focus','오쭈다 카메라','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
+    ['focus','오쭈다 카메라','/focus/','focus']
   ];
   const fallbackIcons = {agit:'/icon-192.png',park:'/park/assets/icon-192.png',pajang:'/features/pajang/assets/icon-192.png',star:'/star/icon-192.png',lifetime:'/lifetime/icon-192.png',focus:'/focus/icon-192.png'};
   const icons = () => import('/shared/app-icons/monthly.mjs?v=20261226-monthly2');
@@ -49,7 +49,7 @@
         item.append(img, document.createTextNode(name));
         if (id === 'focus') {
           const note = document.createElement('small');
-          note.textContent = 'Play 설치';
+          note.textContent = '테스터 설치 안내';
           item.append(note);
         }
         if (id === current) { const note = document.createElement('small'); note.textContent='현재 앱'; item.append(note); }
