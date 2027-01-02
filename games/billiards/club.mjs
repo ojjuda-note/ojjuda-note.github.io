@@ -338,9 +338,36 @@ addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()}
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
+// The return channel is below the table. Wait for the visible ball to
+// clear the lip, including a slow cut or a replay stall. Reserve no audio
+// nodes while waiting, and never transfer a sound to another camera cut.
+const pocketReturns=new Set();
+function queueReturn(shot,event,play){
+ const n=shot.world?shot.base.balls[event.b]?.n:event.n;
+ const pot=timeline(shot).pots.find(p=>p.n===n);
+ if(!pot)return false;
+ pocketReturns.add({frames:shot.frames,cut:shot.cut,pot,play});
+ return true
+}
+function playReturns(shot,t){
+ for(const item of pocketReturns){
+  if(!shot||shot.frames!==item.frames||shot.cut!==item.cut||shot.dismissed||
+     shot.paused!=null||!enabled||document.hidden||!output||audio.state!=='running'){
+   pocketReturns.delete(item);continue
+  }
+  const p=item.pot,fx=arcade&&!reducedFX?.matches;
+  const span=fx&&p.trick?p.length*(p.trick==='chick' ? .17 : 1):
+   reducedFX?.matches?8:p.duration*(fx&&p.burst ? .68 : 1);
+  const age=t-p.t-span;
+  if(age<0)continue;
+  pocketReturns.delete(item);
+  if(age<5&&contacts.admits('return'))try{item.play(audio.currentTime)}catch{}
+ }
+}
 let pendingCue,bankAttack,queuedRail,breakCue;
 function silence(){
  bankAttack=null;queuedRail=null;breakCue=null;breakVoices.clear();pendingCue?.();
+ pocketReturns.clear();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -613,13 +640,21 @@ function sound(type,v,ball,event,events,batch){
    try{
     const tunnel=library.get(audio,remember(event,'return',()=>pick('return')));
     if(tunnel){
-     const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
-     run.buffer=tunnel;level.gain.value=.089*distance.level;
-     run.connect(level);
-     if(pos){pos.pan.value=position*.72;level.connect(pos).connect(output)}
-     else level.connect(output);
-     run.start(t+.178);
-     contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()})
+     const play=when=>{
+      const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
+      run.buffer=tunnel;level.gain.value=.089*distance.level;
+      run.connect(level);
+      if(pos){
+       const side=ball?table.audioPan(ball.x,ball.z):position;
+       pos.pan.value=side*.72;level.connect(pos).connect(output)
+      }else level.connect(output);
+      run.start(when);
+      contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()})
+     };
+     // Instant taps and network games keep their existing audio clock.
+     const shot=events&&(clip||last);
+     if(!shot||shot.events!==events||shot.base.online||host?.online||host?.watching||
+        !queueReturn(shot,event,play))play(t+.178);
     }
    }catch{}
   }
@@ -1908,7 +1943,10 @@ function tick(time){
  const anim=host?.anim(),ai=host?.ai();
  if(!anim&&!ai&&!panel.open&&!curtain&&!advice.open&&ready())aimSince??=time;
  else aimSince=null;
- if(!anim&&priorAnim){priorAnim=null;reactToShot(last)}
+ if(!anim&&priorAnim){
+  if(pocketReturns.size)playReturns(last,timeline(last).end);
+  priorAnim=null;reactToShot(last)
+ }
  if(anim&&clip?.replay){resetPlayback();restoreResult(clip);clip=null}
  if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time,true);
  const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
@@ -1964,6 +2002,7 @@ function tick(time){
      if(s.winner===null)aim();else openMenu()
     }
    }
+   if(pocketReturns.size)playReturns(clip,clip.reel?.finish??t);
    if(!review)reactToShot(clip);
    const demo=!restoreResult(clip)&&(clip.demo||clip.reel),replaying=clip.replay;
    clip=null;draw=s;show=ready();
@@ -2090,6 +2129,7 @@ function tick(time){
   if(clip.replay)replaySound(clip,draw.rollTime,false,draw.balls);
   else liveContacts(clip,draw.rollTime,draw.balls)
  }
+ if(pocketReturns.size)playReturns(worldRolling?last:clip,draw.rollTime);
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;
   if(timings.length>100)timings.shift()

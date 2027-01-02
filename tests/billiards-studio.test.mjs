@@ -225,6 +225,40 @@ test('the attack survives equal-speed ties, zero-speed contacts and a new group 
  assert(audibleHit(undefined,events[0]))
 });
 
+test('the return channel follows the actual drop and never outlives its tape',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const u=Function('timeline',`
+  const contacts={admits:()=>!contacts.full},document={},audio={state:'running',currentTime:4};
+  const output={},reducedFX={matches:false},arcade=true;
+  let enabled=true;
+  ${src.slice(src.indexOf('const pocketReturns='),src.indexOf('let pendingCue,'))}
+  return {queueReturn,playReturns,pocketReturns,contacts,document,audio,reducedFX}
+ `)(q=>q.data);
+ const played=[],fire=t=>played.push(t);
+ const pot={n:5,t:61,duration:31.27},shot={frames:[],base:{balls:[{n:0},{n:5}]},data:{pots:[pot]}};
+ const event={n:5,b:1};
+ assert.equal(u.queueReturn(shot,{n:9},fire),false);
+ for(const [props,span] of [[{},31.27],[{burst:true},31.27*.68],[{trick:'chick',length:192},192*.17],
+   [{trick:'void',length:168},168],[{trick:'ufo',length:192},192],[{reduced:true},8]]){
+  shot.data.pots=[{...pot,...props}];u.reducedFX.matches=!!props.reduced;
+  for(const world of [false,true]){
+   shot.world=world;
+   assert(u.queueReturn(shot,event,fire));
+   for(const t of [61,62,61+span-.01])u.playReturns(shot,t);
+   assert.equal(played.length,0);
+   u.playReturns(shot,61+span+.01);u.playReturns(shot,61+span+.02);
+   assert.deepEqual(played.splice(0),[4]);assert.equal(u.pocketReturns.size,0)
+  }
+ }
+ shot.data.pots=[pot];u.reducedFX.matches=false;
+ for(const change of [{frames:[]},{cut:1},{dismissed:true},{paused:0},{late:true},{hidden:true},{busy:true},{suspended:true}]){
+  u.queueReturn(shot,event,fire);
+  u.document.hidden=!!change.hidden;u.contacts.full=!!change.busy;u.audio.state=change.suspended?'suspended':'running';
+  u.playReturns({...shot,...change},change.late?100:93);
+  u.document.hidden=false;u.contacts.full=false;u.audio.state='running';u.playReturns(shot,93);
+  assert.equal(played.length,0);assert.equal(u.pocketReturns.size,0)
+ }
+});
 test('a slow break replay cannot add muted cushions, landings or return channels',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const start=src.indexOf('function sound(type,v,ball,event,events,batch){');
@@ -595,6 +629,7 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   const contactPoint=()=>({}),showDirector=()=>true,cameraTime=(t,scene)=>t>(scene.from??0)?t+scene.offset:t;
   const bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell,endRoll=()=>{},pressure=()=>{};
   let enabled=true,output={},volume,room,queuedRail,pendingCue,bankAttack,breakCue,burstAt,burst,maxLatched;
+  const pocketReturns=new Set();
   ${src.slice(src.indexOf('function silence()'),src.indexOf('function syncVolume()'))}
   ${src.slice(src.indexOf('function sound(type,'),src.indexOf('// Use the impact frame'))}
   ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
