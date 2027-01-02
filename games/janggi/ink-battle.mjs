@@ -1,9 +1,9 @@
 // A brush-painted interlude for the original SVG board. There are no 3D
 // imports in this branch. Static art lives only for the duration of a scene.
-import {lines,jaw} from './royal-dialogue.mjs?v=20270102-jg28';
-import {frameAt,guardContact,cueWindow,beatTime} from './cinema-time.mjs?v=20270102-jg28';
+import {lines,jaw} from './royal-dialogue.mjs?v=20270102-jg29';
+import {frameAt,guardContact,encircle,cueWindow,beatTime} from './cinema-time.mjs?v=20270102-jg29';
 import {stride,straggler,chargePath} from './motion-rig.mjs?v=20270101-film1';
-export {sequence,story} from './battle-plan.mjs?v=20270102-jg28';
+export {sequence,story} from './battle-plan.mjs?v=20270102-jg29';
 const {PI,sin,cos,max,min,abs,sqrt,round}=Math,TAU=2*PI;
 import {ink,brown,paper,gold,blue,red,spot,line,brush,local,stamp,human} from './ink-actors.mjs?v=20270102-jg28';
 const clamp=t=>min(1,max(0,t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -145,10 +145,10 @@ function crowd(width,color,film){
  const strip=idle.getContext('2d'),before=performance.now();
  draw(strip,0,0,top);
  const slow=performance.now()-before>=2;
- const index=film.cues.indexOf('mate'),take=film.calls[index]||0;
+ const index=film.cues.indexOf('charge'),take=film.calls[index]||0;
  const {start,span}=cueWindow(film,index);
- const first=start+beatTime('mate',.238,span),step=1000/60;
- const count=Math.ceil((start+beatTime('mate',.697,span)-first)/step);
+ const first=start+beatTime('charge',.238,span),step=1000/60;
+ const count=Math.ceil((start+beatTime('charge',.697,span)-first)/step);
  // Count completed and outstanding frames together. Drop skipped time
  // instead of queuing new work behind an old scene on a busy device.
  const ahead=Math.min(18,Math.floor(2500000/(width*height)));
@@ -173,7 +173,7 @@ function crowd(width,color,film){
   attempted=true;
   if(!slow||!globalThis.Worker||!globalThis.OffscreenCanvas||!globalThis.ImageBitmap)return;
   try{
-   worker=new Worker(new URL('./ink-worker.mjs?v=20270102-jg28',import.meta.url),{type:'module',name:'janggi-ink'});
+   worker=new Worker(new URL('./ink-worker.mjs?v=20270102-jg29',import.meta.url),{type:'module',name:'janggi-ink'});
    worker.onerror=e=>{e.preventDefault();dispose()};
    worker.onmessageerror=dispose;
    worker.onmessage=({data})=>{
@@ -282,7 +282,7 @@ function brushOff(c,t,take,team){
  }
  c.restore();
 }
-function mate(c,t,team,take,army,elapsed){
+function charge(c,t,team,take,army,elapsed){
  const path=chargePath(t),guard=straggler(t);
  const down=guard.down,scare=guard.panic*(1-guard.down);
  const x=94+path.x*2.81-69*ramp(t,.543,.736);
@@ -492,6 +492,56 @@ function fight(c,t,film,team,enemy){
  splash(c,dest,244,(t-.565)/.36,enemy,65);
 }
 
+function surround(c,t,team,take,king){
+ const size=ramp(t,.011,.174)*(1-ramp(t,.805,.991));
+ if(!size)return;
+ // Fan out the two far guards on the back rank. Keep their faces
+ // inside the ink border even during the run up to the king.
+ const edge=king[1]<50?-1:king[1]>344?1:0;
+ local(c,...king);c.globalAlpha=size;
+ c.beginPath();c.arc(0,0,22+11*(1-ramp(t,.22,.52)),0,TAU);
+ c.strokeStyle=ink;c.lineWidth=2.68;c.stroke();
+ c.strokeStyle=gold;c.lineWidth=1.21;c.stroke();
+ for(let j=0;j<4;j++){
+  const {angle,radius,advance,brace}=encircle(t,j,take);
+  let a=angle;
+  const r=radius;
+  if(edge){
+   const far=j>=2;
+   const height=far?min((8+take)/r,.23):.63+.065*take;
+   const tilt=Math.asin(height)*edge*(far?1:-1);
+   a=j%2?PI-tilt:tilt;
+  }
+  const x=cos(a)*r,y=sin(a)*r;
+  const dir=x>0?-1:1;
+  local(c,0,0,1,a);
+  line(c,23,0,r-5,0,2.63,ink);
+  line(c,23,0,r-5,0,1.18,gold);
+  brush(c,'M19 0l7 -3v6Z',team,.68,ink);
+  if(t>.465)splash(c,23,0,(t-.465)/.22,gold,7);
+  c.restore();
+  const scale=(edge?.328:.395)*size;
+  local(c,x,y+scale*30,scale,.09*brace,dir);
+  spot(c,0,0,26,4,'#3d291b77');
+  human(c,t,team,{run:1-advance,d:advance*56,guard:true,blade:.72*advance});
+  c.restore();
+ }
+ c.restore();
+}
+
+export function inkCharge(canvas,film,side){
+ const c=canvas.getContext('2d'),w=canvas.width,team=side==='c'?blue:red;
+ const ground=scroll(w),army=crowd(w,team,film);
+ c.setTransform(w/356,0,0,canvas.height/394,0,0);c.lineCap='round';c.lineJoin='round';
+ function draw(t,elapsed){
+  c.drawImage(ground,0,0,356,394);
+  const speech=charge(c,t,team,film.calls[0],army,elapsed);
+  const fade=t<.306?ramp(t,.048,.095)*(1-ramp(t,.256,.301)):ramp(t,.47,.503)*(1-ramp(t,.67,.711));
+  return {speech,fade};
+ }
+ return {draw,dispose:()=>army.dispose()};
+}
+
 function palace(c,t,team,take,king,escape){
  const n=escape?[1,3,6][take]:[3,4,12][take];
  const h=wave(t,.052,.941);
@@ -539,8 +589,7 @@ export function project(svg,motion){
   return tile?[+tile.getAttribute('cx'),+tile.getAttribute('cy')]:[178,197];
  };
  const pos={escape:king(true),check:king(false)};
- const ground=film.shot||film.cues.includes('mate')?scroll(width):null;
- const army=film.cues.includes('mate')?crowd(width,target,film):null;
+ const ground=film.shot?scroll(width):null;
  svg.after(art,skip,seal,line);svg.setAttribute('inert','');
  let frame,active=true;
  function close(){
@@ -548,7 +597,7 @@ export function project(svg,motion){
   active=false;cancelAnimationFrame(frame);live.delete(svg);
   svg.removeAttribute('inert');svg.classList.remove('jg-ink-cover');
   art.remove();skip.remove();seal.remove();line.remove();
-  army?.dispose();skip.onclick=null;
+  skip.onclick=null;
  }
  function draw(){
   try{paint()}catch(error){
@@ -565,7 +614,7 @@ export function project(svg,motion){
   if(!f.rest&&(f.cue||film.shot)){
    const cue=f.cue;
    const take=cue?film.calls[film.cues.indexOf(cue)]||0:film.take;
-   if(!cue||cue==='mate'){
+   if(!cue){
     ctx.save();
     // The paper opens from the centre in two uneven brush strokes.
     const opening=ramp(t,0,.107)*(1-ramp(t,.9,1));
@@ -579,15 +628,12 @@ export function project(svg,motion){
      ctx.beginPath();ctx.moveTo(x-5,y+q);ctx.quadraticCurveTo(x-3,y-2,x,y+2);ctx.quadraticCurveTo(x+3,y-2,x+5,y+q);
      ctx.lineWidth=1.06;ctx.strokeStyle=ink;ctx.stroke();
     }
-    if(cue==='mate'){
-     words=mate(ctx,t,target,take,army,elapsed);spoken=!!words;
-     fade=t<.306?ramp(t,.048,.095)*(1-ramp(t,.256,.301)):ramp(t,.47,.503)*(1-ramp(t,.67,.711));
-     stamp='외통';strength=ramp(t,.825,.913);
-    }else{
-     fight(ctx,t,film,attacker,target);
-     words=film.title||'';fade=ramp(t,.049,.156)*(1-ramp(t,.789,.919));
-    }
+    fight(ctx,t,film,attacker,target);
+    words=film.title||'';fade=ramp(t,.049,.156)*(1-ramp(t,.789,.919));
     ctx.restore();
+   }else if(cue==='mate'){
+    surround(ctx,t,attacker,take,pos.check);
+    stamp='외통';strength=ramp(t,.33,.51)*(1-ramp(t,.801,1));
    }else{
     palace(ctx,t,attacker,take,pos[cue],cue==='escape');
     strength=ramp(t,.038,.24)*(1-ramp(t,.759,.94));
@@ -598,7 +644,7 @@ export function project(svg,motion){
   if(svg.classList.contains('jg-ink-cover')!==covered)svg.classList.toggle('jg-ink-cover',covered);
   if(seal.textContent!==stamp){
    seal.textContent=stamp;seal.dataset.cue=f.cue||'';
-   seal.style.bottom=f.cue==='mate'?'5%':f.cue==='check'&&pos.check[1]>222?'74%':'';
+   seal.style.bottom=f.cue!=='escape'&&pos.check[1]>222?'74%':f.cue==='mate'?'5%':'';
   }
   if(line.textContent!==words){line.textContent=words;line.classList.toggle('jg-command',spoken)}
   seal.style.opacity=String(strength);

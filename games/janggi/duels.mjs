@@ -1,4 +1,4 @@
-import {flight} from './effects.mjs?v=20270102-jg28';
+import {flight} from './effects.mjs?v=20270102-jg29';
 // The first letter is the attacking piece, the second is its target.
 // CC, AA and KA are explicitly fictional gallery-only matchups. This
 // module receives poses, never applies a move and never awards a result.
@@ -6,7 +6,7 @@ import {colors,ramp,half,sides,gold,brass,steel,bronze,iron,ivory,
  rod,wheel,standard,cannon,shield} from './miniatures.mjs?v=20270102-jg28';
 const {sin,cos,PI,max,min}=Math;
 
-export {duels,matchup} from './battle-plan.mjs?v=20270102-jg28';
+export {duels,matchup} from './battle-plan.mjs?v=20270102-jg29';
 
 // Change the defender's actual body mechanics, even when the same random
 // reaction (flee, brace, dive or stand) is drawn for two different opponents.

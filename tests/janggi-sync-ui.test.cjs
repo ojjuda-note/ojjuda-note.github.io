@@ -27,7 +27,7 @@ window.linkTest={
  open:kl,
  prepare:async material=>{
   qt=false;
-  jgSetView(material);jgCinema=true;jgPaperEnabled=true;
+  jgSetView(material);jgPresentation='animation';
   if(material==='flat')await jgLoadInk();
  },
  records:()=>jgRecentReplays().map(rec=>({n:rec.moves.length,result:rec.over.result,reason:rec.over.reason})),
@@ -207,7 +207,7 @@ test('only a confirmed online mate plays and it survives duplicate delivery, a l
    assert.equal(predicted.state.busy,true);
    assert.equal(predicted.state.over,null);
    assert.equal(predicted.archive.length,count);
-   assert.deepEqual(predicted.films,[],'no retreat until the server accepts the move');
+   assert.deepEqual(predicted.films,[],'no encirclement until the server accepts the move');
    for(let i=0;i<180&&!release;i++)await new Promise(resolve=>setTimeout(resolve,25));
    assert.ok(release);
   };

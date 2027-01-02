@@ -1,11 +1,11 @@
 // Palace signals use the same attack and reaction clock as a full shot.
 // Escape only draws local props. It never adjusts the board camera.
-import {guardContact} from './cinema-time.mjs?v=20270102-jg28';
+import {guardContact} from './cinema-time.mjs?v=20270102-jg29';
 import {half,iron,steel,gold,brass,ivory,mix,ramp,sides,rnd,rod} from './miniatures.mjs?v=20270102-jg28';
 import {lightOf,interceptor,crane,hull,enamel} from './expedition.mjs?v=20270102-jg28';
-import {petal} from './royal-retreat.mjs?v=20270102-jg28';
+import {petal} from './royal-retreat.mjs?v=20270102-jg29';
 const {PI,sin,cos,max}=Math,TAU=PI*2;
-function patrol(scene,p,finish,team,t){
+export function patrol(scene,p,finish,team,t){
  const {put}=scene;
  if(finish==='cyber')return interceptor(scene,p,team,t,.94,true);
  if(finish==='jade')return crane(scene,p,team,21*t,true);

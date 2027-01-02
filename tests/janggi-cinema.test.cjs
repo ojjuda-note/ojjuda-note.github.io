@@ -204,7 +204,7 @@ test('all 42 attacker-target pairings per side are isolated from real play, incl
 });
 test('capture, reaction, stagger and surrender keep time with sound and haptics at all speeds',async()=>{
  const {timing,poseAt,timeAt,frameAt}=await import('../games/janggi/cinema-time.mjs');
- for(const cue of ['hit','check','escape','mate']){
+ for(const cue of ['hit','check','escape','mate','charge']){
   let previous=0;
   for(let tick=1;tick<=1000;tick++){
    const u=tick/1000,p=poseAt(cue,u);
@@ -229,16 +229,83 @@ test('capture, reaction, stagger and surrender keep time with sound and haptics 
   assert.equal(frameAt(film,film.total).rest,true);
   assert.equal(timing('R',421,false,['check'],pace).action,421);
  }
- const mate=timing('R',480,false,['mate'],'normal');
- assert.ok(mate.span>=12000&&mate.pause>=300);
- const read=(a,b)=>(timeAt('mate',b)-timeAt('mate',a))*mate.span;
+ const charge=timing('R',480,false,['charge'],'normal');
+ assert.ok(charge.span>=12000&&charge.pause>=300);
+ const read=(a,b)=>(timeAt('charge',b)-timeAt('charge',a))*charge.span;
  assert.ok(read(.368,.543)>2400);
  assert.ok(read(.775,.949)>1700);
  const cannon=shot('normal',[]);
  assert.ok(cannon.contact-cannon.launch>1540&&cannon.total-cannon.contact>=2400);
 });
 
-test('a relieving capture stays at table scale through move and parry, even before a counter-check',async()=>{
+test('a real capture, parry and counter-check leave only the final outcome in both seats and replays',async()=>{
+ const {janggiRules:rules,sequence,orders}=await load();
+ const {replayCut}=await import('../games/janggi/capture-preview.mjs');
+ const {reply}=await import('../games/janggi/royal-dialogue.mjs');
+ const samples=[
+  [{13:'k',48:'R',49:'r',76:'K',27:'p',62:'P'},48,49,true,'check'],
+  [{13:'k',48:'R',49:'p',76:'K',27:'p',62:'P'},48,49,false,'check'],
+  [{4:'k',22:'P',36:'R',44:'R',76:'K',27:'p',8:'p'},44,8,false,'mate']
+ ];
+ for(const side of ['c','h'])for(const [stones,from,to,inCheck,cue] of samples){
+  const index=i=>side==='c'?+i:89-i;
+  const b=Array(90).fill('');
+  for(const [i,p] of Object.entries(stones)){
+   b[index(i)]=side==='c'?p:p===p.toUpperCase()?p.toLowerCase():p.toUpperCase();
+  }
+  const prior={b,t:side,n:0,passes:0},before=rules.status(prior);
+  const f=index(from),t=index(to);
+  assert.equal(!!before.check,inCheck);
+  const move=before.moves.find(m=>m.f===f&&m.t===t);
+  assert.ok(move);
+  const motion={duration:420,moves:[move],stone:b[f],cap:{p:b[t],sq:t},escaped:inCheck};
+  const history={},after=rules.status(rules.apply(prior,move));
+  const record=replayCut(rules,prior,move);
+  assert.equal(record.index,cue==='mate'?9:7);
+  for(const speed of ['quick','normal','slow']){
+   const film=sequence(motion,after,history,speed);
+   assert.deepEqual(Object.keys(history),[cue]);
+   for(const cut of [film,record.shot(0,1,speed,'flat').film]){
+    assert.equal(cut.shot,false);
+    assert.deepEqual(cut.cues,[cue]);
+    assert.deepEqual(orders(cut,b[f]).map(o=>o.cue),cue==='mate'?[]:['check']);
+    assert.equal(reply(cut,side,'oak'),null);
+    if(cue==='mate')assert.ok(cut.span>=1700&&cut.span<=3100);
+   }
+  }
+ }
+});
+
+test('the four lanes meet outside the royal tile and the effect bag never repeats at its boundary',async()=>{
+ const {encircle}=await import('../games/janggi/cinema-time.mjs');
+ const {nextLanding}=await import('../games/janggi/landing.mjs');
+ for(const take of [0,1,2]){
+  const vectors=[];
+  for(let i=0;i<4;i++){
+   const start=encircle(0,i,take),stop=encircle(.72,i,take);
+   assert.ok(start.radius>stop.radius&&stop.radius>=40);
+   vectors.push([Math.cos(stop.angle),Math.sin(stop.angle)]);
+  }
+  for(let i=0;i<4;i++){
+   const [x,y]=vectors[i],[u,v]=vectors[(i+1)%4];
+   assert.ok(Math.abs(x*u+y*v)<1e-7);
+   assert.ok(Math.abs(x*v-y*u-1)<1e-7);
+  }
+ }
+ const history={};
+ let previous;
+ for(let k=0;k<40;k++){
+  const bag=new Set();
+  for(let i=0;i<6;i++){
+   const {name,seed}=nextLanding(history,()=>.23);
+   assert.notEqual(previous,name);assert.ok(Number.isFinite(seed));
+   previous=name;bag.add(name);
+  }
+  assert.equal(bag.size,6);
+ }
+});
+
+test('a relieving capture stays wide and a counter-check replaces the parry',async()=>{
  const {sample,janggiRules,signalFrame,sequence,orders}=await load();
  const {cueWindow,frameAt}=await import('../games/janggi/cinema-time.mjs');
  const {paint}=await import('../games/janggi/board-3d.mjs');
@@ -267,13 +334,15 @@ test('a relieving capture stays at table scale through move and parry, even befo
   assert.ok(drawings>20,'shield and deflected arrows retained');
   assert.ok(signalFrame(scene,pose,'check',.5).camera.zoom>2.5);
   const reply=sequence({...motion,duration:550},{...after,check:true},undefined,pace);
-  assert.deepEqual(reply.cues,['escape','check']);
-  const guard=cueWindow(reply,0),counter=cueWindow(reply,1);
+  assert.deepEqual(reply.cues,['check']);
+  assert.equal(reply.shot,false);
+  const counter=cueWindow(reply,0);
   assert.equal(counter.span,Math.round(Math.max(2290,2460/reply.rate)));
-  assert.equal(counter.start,guard.start+guard.span+reply.pause);
+  assert.equal(counter.start,550+reply.pause);
   assert.equal(frameAt(reply,counter.start+1).cue,'check');
   const words=orders(reply,motion.stone);
-  assert.ok((words[0].delay+words[0].length/words[0].rate)*1000<guard.start+guard.span);
-  assert.ok(words[1].delay*1000>counter.start);
+  assert.equal(words.length,1);
+  assert.equal(words[0].cue,'check');
+  assert.ok(words[0].delay*1000>counter.start);
  }
 });

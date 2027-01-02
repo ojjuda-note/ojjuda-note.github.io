@@ -1,5 +1,5 @@
-import {inkArmy} from './ink-battle.mjs?v=20270102-jg28';
-import {frameAt} from './cinema-time.mjs?v=20270102-jg28';
+import {inkArmy} from './ink-battle.mjs?v=20270102-jg29';
+import {frameAt} from './cinema-time.mjs?v=20270102-jg29';
 let draw;
 self.onmessage=({data})=>{
  try{

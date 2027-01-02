@@ -1,7 +1,7 @@
 import {playFoley,eventTrack} from './grade-foley.mjs?v=20270102-jg28';
 import {paper,courtyard,glow,illuminate,glint} from './festival-sky.mjs?v=20270102-jg28';
 import {mix,ramp,sides} from './scene-math.mjs?v=20270102-jg28';
-import {paceOf} from './cinema-time.mjs?v=20270102-jg28';
+import {paceOf} from './cinema-time.mjs?v=20270102-jg29';
 
 const {PI,sin,cos,min,max}=Math;
 const sans='"Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
@@ -115,15 +115,18 @@ function medallion(c,t,side,from,to,up){
  }
 }
 
-function lettering(c,t,{up,from,to,side,instant},hasCast){
+function lettering(c,t,{up,from,to,side,instant},hasCast,overCharge=false){
  const appear=ramp(t,.014,.097);
  c.save();c.globalAlpha=appear;
  if(up){
+  c.save();
+  if(overCharge){c.translate(178,-2);c.scale(.706,.706);c.translate(-178,0)}
   medallion(c,t,side,from,to,true);
+  c.restore();
   const lifted=ramp(t,.404,.52);
-  c.save();c.translate(178,145+(1-lifted)*7);
+  c.save();c.translate(178,(overCharge?100:145)+(1-lifted)*7);
   c.globalAlpha=lifted;
-  inscription(c,'승급을 축하해요!',0,0,19.4,'#fff0b3',true,true);c.restore();
+  inscription(c,'승급을 축하해요!',0,0,overCharge?17.8:19.4,'#fff0b3',true,true);c.restore();
  }else{
   const onward=ramp(t,.501,.616);
   const offer=ramp(t,.111,.193)*(1-ramp(t,.399,.494));
@@ -200,6 +203,27 @@ export function tableau({sky,group,front},options){
  return {draw,ready,dispose};
 }
 
+function parade(front,cast,options){
+ const c=paper(front);
+ function draw(t){
+  const {speech,fade,pose}=cast.draw(t);
+  c.clearRect(0,0,356,394);
+  if(speech&&fade){
+   c.save();c.globalAlpha=fade;
+   inscription(c,speech,178,66,18.8,'#fff3bd',true,true);c.restore();
+  }
+  // Continue over the same scene after the white flag rises. The audience
+  // gets one skip button and the score is never covered by a second clip.
+  const end=ramp(pose,.797,.949);
+  if(end){
+   illuminate(c,end,true,options.side);
+   lettering(c,end,options,true,true);
+  }
+  c.fillStyle='#fff1bc';c.fillRect(0,391.8,356*t,2.2);
+ }
+ return {draw,dispose:cast.dispose};
+}
+
 let active=null;
 export async function present(origin,options){
  const {up,from,to,current,preview,pace,sound}=options;
@@ -224,35 +248,40 @@ export async function present(origin,options){
   const example=document.createElement('small');
   example.textContent='미리보기';dialog.append(example);
  }
- const length=duration(up,pace);
- let film,raf,started,silence,clip;
+ let length=duration(up,pace);
+ let film,raf,started,silence,clip,cast,release,preparing;
+ const closed=new Promise(resolve=>release=resolve);
  const finish=()=>{
   if(active!==dialog)return;
-  active=null;cancelAnimationFrame(raf);
+  active=null;cancelAnimationFrame(raf);clearTimeout(preparing);
   document.removeEventListener('visibilitychange',check);
   window.removeEventListener('pagehide',finish);
   motion.removeEventListener?.('change',finish);
   if(dialog.open)dialog.close();
   dialog.remove();
   try{silence?.()}catch{}
-  film?.dispose();
+  try{film?.dispose()}finally{release()}
  };
  const check=()=>{if(document.hidden||!current())finish()};
  function frame(ms){
   if(!current()||document.hidden||!dialog.open||!origin.isConnected)return finish();
   if(started==null){
    started=ms;
-   try{silence=playFoley(sound,up,length,clip)}catch{}
+   try{
+    silence=cast?sound?.charge?.(cast.film,options.side,cast.surface):playFoley(sound,up,length,clip);
+   }catch{}
   }
   const t=min(1,(ms-started)/length);
   try{film.draw(t)}catch{return finish()}
   if(t===1)finish();
   else raf=requestAnimationFrame(frame);
  }
- try{
+ async function prepare(){
   active=dialog;
   document.body.append(dialog);
-  film=tableau({sky,group,front},options);
+  group.addEventListener('webglcontextlost',()=>{if(group.isConnected)finish()});
+  // A stalled import or GL driver must not hold the result indefinitely.
+  preparing=setTimeout(finish,6500);
   close.onclick=finish;dialog.onclose=finish;
   dialog.oncancel=event=>{event.preventDefault();finish()};
   // Escape belongs to the ceremony, not the game's outer modal.
@@ -263,11 +292,28 @@ export async function present(origin,options){
   window.addEventListener('pagehide',finish);
   motion.addEventListener?.('change',finish);
   const alive=()=>active===dialog&&origin.isConnected&&current()&&!document.hidden;
-  if(!motion.matches&&sound)clip=eventTrack(up,length/1000);
-  await film.ready(alive);
+  if(up&&!motion.matches){
+   try{
+    const {promotion}=await import('./grade-charge.mjs?v=20270102-jg29');
+    if(alive())cast=await promotion(group,options,alive);
+   }catch{} // Retain the original medal if the actor assets are unavailable.
+  }
+  if(!alive()){cast?.dispose();return finish()}
+  if(cast){
+   dialog.dataset.scene='charge';dialog.dataset.take=String(cast.film.calls[0]);
+   length=cast.film.total;film=parade(front,cast,options);
+  }else{
+   film=tableau({sky,group,front},options);
+   if(!motion.matches&&sound)clip=eventTrack(up,length/1000);
+   await film.ready(alive);
+  }
   if(!alive())return finish();
   if(motion.matches)film.draw(.84);
+  clearTimeout(preparing);
   dialog.showModal();
   if(!motion.matches)raf=requestAnimationFrame(frame);
- }catch{finish()}
+ }
+ // Resolve the caller even when cancellation precedes module download.
+ void prepare().catch(finish);
+ return closed;
 }
