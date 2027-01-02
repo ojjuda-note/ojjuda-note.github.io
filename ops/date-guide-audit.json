@@ -23,7 +23,7 @@
     "제주"
   ],
   "nextRegionIndex": 7,
-  "lastReviewDate": "2027-01-01",
+  "lastReviewDate": "2027-01-02",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -9446,6 +9446,141 @@
       "reason": "상창리 동백길의 정확한 구간 및 사유지 여부 확인 필요.",
       "candidateSourceUrl": "https://www.instagram.com/reel/DhQGTm3SG8m/",
       "sourceUrls": []
+    },
+    {
+      "name": "N서울타워",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "2027-01-01 운영자 변경 및 전망대 임시 휴장. 4월 재개 전망이며 공식 재개 확인 필요.",
+      "candidateSourceUrl": "https://wellpickednight.com/seoul-todo-20261220/",
+      "sourceUrls": [
+        "https://cjnews.cj.net/%EC%95%84%EB%93%80-n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C-%EC%84%9C%EC%9A%B8%EC%9D%98-%EB%9E%9C%EB%93%9C%EB%A7%88%ED%81%AC%EB%A1%9C-%EB%9D%84%EC%9B%8C%EC%A4%80-cj%EC%99%80-21/",
+        "https://www.nseoultower.co.kr/visit/use.asp?os=W",
+        "https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=100291&menuNo=200025",
+        "https://www.seoultower.co.kr/"
+      ]
+    },
+    {
+      "name": "금강자연휴양림",
+      "region": "세종",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "일부 수목원만 임시 개방. 자연휴양림 자체의 공식 정식 재개 확인 필요.",
+      "candidateSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=d7e63734-f327-470d-b618-6155c62fec9e",
+      "sourceUrls": [
+        "https://www.ygnews.net/news/articleView.html?idxno=59991",
+        "https://council.sejong.go.kr/cms/mntsMmbrSimpleViewer.do?mntsId=6875&var08=MBR000080",
+        "https://www.foresttrip.go.kr/pot/cc/sc/selectIninfCllctView.do?hmpgId=ID02030085&menuId=006007002",
+        "https://www.foresttrip.go.kr/pot/rm/cs/selectCrcmrSghtngDtlView.do?cntnsId=129575&hmpgId=ID02030085&insttId=ID02030085&menuId=003001"
+      ]
+    },
+    {
+      "name": "스파밸리 엘리바덴",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "스파밸리와 엘리바덴이 다른 시설이고 상인점 주소·영업 상태가 불일치. 운영 지점 확인 필요.",
+      "candidateSourceUrl": "https://www.mytravelnotes.co.kr/daegu-winter-guide",
+      "sourceUrls": [
+        "https://www.woondoc.com/centerdetail/3074",
+        "https://dongnejido.com/bath/%EB%8C%80%EA%B5%AC/%EB%8B%AC%EC%84%9C%EA%B5%AC/%EC%98%A8%EC%B2%9C-%EC%97%98%EB%A6%AC%EB%B0%94%EB%8D%B4-2424",
+        "https://ticket.interpark.com/partner/Daegubank/Goods/GoodsInfo.asp?GoodsCode=20006472",
+        "https://www.visitdaegu.or.kr/company/10?sca=%EC%9C%A0%EB%A3%8C%C2%B7%EC%B2%B4%ED%97%98%EA%B4%80%EA%B4%91"
+      ]
+    },
+    {
+      "name": "상대산 관어대 모노레일",
+      "region": "경북",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "모노레일의 실제 운영사 예약 및 현재 운영 공지 확인 필요.",
+      "candidateSourceUrl": "https://www.youtube.com/watch?v=9V0Ep4gl3HU",
+      "sourceUrls": [
+        "https://ydstay.kr/trip-info/detail?boardId=info&id=108",
+        "https://www.yd.go.kr/DownLoad/administrative/administrative/finance_notice/2024/08/10.%202023%ED%9A%8C%EA%B3%84%EC%97%B0%EB%8F%84%20%EA%B2%B0%EC%82%B0%EA%B8%B0%EC%A4%80%20%EC%9E%AC%EC%A0%95%EA%B3%B5%EC%8B%9C_%EC%A3%BC%EC%9A%94%ED%88%AC%EC%9E%90%EC%82%AC%EC%97%85%EC%B6%94%EC%A7%84%ED%98%84%ED%99%A9.pdf#page=6",
+        "https://ydstay.kr/taxsullang/spot/detail?id=6"
+      ]
+    },
+    {
+      "name": "화산서원",
+      "region": "경북",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "가산면 표기와 석적읍 자료가 불일치하며 공식 관광지 개방 안내 확인 필요.",
+      "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+      "sourceUrls": [
+        "https://www.ktriptips.com/kor/tourspot/1959441",
+        "https://festival.ttpk.co.kr/places/1959441",
+        "https://www.foodpick.co.kr/attraction/1959441/%ED%99%94%EC%82%B0%EC%84%9C%EC%9B%90%28%EC%B9%A0%EA%B3%A1%29"
+      ]
+    },
+    {
+      "name": "범곡리 지석묘군",
+      "region": "경북",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "유적 위치는 확인되지만 일반 방문 가능 여부와 접근 동선 확인 필요.",
+      "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+      "sourceUrls": [
+        "https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=2333700990000&ctptUid=13898859733543805757",
+        "https://encykorea.aks.ac.kr/Article/E0056337"
+      ]
+    },
+    {
+      "name": "고운사",
+      "region": "경북",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "산불 피해 복구 진행 중으로 일반 방문 허용 범위 재확인 필요.",
+      "candidateSourceUrl": "https://gooddayye.com/uiseong-winter-trip-course/",
+      "sourceUrls": [
+        "https://www.kbjn.co.kr/news/view.php?idx=39124",
+        "https://www.iij.co.kr/news/articleView.html?idxno=390351",
+        "https://www.usc.go.kr/tour/page.do?code_uid=1067&mnu_uid=2165&pageNo=2",
+        "https://www.usc.go.kr/tour/page.do?cmd=2&code_uid=1135&conts_uid=149&mnu_uid=2369&pageNo=1&srchColumn=&srchDay=&srchKwd=&srchMonth=&srchYear="
+      ]
+    },
+    {
+      "name": "부산항대교",
+      "region": "부산",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "다리 자체는 정차 관광지가 아니므로 안전한 실제 방문 경유지 2곳 이상 검증 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/explore/locations/513566542095452",
+      "sourceUrls": [
+        "https://www.bukhangbr.com/company/company_01.php",
+        "https://www.citytourbusan.com/ko/02course/04_viewer.php?bbscode=surroundings&bus_stop_index=7&gallery_click_state=true&idx=202&key=&keyword=&kind=view&p=15&reCategory=",
+        "https://www.citytourbusan.com/ko/02course/02_viewer.php?bbscode=surroundings&bus_stop_index=14&gallery_click_state=true&idx=141&key=&keyword=&kind=view&p=26&reCategory="
+      ]
+    },
+    {
+      "name": "백리섬섬길",
+      "region": "전남",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "공식 지정 도로 중 일부 구간 연결 공사 중. 실제 연속 주행 가능한 방문지 2곳 이상 검증 필요.",
+      "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+      "sourceUrls": [
+        "https://www.yeosu.go.kr/tour/leisure/tour_load",
+        "https://tour.goheung.go.kr/front/M0000072/region/view.do?tourId=TO000130",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ac55f6a2-d44c-4956-85dc-3df0009f0888",
+        "https://m.yeosu.go.kr/tour/leisure/tour_load/baekri_island_trail"
+      ]
+    },
+    {
+      "name": "셜록홈즈 전주점",
+      "region": "전북",
+      "candidateBatch": "user-candidates-20270102",
+      "lastAttemptAt": "2027-01-02",
+      "reason": "전주 신시가지점과 객사점이 혼재. 첨부의 정확한 지점에 대한 운영자 안내 확인 필요.",
+      "candidateSourceUrl": "http://sherlock-holmes.co.kr/",
+      "sourceUrls": [
+        "https://www.sherlock-holmes.co.kr/",
+        "https://www.sherlock-holmes.co.kr/reservation/index.php?bno=86&s_no=&s_sido=&sido=12",
+        "https://www.sherlock-holmes.co.kr/branch/",
+        "https://rockpin.ai/ko-kr/%EC%99%84%EC%82%B0/%EC%95%A1%ED%8B%B0%EB%B9%84%ED%8B%B0/%EC%85%9C%EB%A1%9D%ED%99%88%EC%A6%88%EC%A0%84%EC%A3%BC%EC%A0%90"
+      ]
     }
   ],
   "history": [
@@ -66702,6 +66837,1630 @@
           "candidateIndex": 97,
           "result": "hold",
           "reason": "상창리 동백길의 정확한 구간 및 사유지 여부 확인 필요."
+        }
+      ]
+    },
+    {
+      "id": "user-candidates-20270102",
+      "date": "2027-01-02",
+      "kind": "user-candidates",
+      "scope": "1/2 첨부 106개 전국 후보를 기존 데이트·산책·드라이브·맛집·축제와 대조.",
+      "sourceDocument": "daejeon-date-list(20270102-113531).md",
+      "sourceCommit": "7c6cc6884fc6aa02d1ffe6b9dee005e07ff4c360",
+      "counts": {
+        "new": 68,
+        "hold": 10,
+        "existing": 12,
+        "excluded": 16
+      },
+      "countsByRegion": {
+        "서울": {
+          "new": 2,
+          "hold": 1,
+          "existing": 0,
+          "excluded": 0
+        },
+        "경기": {
+          "new": 7,
+          "hold": 0,
+          "existing": 1,
+          "excluded": 1
+        },
+        "인천": {
+          "new": 5,
+          "hold": 0,
+          "existing": 1,
+          "excluded": 1
+        },
+        "강원": {
+          "new": 5,
+          "hold": 0,
+          "existing": 1,
+          "excluded": 6
+        },
+        "대전": {
+          "new": 1,
+          "hold": 0,
+          "existing": 0,
+          "excluded": 1
+        },
+        "세종": {
+          "new": 4,
+          "hold": 1,
+          "existing": 0,
+          "excluded": 0
+        },
+        "충북": {
+          "new": 3,
+          "hold": 0,
+          "existing": 0,
+          "excluded": 1
+        },
+        "충남": {
+          "new": 16,
+          "hold": 0,
+          "existing": 1,
+          "excluded": 3
+        },
+        "대구": {
+          "new": 2,
+          "hold": 1,
+          "existing": 0,
+          "excluded": 0
+        },
+        "경북": {
+          "new": 9,
+          "hold": 4,
+          "existing": 2,
+          "excluded": 0
+        },
+        "부산": {
+          "new": 0,
+          "hold": 1,
+          "existing": 1,
+          "excluded": 0
+        },
+        "울산": {
+          "new": 2,
+          "hold": 0,
+          "existing": 0,
+          "excluded": 2
+        },
+        "경남": {
+          "new": 2,
+          "hold": 0,
+          "existing": 0,
+          "excluded": 0
+        },
+        "광주": {
+          "new": 3,
+          "hold": 0,
+          "existing": 1,
+          "excluded": 0
+        },
+        "전남": {
+          "new": 5,
+          "hold": 1,
+          "existing": 2,
+          "excluded": 1
+        },
+        "전북": {
+          "new": 1,
+          "hold": 1,
+          "existing": 0,
+          "excluded": 0
+        },
+        "제주": {
+          "new": 1,
+          "hold": 0,
+          "existing": 2,
+          "excluded": 0
+        }
+      },
+      "addedPlaceIds": [
+        "date-user-20270102-001",
+        "date-user-20270102-002",
+        "date-user-20270102-004",
+        "date-user-20270102-005",
+        "date-user-20270102-006",
+        "date-user-20270102-007",
+        "date-user-20270102-009",
+        "date-user-20270102-011",
+        "date-user-20270102-012",
+        "date-user-20270102-014",
+        "date-user-20270102-015",
+        "date-user-20270102-016",
+        "date-user-20270102-017",
+        "date-user-20270102-019",
+        "date-user-20270102-020",
+        "date-user-20270102-021",
+        "date-user-20270102-022",
+        "date-user-20270102-024",
+        "date-user-20270102-025",
+        "date-user-20270102-033",
+        "date-user-20270102-034",
+        "date-user-20270102-035",
+        "date-user-20270102-036",
+        "date-user-20270102-037",
+        "date-user-20270102-039",
+        "date-user-20270102-040",
+        "date-user-20270102-041",
+        "date-user-20270102-045",
+        "date-user-20270102-046",
+        "date-user-20270102-047",
+        "date-user-20270102-049",
+        "date-user-20270102-050",
+        "date-user-20270102-051",
+        "date-user-20270102-052",
+        "date-user-20270102-053",
+        "date-user-20270102-055",
+        "date-user-20270102-056",
+        "date-user-20270102-057",
+        "date-user-20270102-058",
+        "date-user-20270102-059",
+        "date-user-20270102-060",
+        "date-user-20270102-061",
+        "date-user-20270102-062",
+        "date-user-20270102-063",
+        "date-user-20270102-065",
+        "date-user-20270102-068",
+        "date-user-20270102-069",
+        "date-user-20270102-070",
+        "date-user-20270102-072",
+        "date-user-20270102-075",
+        "date-user-20270102-076",
+        "date-user-20270102-077",
+        "date-user-20270102-078",
+        "date-user-20270102-080",
+        "date-user-20270102-083",
+        "date-user-20270102-086",
+        "date-user-20270102-087",
+        "date-user-20270102-088",
+        "date-user-20270102-090",
+        "date-user-20270102-091",
+        "date-user-20270102-092",
+        "date-user-20270102-094",
+        "date-user-20270102-097",
+        "date-user-20270102-098",
+        "date-user-20270102-099",
+        "date-user-20270102-100",
+        "date-user-20270102-103",
+        "date-user-20270102-105"
+      ],
+      "existingPlaceIds": [
+        "date-daebudo-glass-island",
+        "drive-ganghwa-west-sunset",
+        "date-winter-kto-131634",
+        "kto:walk-359f7653-14ed-4809-bd0b-6ca174e4510d",
+        "date-user-20261223-203",
+        "date-user-20261228-036",
+        "kto:walk-91c9d21b-50cc-4875-a717-c4fff63e3372",
+        "date-user-20261228-153",
+        "date-user-20261226-157",
+        "drive-yeonggwang-baeksu-coast",
+        "date-user-20261218-036",
+        "date-user-20261218-036"
+      ],
+      "duplicateCatalogIds": [
+        "gyeonggi-moma-review-2026",
+        "incheon-tribowl-alive-exhibition-2026",
+        "hwacheon-sancheoneo-2027",
+        "pyeongchang-trout-2027",
+        "hongcheon-river-kkongkkong-15-2027",
+        "daegwallyeong-snow-2027",
+        "taebaeksan-snow-festival-2027",
+        "chuncheon-winter-wonder-nami-island-202627",
+        "daejeon-shinsegae-holiday-market-2026",
+        "cheongju-yukgeori-winter-festa-20261219",
+        "cheongyang-chilgapsan-ice-fountain-19-2027",
+        "taean-light-festival-2026",
+        "dangjin-waemok-sunset-sunrise-202627",
+        "pro-kleague1-2026-r37-5",
+        "ulsan-nanum-on-festa-20261114",
+        "hwasun-unju-culture-2026"
+      ],
+      "findings": [
+        {
+          "candidateIndex": 1,
+          "name": "북촌한옥마을",
+          "region": "서울",
+          "locationHint": "서울 종로구",
+          "candidateSourceUrl": "https://wellpickednight.com/seoul-todo-20261220/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-001",
+          "sourceUrls": [
+            "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?menuSn=351&vcontsId=97932",
+            "https://culture.jongno.go.kr/media/ko/conts/111/web.do%3BCUSTOM_SESSION%3DA7FE811D4C76D7C9D23CCD95A5DDD89B"
+          ]
+        },
+        {
+          "candidateIndex": 2,
+          "name": "광장시장",
+          "region": "서울",
+          "locationHint": "서울 종로구",
+          "candidateSourceUrl": "https://wellpickednight.com/seoul-todo-20261220/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-002",
+          "sourceUrls": [
+            "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=106345"
+          ]
+        },
+        {
+          "candidateIndex": 3,
+          "name": "N서울타워",
+          "region": "서울",
+          "locationHint": "서울 용산구 남산",
+          "candidateSourceUrl": "https://wellpickednight.com/seoul-todo-20261220/",
+          "result": "hold",
+          "reason": "2027-01-01 운영자 변경 및 전망대 임시 휴장. 4월 재개 전망이며 공식 재개 확인 필요.",
+          "sourceUrls": [
+            "https://cjnews.cj.net/%EC%95%84%EB%93%80-n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C-%EC%84%9C%EC%9A%B8%EC%9D%98-%EB%9E%9C%EB%93%9C%EB%A7%88%ED%81%AC%EB%A1%9C-%EB%9D%84%EC%9B%8C%EC%A4%80-cj%EC%99%80-21/",
+            "https://www.nseoultower.co.kr/visit/use.asp?os=W",
+            "https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=100291&menuNo=200025",
+            "https://www.seoultower.co.kr/"
+          ]
+        },
+        {
+          "candidateIndex": 4,
+          "name": "한국만화박물관",
+          "region": "경기",
+          "locationHint": "경기 부천시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-004",
+          "sourceUrls": [
+            "https://www.bucheon.go.kr/site/homepage/menu/viewMenu?menuid=148006001004002"
+          ]
+        },
+        {
+          "candidateIndex": 5,
+          "name": "부천로보파크",
+          "region": "경기",
+          "locationHint": "경기 부천시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-005",
+          "sourceUrls": [
+            "https://bucheon.go.kr/site/homepage/menu/viewMenu?menuid=148006001004001"
+          ]
+        },
+        {
+          "candidateIndex": 6,
+          "name": "부천시립박물관",
+          "region": "경기",
+          "locationHint": "경기 부천시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-006",
+          "sourceUrls": [
+            "https://www.bcmuseum.or.kr/ko/pages/directions"
+          ]
+        },
+        {
+          "candidateIndex": 7,
+          "name": "시흥오이도박물관",
+          "region": "경기",
+          "locationHint": "경기 시흥시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-007",
+          "sourceUrls": [
+            "https://www.siheung.go.kr/cultour/contents.do?mId=0401130000"
+          ]
+        },
+        {
+          "candidateIndex": 8,
+          "name": "경기도미술관",
+          "region": "경기",
+          "locationHint": "경기 안산시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 경기도미술관 소장품전 〈다시 볼래? RE:VIEW〉",
+          "catalogId": "gyeonggi-moma-review-2026",
+          "sourceUrls": [
+            "https://gmoma.ggcf.kr/exhibitions/207"
+          ]
+        },
+        {
+          "candidateIndex": 9,
+          "name": "안산산업역사박물관",
+          "region": "경기",
+          "locationHint": "경기 안산시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-009",
+          "sourceUrls": [
+            "https://ansan.go.kr/aim/page/d1d04.do"
+          ]
+        },
+        {
+          "candidateIndex": 10,
+          "name": "유리섬박물관",
+          "region": "경기",
+          "locationHint": "경기 안산시 대부도",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 유리섬박물관",
+          "placeId": "date-daebudo-glass-island",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=15470277-6936-431f-b9e1-077a3c9496a0"
+          ]
+        },
+        {
+          "candidateIndex": 11,
+          "name": "화성시 역사박물관",
+          "region": "경기",
+          "locationHint": "경기 화성시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-011",
+          "sourceUrls": [
+            "https://tour.hscity.go.kr/NEW/1tour/history4.jsp"
+          ]
+        },
+        {
+          "candidateIndex": 12,
+          "name": "한국근현대음악관",
+          "region": "경기",
+          "locationHint": "경기 평택시",
+          "candidateSourceUrl": "https://hello9.tistory.com/138",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-012",
+          "sourceUrls": [
+            "https://www.ptlib.go.kr/mkmp/menu/11236/contents/40218/contents.do"
+          ]
+        },
+        {
+          "candidateIndex": 13,
+          "name": "트라이볼",
+          "region": "인천",
+          "locationHint": "인천 연수구 송도",
+          "candidateSourceUrl": "https://trip.sangseek7.co.kr/2026/12/incheon-in-winter-chinatown-songdo-sea.html",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 2026 트라이보울 기획전시 〈살아있는 척〉",
+          "catalogId": "incheon-tribowl-alive-exhibition-2026",
+          "sourceUrls": [
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=FAC26100702300473706"
+          ]
+        },
+        {
+          "candidateIndex": 14,
+          "name": "전등사",
+          "region": "인천",
+          "locationHint": "인천 강화군 길상면",
+          "candidateSourceUrl": "https://www.newscj.com/news/articleView.html?idxno=3455951",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-014",
+          "sourceUrls": [
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21120814530755602"
+          ]
+        },
+        {
+          "candidateIndex": 15,
+          "name": "금풍양조장",
+          "region": "인천",
+          "locationHint": "인천 강화군 길상면 온수리",
+          "candidateSourceUrl": "https://www.newscj.com/news/articleView.html?idxno=3455951",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-015",
+          "sourceUrls": [
+            "https://www.welchon.com/web/lay1/program/S1T11C446/travelPlaceInfo/view.do?api_type=0&cont_seq=12319",
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD23040513265621639"
+          ]
+        },
+        {
+          "candidateIndex": 16,
+          "name": "석모도 미네랄온천",
+          "region": "인천",
+          "locationHint": "인천 강화군 석모도",
+          "candidateSourceUrl": "https://www.newscj.com/news/articleView.html?idxno=3455951",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-016",
+          "sourceUrls": [
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609162139696",
+            "https://www.ganghwa.go.kr/manisan/bbs/bbsMsgDetail.do?bcd=faq&cate1=ECONOMY&msg_seq=98"
+          ]
+        },
+        {
+          "candidateIndex": 17,
+          "name": "민머루해변",
+          "region": "인천",
+          "locationHint": "인천 강화군 석모도",
+          "candidateSourceUrl": "https://www.newscj.com/news/articleView.html?idxno=3455951",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-017",
+          "sourceUrls": [
+            "https://www.ganghwa.go.kr/open_content/tour/tour/tourInfoDetail.do?tour_seq=127"
+          ]
+        },
+        {
+          "candidateIndex": 18,
+          "name": "장화리 일몰조망지",
+          "region": "인천",
+          "locationHint": "인천 강화군 화도면 장화리",
+          "candidateSourceUrl": "https://www.newscj.com/news/articleView.html?idxno=3455951",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 강화 선수포구·장화리 일몰 드라이브",
+          "placeId": "drive-ganghwa-west-sunset",
+          "sourceUrls": [
+            "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA21120915082505650"
+          ]
+        },
+        {
+          "candidateIndex": 19,
+          "name": "한겨레얼체험관",
+          "region": "인천",
+          "locationHint": "인천 강화군 화도면",
+          "candidateSourceUrl": "https://www.newscj.com/news/articleView.html?idxno=3455951",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-019",
+          "sourceUrls": [
+            "https://www.ganghwa.go.kr/manisan/facility/hankyoreh.jsp"
+          ]
+        },
+        {
+          "candidateIndex": 20,
+          "name": "안목해변 커피거리",
+          "region": "강원",
+          "locationHint": "강원 강릉시 견소동",
+          "candidateSourceUrl": "https://topik.wrstory.com/magazine/gangwon-winter-gangneung-pyeongchang",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-020",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/opentour/detail.do?cotId=34bd6230-b3a4-433d-be50-6811f0a6699e"
+          ]
+        },
+        {
+          "candidateIndex": 21,
+          "name": "초당순두부마을",
+          "region": "강원",
+          "locationHint": "강원 강릉시 초당동",
+          "candidateSourceUrl": "https://topik.wrstory.com/magazine/gangwon-winter-gangneung-pyeongchang",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-021",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=7cbe2ca5-4bc1-4381-951c-fda2d24ce70a"
+          ]
+        },
+        {
+          "candidateIndex": 22,
+          "name": "정동진역",
+          "region": "강원",
+          "locationHint": "강원 강릉시 강동면",
+          "candidateSourceUrl": "https://topik.wrstory.com/magazine/gangwon-winter-gangneung-pyeongchang",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-022",
+          "sourceUrls": [
+            "https://www.kric.go.kr/jsp/board/portal/sub05/est/estation_BasicDetail.jsp?q_station=A030280549&q_stationNm=%EC%A0%95%EB%8F%99%EC%A7%84%EC%97%AD"
+          ]
+        },
+        {
+          "candidateIndex": 23,
+          "name": "모나용평 스키장",
+          "region": "강원",
+          "locationHint": "강원 평창군 대관령면",
+          "candidateSourceUrl": "https://topik.wrstory.com/magazine/gangwon-winter-gangneung-pyeongchang",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 모나용평 스키장",
+          "placeId": "date-winter-kto-131634",
+          "sourceUrls": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR"
+          ]
+        },
+        {
+          "candidateIndex": 24,
+          "name": "설악산국립공원",
+          "region": "강원",
+          "locationHint": "강원 속초시",
+          "candidateSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=733c1b06-00c5-4420-bdb6-f1c9ab8e2eb4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-024",
+          "sourceUrls": [
+            "https://www.sokcho.go.kr/ct/tour/attraction/nature?contentSeq=75"
+          ]
+        },
+        {
+          "candidateIndex": 25,
+          "name": "원대리 자작나무 숲",
+          "region": "강원",
+          "locationHint": "강원 인제군 인제읍 원대리",
+          "candidateSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=733c1b06-00c5-4420-bdb6-f1c9ab8e2eb4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-025",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e065633e-519e-42f9-bba6-828a9a8a0b46",
+            "https://www.inje.go.kr/egf/bp/board/meta/download?articleSeq=257114&metaDataID=FIELD_FILE_PDF#page=6"
+          ]
+        },
+        {
+          "candidateIndex": 26,
+          "name": "화천산천어축제",
+          "region": "강원",
+          "locationHint": "강원 화천군 화천읍",
+          "candidateSourceUrl": "https://www.dongtuni.com/contentView?contentNo=1708&no=165",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 얼음나라화천 산천어축제",
+          "catalogId": "hwacheon-sancheoneo-2027",
+          "sourceUrls": [
+            "https://www.ihc.go.kr/www/selectBbsNttView.do?bbsNo=11&key=2338&nttNo=187602"
+          ]
+        },
+        {
+          "candidateIndex": 27,
+          "name": "평창송어축제",
+          "region": "강원",
+          "locationHint": "강원 평창군",
+          "candidateSourceUrl": "https://www.dongtuni.com/contentView?contentNo=1708&no=165",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 2027 평창송어축제",
+          "catalogId": "pyeongchang-trout-2027",
+          "sourceUrls": [
+            "https://festival700.or.kr/"
+          ]
+        },
+        {
+          "candidateIndex": 28,
+          "name": "홍천꽁꽁축제",
+          "region": "강원",
+          "locationHint": "강원 홍천군",
+          "candidateSourceUrl": "https://www.dongtuni.com/contentView?contentNo=1708&no=165",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 제15회 홍천강 꽁꽁축제",
+          "catalogId": "hongcheon-river-kkongkkong-15-2027",
+          "sourceUrls": [
+            "https://xn--9y5b95fmvab9w.kr/Home/H60000/H60100/html"
+          ]
+        },
+        {
+          "candidateIndex": 29,
+          "name": "대관령 눈꽃축제",
+          "region": "강원",
+          "locationHint": "강원 평창군 대관령면",
+          "candidateSourceUrl": "https://www.dongtuni.com/contentView?contentNo=1708&no=165",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 제35회 대관령눈꽃축제",
+          "catalogId": "daegwallyeong-snow-2027",
+          "sourceUrls": [
+            "https://www.snowfestival.net/"
+          ]
+        },
+        {
+          "candidateIndex": 30,
+          "name": "태백산 눈축제",
+          "region": "강원",
+          "locationHint": "강원 태백시",
+          "candidateSourceUrl": "https://www.dongtuni.com/contentView?contentNo=1708&no=165",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 제34회 태백산 눈축제",
+          "catalogId": "taebaeksan-snow-festival-2027",
+          "sourceUrls": [
+            "https://www.taebaek.go.kr/www/selectBbsNttView.do?bbsNo=31&key=359&nttNo=188810"
+          ]
+        },
+        {
+          "candidateIndex": 31,
+          "name": "남이섬",
+          "region": "강원",
+          "locationHint": "강원 춘천시 남산면",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dgti6ExMdWb/",
+          "result": "excluded",
+          "reason": "병합 전 최신 main의 신규 윈터원더 남이섬 행사장과 동일",
+          "sourceUrls": [
+            "https://www.kctg.or.kr/tour/touristSiteView.do?tourist_cd=TOURIST_ID00011711"
+          ],
+          "catalogId": "chuncheon-winter-wonder-nami-island-202627"
+        },
+        {
+          "candidateIndex": 32,
+          "name": "대전신세계 Art & Science",
+          "region": "대전",
+          "locationHint": "대전 유성구 도룡동",
+          "candidateSourceUrl": "https://theallfesta.com/en/stories/497-daejeon-indoor-date-spots-guide",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 대전신세계 Art & Science 홀리데이 마켓",
+          "catalogId": "daejeon-shinsegae-holiday-market-2026",
+          "sourceUrls": [
+            "https://www.shinsegaegroupnewsroom.com/shinsegae-christmas-reveals-landmark-square/"
+          ]
+        },
+        {
+          "candidateIndex": 33,
+          "name": "대청호 오백리길",
+          "region": "대전",
+          "locationHint": "대전 동구",
+          "candidateSourceUrl": "https://gospo.pe.kr/travel/daejeon-2days-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인; 등록명 보정",
+          "placeId": "date-user-20270102-033",
+          "sourceUrls": [
+            "https://daejeontour.co.kr/work_djt/24"
+          ]
+        },
+        {
+          "candidateIndex": 34,
+          "name": "비암사",
+          "region": "세종",
+          "locationHint": "세종 전의면",
+          "candidateSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=d7e63734-f327-470d-b618-6155c62fec9e",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-034",
+          "sourceUrls": [
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=80536"
+          ]
+        },
+        {
+          "candidateIndex": 35,
+          "name": "영평사",
+          "region": "세종",
+          "locationHint": "세종 장군면",
+          "candidateSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=d7e63734-f327-470d-b618-6155c62fec9e",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-035",
+          "sourceUrls": [
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=92291"
+          ]
+        },
+        {
+          "candidateIndex": 36,
+          "name": "합강오토캠핑장",
+          "region": "세종",
+          "locationHint": "세종 연기면 합강리",
+          "candidateSourceUrl": "https://www.sejong.go.kr/prog/blog/citizen/sub04_02_01/view.do?mode=list&nttId=231&pageIndex=1",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-036",
+          "sourceUrls": [
+            "https://www.sjfmc.or.kr/kor.do?mno=sub04_10_02&siteCode=kor&thisUrl=http%3A%2F%2Fwww.sjfmc.or.kr%2Fkor%2Fsub04_10_02.do"
+          ]
+        },
+        {
+          "candidateIndex": 37,
+          "name": "뒤웅박고을",
+          "region": "세종",
+          "locationHint": "세종 전동면",
+          "candidateSourceUrl": "https://www.sejong.go.kr/prog/blog/citizen/sub04_02_01/view.do?mode=list&nttId=231&pageIndex=1",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-037",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=006c5fe4-976f-4993-9a74-1ae84e2df483",
+            "https://www.sjrd.kr/spots/1928731"
+          ]
+        },
+        {
+          "candidateIndex": 38,
+          "name": "금강자연휴양림",
+          "region": "세종",
+          "locationHint": "세종 금남면",
+          "candidateSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=d7e63734-f327-470d-b618-6155c62fec9e",
+          "result": "hold",
+          "reason": "일부 수목원만 임시 개방. 자연휴양림 자체의 공식 정식 재개 확인 필요.",
+          "sourceUrls": [
+            "https://www.ygnews.net/news/articleView.html?idxno=59991",
+            "https://council.sejong.go.kr/cms/mntsMmbrSimpleViewer.do?mntsId=6875&var08=MBR000080",
+            "https://www.foresttrip.go.kr/pot/cc/sc/selectIninfCllctView.do?hmpgId=ID02030085&menuId=006007002",
+            "https://www.foresttrip.go.kr/pot/rm/cs/selectCrcmrSghtngDtlView.do?cntnsId=129575&hmpgId=ID02030085&insttId=ID02030085&menuId=003001"
+          ]
+        },
+        {
+          "candidateIndex": 39,
+          "name": "정서곤충체험관",
+          "region": "충북",
+          "locationHint": "충북 괴산군 괴산읍",
+          "candidateSourceUrl": "https://chungbukzine.com/6729",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-039",
+          "sourceUrls": [
+            "https://www.chungbuk.go.kr/www/selectBbsNttView.do?bbsNo=65&key=429&nttNo=416822&pageIndex=40&searchCnd=all&searchCtgry=&searchKrwd=",
+            "https://chungbukzine.com/4359"
+          ]
+        },
+        {
+          "candidateIndex": 40,
+          "name": "괴강토종어류체험관",
+          "region": "충북",
+          "locationHint": "충북 괴산군 괴산읍",
+          "candidateSourceUrl": "https://chungbukzine.com/6729",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-040",
+          "sourceUrls": [
+            "https://www.goesan.go.kr/DATA/bbs/193/1BB7355D-4998-79AB-0AE0-BC13422F6CDE.pdf#page=57"
+          ]
+        },
+        {
+          "candidateIndex": 41,
+          "name": "꿀벌랜드",
+          "region": "충북",
+          "locationHint": "충북, 세부 지역 미확인",
+          "candidateSourceUrl": "https://art.happyuj.com/entry/chungbuk-indoor-spots/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-041",
+          "sourceUrls": [
+            "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=60&searchMainSe=ATTR&tourNo=2572"
+          ]
+        },
+        {
+          "candidateIndex": 42,
+          "name": "육거리종합시장",
+          "region": "충북",
+          "locationHint": "충북 청주시 상당구",
+          "candidateSourceUrl": "http://curio79.blogspot.com/2026/12/blog-post_23.html",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 청주 육거리야시장 윈터페스타 · 12월 19일",
+          "catalogId": "cheongju-yukgeori-winter-festa-20261219",
+          "sourceUrls": [
+            "https://www.cheongju.go.kr/www/selectBbsNttView.do?bbsNo=40&key=23485&nttNo=281392"
+          ]
+        },
+        {
+          "candidateIndex": 43,
+          "name": "칠갑산 얼음분수축제",
+          "region": "충남",
+          "locationHint": "충남 청양군 정산면 알프스마을",
+          "candidateSourceUrl": "https://www.goodmorningcc.com/news/articleView.html?idxno=458679",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 제19회 칠갑산 얼음분수축제",
+          "catalogId": "cheongyang-chilgapsan-ice-fountain-19-2027",
+          "sourceUrls": [
+            "https://alpsvill.com/%ec%bb%a4%eb%ae%a4%eb%8b%88%ed%8b%b0/%ec%95%8c%ed%94%84%ec%8a%a4%ec%86%8c%ec%8b%9d/?mod=document&uid=5874"
+          ]
+        },
+        {
+          "candidateIndex": 44,
+          "name": "태안 빛축제",
+          "region": "충남",
+          "locationHint": "충남 태안군 남면 네이처월드",
+          "candidateSourceUrl": "https://www.goodmorningcc.com/news/articleView.html?idxno=458679",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 2026 태안 빛축제",
+          "catalogId": "taean-light-festival-2026",
+          "sourceUrls": [
+            "https://www.ffestival.co.kr/page/sub1_2"
+          ]
+        },
+        {
+          "candidateIndex": 45,
+          "name": "남당항 해양분수공원",
+          "region": "충남",
+          "locationHint": "충남 홍성군 서부면 남당항",
+          "candidateSourceUrl": "https://www.goodmorningcc.com/news/articleView.html?idxno=458679",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-045",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_01/view.do%3Bjsessionid%3D07D8C53BAAC3A3E3E18020707DE89FD5?trsrcnNo=146"
+          ]
+        },
+        {
+          "candidateIndex": 46,
+          "name": "탑정호 출렁다리",
+          "region": "충남",
+          "locationHint": "충남 논산시",
+          "candidateSourceUrl": "https://www.goodmorningcc.com/news/articleView.html?idxno=458679",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-046",
+          "sourceUrls": [
+            "https://www.nonsan.go.kr/tapjeong/"
+          ]
+        },
+        {
+          "candidateIndex": 47,
+          "name": "홍주읍성",
+          "region": "충남",
+          "locationHint": "충남 홍성군 홍성읍",
+          "candidateSourceUrl": "https://gooddayye.com/hongseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-047",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=151"
+          ]
+        },
+        {
+          "candidateIndex": 48,
+          "name": "그림같은 수목원",
+          "region": "충남",
+          "locationHint": "충남 홍성군 광천읍",
+          "candidateSourceUrl": "https://gooddayye.com/hongseong-winter-trip-course/",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 그림같은 수목원(그림이 있는 정원)",
+          "placeId": "kto:walk-359f7653-14ed-4809-bd0b-6ca174e4510d",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=359f7653-14ed-4809-bd0b-6ca174e4510d"
+          ]
+        },
+        {
+          "candidateIndex": 49,
+          "name": "홍성 스카이타워",
+          "region": "충남",
+          "locationHint": "충남 홍성군 서부면",
+          "candidateSourceUrl": "https://gooddayye.com/hongseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-049",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=1310"
+          ]
+        },
+        {
+          "candidateIndex": 50,
+          "name": "국립충남기상과학관",
+          "region": "충남",
+          "locationHint": "충남 홍성군 홍북읍",
+          "candidateSourceUrl": "https://gooddayye.com/hongseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-050",
+          "sourceUrls": [
+            "https://science.kma.go.kr/chungnam/html/info_location.php"
+          ]
+        },
+        {
+          "candidateIndex": 51,
+          "name": "이응노의 집",
+          "region": "충남",
+          "locationHint": "충남 홍성군 홍북읍",
+          "candidateSourceUrl": "https://gooddayye.com/hongseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-051",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=144"
+          ]
+        },
+        {
+          "candidateIndex": 52,
+          "name": "신리성지",
+          "region": "충남",
+          "locationHint": "충남 당진시 합덕읍",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-052",
+          "sourceUrls": [
+            "https://www.dangjin.go.kr/prog/tursmCn/tour/sub02_02_03/view.do?cntno=91"
+          ]
+        },
+        {
+          "candidateIndex": 53,
+          "name": "솔뫼성지",
+          "region": "충남",
+          "locationHint": "충남 당진시 우강면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-053",
+          "sourceUrls": [
+            "https://www.dangjin.go.kr/prog/tursmCn/tour/sub02_02_02/view.do?cntno=84"
+          ]
+        },
+        {
+          "candidateIndex": 54,
+          "name": "왜목마을",
+          "region": "충남",
+          "locationHint": "충남 당진시 석문면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 2026·2027 왜목마을 해넘이·해돋이 소원제",
+          "catalogId": "dangjin-waemok-sunset-sunrise-202627",
+          "sourceUrls": [
+            "https://www.dangjin.go.kr/cop/bbs/BBSMSTR_000000000014/selectBoardArticle.do?nttId=1138045"
+          ]
+        },
+        {
+          "candidateIndex": 55,
+          "name": "영목항 전망대",
+          "region": "충남",
+          "locationHint": "충남 태안군 고남면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-055",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=1172"
+          ]
+        },
+        {
+          "candidateIndex": 56,
+          "name": "고남패총박물관",
+          "region": "충남",
+          "locationHint": "충남 태안군 고남면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-056",
+          "sourceUrls": [
+            "https://www.taean.go.kr/prog/tursmCn/tour/sub02_06_01/view.do?cntno=55"
+          ]
+        },
+        {
+          "candidateIndex": 57,
+          "name": "안면도 자연휴양림",
+          "region": "충남",
+          "locationHint": "충남 태안군 안면읍",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-057",
+          "sourceUrls": [
+            "https://www.taean.go.kr/prog/tursmCn/tour/sub02_03/view.do?cntno=58",
+            "https://anmyeon.foresttrip.go.kr/"
+          ]
+        },
+        {
+          "candidateIndex": 58,
+          "name": "만리포해수욕장",
+          "region": "충남",
+          "locationHint": "충남 태안군 소원면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-058",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=135"
+          ]
+        },
+        {
+          "candidateIndex": 59,
+          "name": "신두리 해안사구",
+          "region": "충남",
+          "locationHint": "충남 태안군 원북면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-059",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=1201"
+          ]
+        },
+        {
+          "candidateIndex": 60,
+          "name": "무창포해수욕장",
+          "region": "충남",
+          "locationHint": "충남 보령시 웅천읍",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-060",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=56"
+          ]
+        },
+        {
+          "candidateIndex": 61,
+          "name": "장곡사",
+          "region": "충남",
+          "locationHint": "충남 청양군 대치면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-061",
+          "sourceUrls": [
+            "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_01/view.do?trsrcnNo=126"
+          ]
+        },
+        {
+          "candidateIndex": 62,
+          "name": "칠갑타워",
+          "region": "충남",
+          "locationHint": "충남 청양군 정산면",
+          "candidateSourceUrl": "https://www.seoul.co.kr:8888/index.php?keyword=+%ED%95%B4%EB%8F%8B%EC%9D%B4",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-062",
+          "sourceUrls": [
+            "https://cheongyang.go.kr/tour/sub01_01_12.do"
+          ]
+        },
+        {
+          "candidateIndex": 63,
+          "name": "대구근대골목",
+          "region": "대구",
+          "locationHint": "대구 중구",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/daegu-winter-guide",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-063",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/opentour/detail.do?cotId=cd917fa5-b4a2-4dc1-ab97-4add711ff8b2"
+          ]
+        },
+        {
+          "candidateIndex": 64,
+          "name": "스파밸리 엘리바덴",
+          "region": "대구",
+          "locationHint": "대구 달서구",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/daegu-winter-guide",
+          "result": "hold",
+          "reason": "스파밸리와 엘리바덴이 다른 시설이고 상인점 주소·영업 상태가 불일치. 운영 지점 확인 필요.",
+          "sourceUrls": [
+            "https://www.woondoc.com/centerdetail/3074",
+            "https://dongnejido.com/bath/%EB%8C%80%EA%B5%AC/%EB%8B%AC%EC%84%9C%EA%B5%AC/%EC%98%A8%EC%B2%9C-%EC%97%98%EB%A6%AC%EB%B0%94%EB%8D%B4-2424",
+            "https://ticket.interpark.com/partner/Daegubank/Goods/GoodsInfo.asp?GoodsCode=20006472",
+            "https://www.visitdaegu.or.kr/company/10?sca=%EC%9C%A0%EB%A3%8C%C2%B7%EC%B2%B4%ED%97%98%EA%B4%80%EA%B4%91"
+          ]
+        },
+        {
+          "candidateIndex": 65,
+          "name": "팔공산 갓바위",
+          "region": "대구",
+          "locationHint": "대구 동구",
+          "candidateSourceUrl": "https://stay.bread-news.com/daegu-nearby-winter-best10/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-065",
+          "sourceUrls": [
+            "https://www.kctg.or.kr/tour/touristSiteView.do?tourist_cd=TOURIST_ID00010724"
+          ]
+        },
+        {
+          "candidateIndex": 66,
+          "name": "내연산 보경사",
+          "region": "경북",
+          "locationHint": "경북 포항시 북구 송라면",
+          "candidateSourceUrl": "https://www.youtube.com/watch?v=9V0Ep4gl3HU",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 보경사",
+          "placeId": "date-user-20261223-203",
+          "sourceUrls": [
+            "https://pohang.go.kr/dept/contents.do?mid=0602030000"
+          ]
+        },
+        {
+          "candidateIndex": 67,
+          "name": "상대산 관어대 모노레일",
+          "region": "경북",
+          "locationHint": "경북 영덕군 영해면",
+          "candidateSourceUrl": "https://www.youtube.com/watch?v=9V0Ep4gl3HU",
+          "result": "hold",
+          "reason": "모노레일의 실제 운영사 예약 및 현재 운영 공지 확인 필요.",
+          "sourceUrls": [
+            "https://ydstay.kr/trip-info/detail?boardId=info&id=108",
+            "https://www.yd.go.kr/DownLoad/administrative/administrative/finance_notice/2024/08/10.%202023%ED%9A%8C%EA%B3%84%EC%97%B0%EB%8F%84%20%EA%B2%B0%EC%82%B0%EA%B8%B0%EC%A4%80%20%EC%9E%AC%EC%A0%95%EA%B3%B5%EC%8B%9C_%EC%A3%BC%EC%9A%94%ED%88%AC%EC%9E%90%EC%82%AC%EC%97%85%EC%B6%94%EC%A7%84%ED%98%84%ED%99%A9.pdf#page=6",
+            "https://ydstay.kr/taxsullang/spot/detail?id=6"
+          ]
+        },
+        {
+          "candidateIndex": 68,
+          "name": "울진 금강송 에코리움",
+          "region": "경북",
+          "locationHint": "경북 울진군 금강송면",
+          "candidateSourceUrl": "https://www.youtube.com/watch?v=9V0Ep4gl3HU",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-068",
+          "sourceUrls": [
+            "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_ATTRACTION_TU&dataSid=208973&menuCd=DOM_000000202001000000&paging=ok&startPage=1"
+          ]
+        },
+        {
+          "candidateIndex": 69,
+          "name": "경주 골굴사",
+          "region": "경북",
+          "locationHint": "경북 경주시 양북면",
+          "candidateSourceUrl": "https://www.youtube.com/watch?v=9V0Ep4gl3HU",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-069",
+          "sourceUrls": [
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=104360"
+          ]
+        },
+        {
+          "candidateIndex": 70,
+          "name": "산동참생태숲",
+          "region": "경북",
+          "locationHint": "경북 구미시 산동읍",
+          "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-070",
+          "sourceUrls": [
+            "https://www.gumi.go.kr/life/contents.do?mid=0209000000"
+          ]
+        },
+        {
+          "candidateIndex": 71,
+          "name": "구룡포 피어라계단 미디어아트",
+          "region": "경북",
+          "locationHint": "경북 포항시 남구 구룡포읍",
+          "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 구룡포 일본인 가옥거리",
+          "placeId": "date-user-20261228-036",
+          "sourceUrls": [
+            "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=347"
+          ]
+        },
+        {
+          "candidateIndex": 72,
+          "name": "철암산 화석산지",
+          "region": "경북",
+          "locationHint": "경북 포항시 북구",
+          "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인; 포항에서 영덕으로 위치 정정",
+          "placeId": "date-user-20270102-072",
+          "sourceUrls": [
+            "https://www.yd.go.kr/?mod=document&page_id=8844&pageid=33&uid=351537",
+            "https://www.ktriptips.com/kor/tourspot/2614555"
+          ]
+        },
+        {
+          "candidateIndex": 73,
+          "name": "화산서원",
+          "region": "경북",
+          "locationHint": "경북 칠곡군 가산면",
+          "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+          "result": "hold",
+          "reason": "가산면 표기와 석적읍 자료가 불일치하며 공식 관광지 개방 안내 확인 필요.",
+          "sourceUrls": [
+            "https://www.ktriptips.com/kor/tourspot/1959441",
+            "https://festival.ttpk.co.kr/places/1959441",
+            "https://www.foodpick.co.kr/attraction/1959441/%ED%99%94%EC%82%B0%EC%84%9C%EC%9B%90%28%EC%B9%A0%EA%B3%A1%29"
+          ]
+        },
+        {
+          "candidateIndex": 74,
+          "name": "범곡리 지석묘군",
+          "region": "경북",
+          "locationHint": "경북 청도군 청도읍",
+          "candidateSourceUrl": "https://newmong.kr/%ea%b2%bd%eb%b6%81-%ea%b2%a8%ec%9a%b8%ec%97%ac%ed%96%89-%ec%b6%94%ec%b2%94-%ec%bd%94%ec%8a%a4-%ea%b0%80%ec%a1%b1-%ec%b2%b4%ed%97%98%eb%b6%80%ed%84%b0-%ec%95%bc%ea%b0%84-%eb%af%b8%eb%94%94%ec%96%b4/",
+          "result": "hold",
+          "reason": "유적 위치는 확인되지만 일반 방문 가능 여부와 접근 동선 확인 필요.",
+          "sourceUrls": [
+            "https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=2333700990000&ctptUid=13898859733543805757",
+            "https://encykorea.aks.ac.kr/Article/E0056337"
+          ]
+        },
+        {
+          "candidateIndex": 75,
+          "name": "의성조문국박물관",
+          "region": "경북",
+          "locationHint": "경북 의성군 금성면",
+          "candidateSourceUrl": "https://gooddayye.com/uiseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-075",
+          "sourceUrls": [
+            "https://usc.go.kr/jmgmuseum/user/use/map/us.do"
+          ]
+        },
+        {
+          "candidateIndex": 76,
+          "name": "탑리리 오층석탑",
+          "region": "경북",
+          "locationHint": "경북 의성군 금성면",
+          "candidateSourceUrl": "https://gooddayye.com/uiseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-076",
+          "sourceUrls": [
+            "https://www.usc.go.kr/geopark/page.do?mnu_uid=1769"
+          ]
+        },
+        {
+          "candidateIndex": 77,
+          "name": "산운생태공원",
+          "region": "경북",
+          "locationHint": "경북 의성군 금성면",
+          "candidateSourceUrl": "https://gooddayye.com/uiseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-077",
+          "sourceUrls": [
+            "https://www.usc.go.kr/tour/page.do?cmd=2&code_uid=1067&conts_uid=27&mnu_uid=2165&pageNo=1&srchColumn=&srchDay=&srchKwd=&srchMonth=&srchYear="
+          ]
+        },
+        {
+          "candidateIndex": 78,
+          "name": "빙계계곡",
+          "region": "경북",
+          "locationHint": "경북 의성군 춘산면",
+          "candidateSourceUrl": "https://gooddayye.com/uiseong-winter-trip-course/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-078",
+          "sourceUrls": [
+            "https://www.usc.go.kr/tour/page.do?cmd=2&code_uid=1079&conts_uid=25&mnu_uid=2168&pageNo=&srchColumn=&srchDay=&srchKwd=&srchMonth=&srchYear="
+          ]
+        },
+        {
+          "candidateIndex": 79,
+          "name": "고운사",
+          "region": "경북",
+          "locationHint": "경북 의성군 단촌면",
+          "candidateSourceUrl": "https://gooddayye.com/uiseong-winter-trip-course/",
+          "result": "hold",
+          "reason": "산불 피해 복구 진행 중으로 일반 방문 허용 범위 재확인 필요.",
+          "sourceUrls": [
+            "https://www.kbjn.co.kr/news/view.php?idx=39124",
+            "https://www.iij.co.kr/news/articleView.html?idxno=390351",
+            "https://www.usc.go.kr/tour/page.do?code_uid=1067&mnu_uid=2165&pageNo=2",
+            "https://www.usc.go.kr/tour/page.do?cmd=2&code_uid=1135&conts_uid=149&mnu_uid=2369&pageNo=1&srchColumn=&srchDay=&srchKwd=&srchMonth=&srchYear="
+          ]
+        },
+        {
+          "candidateIndex": 80,
+          "name": "영천 보현산천문과학관",
+          "region": "경북",
+          "locationHint": "경북 영천시 화북면",
+          "candidateSourceUrl": "https://stay.bread-news.com/daegu-nearby-winter-best10/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-080",
+          "sourceUrls": [
+            "https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2028179"
+          ]
+        },
+        {
+          "candidateIndex": 81,
+          "name": "부산항대교",
+          "region": "부산",
+          "locationHint": "부산 남구·영도구",
+          "candidateSourceUrl": "https://www.instagram.com/explore/locations/513566542095452",
+          "result": "hold",
+          "reason": "다리 자체는 정차 관광지가 아니므로 안전한 실제 방문 경유지 2곳 이상 검증 필요.",
+          "sourceUrls": [
+            "https://www.bukhangbr.com/company/company_01.php",
+            "https://www.citytourbusan.com/ko/02course/04_viewer.php?bbscode=surroundings&bus_stop_index=7&gallery_click_state=true&idx=202&key=&keyword=&kind=view&p=15&reCategory=",
+            "https://www.citytourbusan.com/ko/02course/02_viewer.php?bbscode=surroundings&bus_stop_index=14&gallery_click_state=true&idx=141&key=&keyword=&kind=view&p=26&reCategory="
+          ]
+        },
+        {
+          "candidateIndex": 82,
+          "name": "흰여울길",
+          "region": "부산",
+          "locationHint": "부산 영도구 영선동",
+          "candidateSourceUrl": "https://www.instagram.com/explore/locations/100899085876643",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 흰여울문화마을",
+          "placeId": "kto:walk-91c9d21b-50cc-4875-a717-c4fff63e3372",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c9d21b-50cc-4875-a717-c4fff63e3372"
+          ]
+        },
+        {
+          "candidateIndex": 83,
+          "name": "함월루",
+          "region": "울산",
+          "locationHint": "울산 중구 성안동",
+          "candidateSourceUrl": "https://www.instagram.com/explore/locations/375477722613456",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-083",
+          "sourceUrls": [
+            "https://www.junggu.ulsan.kr/tour/board/view.ulsan?boardId=ATTRACTION&contentsSid=2165&dataSid=711722&menuCd=DOM_000002203006000000&paging=ok&startPage=1"
+          ]
+        },
+        {
+          "candidateIndex": 84,
+          "name": "문수축구경기장",
+          "region": "울산",
+          "locationHint": "울산 남구",
+          "candidateSourceUrl": "https://www.instagram.com/explore/locations/134329166640094",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: K리그1 2026 파이널라운드 37R 울산 vs 전북",
+          "catalogId": "pro-kleague1-2026-r37-5",
+          "sourceUrls": [
+            "https://www.kleague.com/news_view.do?orderBy=seq&seq=96653&viewOption=album"
+          ]
+        },
+        {
+          "candidateIndex": 85,
+          "name": "울산문화공원",
+          "region": "울산",
+          "locationHint": "울산 남구 달동",
+          "candidateSourceUrl": "https://www.instagram.com/explore/locations/211692658940728",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 2026 자원봉사 나눔:ON 페스타",
+          "catalogId": "ulsan-nanum-on-festa-20261114",
+          "sourceUrls": [
+            "https://www.ulsanculture.kr/webuser/exhibit/%EC%9E%90%EC%9B%90%EB%B4%89%EC%82%AC-%EB%82%98%EB%88%94-ON-%ED%8E%98%EC%8A%A4%ED%83%80-3702?page=1&sch_so_show_kind=4"
+          ]
+        },
+        {
+          "candidateIndex": 86,
+          "name": "울산남구문화센터",
+          "region": "울산",
+          "locationHint": "울산 남구 삼산동",
+          "candidateSourceUrl": "http://www.ng518.kr/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인; 등록명 보정",
+          "placeId": "date-user-20270102-086",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=0c8470e9-a6fa-4cc3-bcb4-b9b174fa03ea"
+          ]
+        },
+        {
+          "candidateIndex": 87,
+          "name": "통영 서호시장",
+          "region": "경남",
+          "locationHint": "경남 통영시 서호동",
+          "candidateSourceUrl": "https://gyeongnampost.com/post/Odd5L7Ks",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-087",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=9141e084-77c8-4ae7-8889-58c2d5ad6d7f"
+          ]
+        },
+        {
+          "candidateIndex": 88,
+          "name": "부곡온천",
+          "region": "경남",
+          "locationHint": "경남 창녕군 부곡면",
+          "candidateSourceUrl": "https://stay.bread-news.com/daegu-nearby-winter-best10/",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인; 등록명 보정",
+          "placeId": "date-user-20270102-088",
+          "sourceUrls": [
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=74231"
+          ]
+        },
+        {
+          "candidateIndex": 89,
+          "name": "양림동 근대역사문화마을",
+          "region": "광주",
+          "locationHint": "광주 남구 양림동",
+          "candidateSourceUrl": "https://jayootrip.com/guides/gwangju-guide",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 양림동 역사문화마을",
+          "placeId": "date-user-20261228-153",
+          "sourceUrls": [
+            "https://tour.gwangju.go.kr/home/tour/mytour/open.cs?act=view&courseId=440"
+          ]
+        },
+        {
+          "candidateIndex": 90,
+          "name": "광주향교",
+          "region": "광주",
+          "locationHint": "광주 남구 구동",
+          "candidateSourceUrl": "https://jayootrip.com/guides/gwangju-guide",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-090",
+          "sourceUrls": [
+            "https://hyanggyo.co.kr/hyanggyo/7"
+          ]
+        },
+        {
+          "candidateIndex": 91,
+          "name": "양동시장",
+          "region": "광주",
+          "locationHint": "광주 서구 양동",
+          "candidateSourceUrl": "https://jayootrip.com/guides/gwangju-guide",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-091",
+          "sourceUrls": [
+            "https://www.gwangju.go.kr/economy/contentsView.do?pageId=economy33"
+          ]
+        },
+        {
+          "candidateIndex": 92,
+          "name": "광주 맥문동숲길",
+          "region": "광주",
+          "locationHint": "광주 북구 문흥동",
+          "candidateSourceUrl": "https://jayootrip.com/guides/gwangju-guide",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-092",
+          "sourceUrls": [
+            "https://tour.gwangju.go.kr/home/tour/info/village/002.cs?act=view&category=002&guNm=&infoId=1048&pageIndex=1&searchCondition=&searchKeyword="
+          ]
+        },
+        {
+          "candidateIndex": 93,
+          "name": "전남도립미술관",
+          "region": "전남",
+          "locationHint": "전남 광양시",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 전남도립미술관",
+          "placeId": "date-user-20261226-157",
+          "sourceUrls": [
+            "https://jma.jeonnam-gwangju.go.kr/www/32"
+          ]
+        },
+        {
+          "candidateIndex": 94,
+          "name": "해남공룡박물관",
+          "region": "전남",
+          "locationHint": "전남 해남군 황산면",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-094",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=0771a896-9f39-4701-8da2-f8e8719c5a61"
+          ]
+        },
+        {
+          "candidateIndex": 95,
+          "name": "백수해안도로",
+          "region": "전남",
+          "locationHint": "전남 영광군 백수읍",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 영광 백수해안도로",
+          "placeId": "drive-yeonggwang-baeksu-coast",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=94beab97-165b-47ed-8b0e-08d517cd86b1"
+          ]
+        },
+        {
+          "candidateIndex": 96,
+          "name": "백리섬섬길",
+          "region": "전남",
+          "locationHint": "전남 여수시·고흥군",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "hold",
+          "reason": "공식 지정 도로 중 일부 구간 연결 공사 중. 실제 연속 주행 가능한 방문지 2곳 이상 검증 필요.",
+          "sourceUrls": [
+            "https://www.yeosu.go.kr/tour/leisure/tour_load",
+            "https://tour.goheung.go.kr/front/M0000072/region/view.do?tourId=TO000130",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ac55f6a2-d44c-4956-85dc-3df0009f0888",
+            "https://m.yeosu.go.kr/tour/leisure/tour_load/baekri_island_trail"
+          ]
+        },
+        {
+          "candidateIndex": 97,
+          "name": "팔영산자연휴양림",
+          "region": "전남",
+          "locationHint": "전남 고흥군 영남면",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-097",
+          "sourceUrls": [
+            "https://paryeongsan.foresttrip.go.kr/"
+          ]
+        },
+        {
+          "candidateIndex": 98,
+          "name": "진도 세방낙조",
+          "region": "전남",
+          "locationHint": "전남 진도군 지산면",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-098",
+          "sourceUrls": [
+            "https://www.jindo.go.kr/tour/tour/info/nature/002.cs?act=view&category=002&infoId=14&m=&pageIndex=1&searchCondition=&searchKeyword="
+          ]
+        },
+        {
+          "candidateIndex": 99,
+          "name": "돌머리해변",
+          "region": "전남",
+          "locationHint": "전남 함평군 함평읍",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?infoReturn=&displayHeader=&seq=1957892&menuId=jeonnam0202000000&searchType=&searchText=&pageIndex=242",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-099",
+          "sourceUrls": [
+            "https://jnbeach.jeonnam.go.kr/templet/templetView.do?menuCd=jnbeach001002&templetId=PGM_TEMPLET_00000176"
+          ]
+        },
+        {
+          "candidateIndex": 100,
+          "name": "세량제",
+          "region": "전남",
+          "locationHint": "전남 화순군 화순읍",
+          "candidateSourceUrl": "https://www.jeonnam.go.kr/M7116/boardView.do?menuId=jeonnam0202000000&seq=1960450",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-100",
+          "sourceUrls": [
+            "https://jnfilm.or.kr/web_jnfilm/jn_ldbview.php?clmsuid=1984"
+          ]
+        },
+        {
+          "candidateIndex": 101,
+          "name": "운주사",
+          "region": "전남",
+          "locationHint": "전남 화순군 도암면",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/gwangju-winter-trips",
+          "result": "excluded",
+          "reason": "기존 축제·행사 또는 동일 행사장: 2026 화순운주문화축제",
+          "catalogId": "hwasun-unju-culture-2026",
+          "sourceUrls": [
+            "https://wellness.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=e3f7bb99-e2f7-4f02-89ed-7d87f74559b0"
+          ]
+        },
+        {
+          "candidateIndex": 102,
+          "name": "셜록홈즈 전주점",
+          "region": "전북",
+          "locationHint": "전북 전주시 완산구 효자동",
+          "candidateSourceUrl": "http://sherlock-holmes.co.kr/",
+          "result": "hold",
+          "reason": "전주 신시가지점과 객사점이 혼재. 첨부의 정확한 지점에 대한 운영자 안내 확인 필요.",
+          "sourceUrls": [
+            "https://www.sherlock-holmes.co.kr/",
+            "https://www.sherlock-holmes.co.kr/reservation/index.php?bno=86&s_no=&s_sido=&sido=12",
+            "https://www.sherlock-holmes.co.kr/branch/",
+            "https://rockpin.ai/ko-kr/%EC%99%84%EC%82%B0/%EC%95%A1%ED%8B%B0%EB%B9%84%ED%8B%B0/%EC%85%9C%EB%A1%9D%ED%99%88%EC%A6%88%EC%A0%84%EC%A3%BC%EC%A0%90"
+          ]
+        },
+        {
+          "candidateIndex": 103,
+          "name": "남부시장",
+          "region": "전북",
+          "locationHint": "전북 전주시 완산구 전동",
+          "candidateSourceUrl": "https://brunch.co.kr/@yowon009/68",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-103",
+          "sourceUrls": [
+            "https://access.visitkorea.or.kr/opentour/detail.do?cotId=90cd3499-2557-4a20-90c5-97c74915e6de"
+          ]
+        },
+        {
+          "candidateIndex": 104,
+          "name": "1100고지 습지",
+          "region": "제주",
+          "locationHint": "제주 서귀포시",
+          "candidateSourceUrl": "https://jejupin.com/guides/jeju-1100-hallasan-winter-guide.html",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 1100고지",
+          "placeId": "date-user-20261218-036",
+          "sourceUrls": [
+            "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021772&menuId=DOM_000001718002000000"
+          ]
+        },
+        {
+          "candidateIndex": 105,
+          "name": "윗세오름",
+          "region": "제주",
+          "locationHint": "제주 서귀포시 영실",
+          "candidateSourceUrl": "https://jejupin.com/guides/jeju-1100-hallasan-winter-guide.html",
+          "result": "new",
+          "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
+          "placeId": "date-user-20270102-105",
+          "sourceUrls": [
+            "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018435&menuId=DOM_000001718000000000",
+            "https://visithalla.jeju.go.kr/contents/contents.do?id=49&language=koKR"
+          ]
+        },
+        {
+          "candidateIndex": 106,
+          "name": "고상돈공원",
+          "region": "제주",
+          "locationHint": "제주 서귀포시 1100고지",
+          "candidateSourceUrl": "https://jejupin.com/guides/jeju-1100-hallasan-winter-guide.html",
+          "result": "existing",
+          "reason": "동일 장소 또는 기존 코스 경유지: 1100고지",
+          "placeId": "date-user-20261218-036",
+          "sourceUrls": [
+            "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021772&menuId=DOM_000001718002000000"
+          ]
         }
       ]
     }
