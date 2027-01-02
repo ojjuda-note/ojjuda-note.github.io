@@ -51,7 +51,7 @@ test('Retired rooftop RPC denies both browser roles without deleting existing ro
   const privilege=async role=>(await db.query("select has_function_privilege($1,$2,'EXECUTE') as allowed",[role,signature])).rows[0].allowed;
   assert.equal(await privilege('anon'),true);
   assert.equal(await privilege('authenticated'),true);
-  const retirement=fs.readFileSync(path.resolve(__dirname,'../supabase/migrations/20270102043000_retire_agit2_rpc.sql'),'utf8');
+  const retirement=fs.readFileSync(path.resolve(__dirname,'../supabase/migrations/20270102043552_retire_agit2_rpc.sql'),'utf8');
   await db.exec(retirement);
   assert.equal(await privilege('anon'),false);
   assert.equal(await privilege('authenticated'),false);
