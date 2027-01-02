@@ -137,6 +137,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   for (const input of ['일상 산책 19금','  #일상   #산책, ##19금  ','일상\t산책\n19금','일상\u00a0산책\u300019금']) {
     assert.deepEqual(parsed(input),['일상','산책','19금']);
   }
+  assert.equal(parsed('a b c d'),null);
   assert.equal(parsed('a b c d e f'),null);
   assert.equal(parsed('일상 일상'),null);
   assert.equal(parsed('a'.repeat(202)),null);

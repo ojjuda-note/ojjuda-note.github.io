@@ -50,7 +50,8 @@ test('Pending and empty screens keep distinct states and real next actions',()=>
   assert.match(read('features/pajang/member-v3.css'),/#matches \.notice\[role="status"\]/);
   assert.match(read('admin/service-workspace-common.mjs'),/일부 통계를 확인하지 못했어요[\s\S]*?button\('다시 확인',refresh\)/);
   const camera=read('focus/index.html');
-  assert.match(camera,/설치까지 세 단계/);
+  assert.match(camera,/비공개 테스트 설치/);
+  assert.match(camera,/<ol><li>[\s\S]*?<li>[\s\S]*?<li>/);
   assert.match(camera,/https:\/\/play\.google\.com\/apps\/testing\/kr\.framenote\.camera\.studio/);
   assert.doesNotMatch(camera,/location\.replace|http-equiv="refresh"/);
 });

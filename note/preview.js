@@ -637,7 +637,7 @@ async function showMemberInfo(afterSave = null) {
   }
 }
 // 자동 태그: 본문에 나온 낱말만 고르고, 직접 쓴 태그와 지운 태그를 우선한다.
-const MAX_CARD_TAGS = 5;
+const MAX_CARD_TAGS = 3;
 let originalEditTags = [], composingCardTags = false, tagEditRevision = 0;
 const MAX_TAG_TEXT = 4096;
 let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
@@ -3606,7 +3606,7 @@ function updateComposer() {
   } else if (!canWrite()) composeMessage.textContent = writingMessage();
   else if (maskedTextLength(text.value) > 200) composeMessage.textContent = '글은 200자 이내로 작성해 주세요';
   else if (kind === 'event' && !validEventBody(text.value)) composeMessage.textContent = '이벤트 내용을 입력해 주세요.';
-  else if (!values) composeMessage.textContent = previewTags.length > MAX_CARD_TAGS ? '태그는 최대 5개까지 달 수 있어요.' : '태그의 길이와 중복을 확인해 주세요';
+  else if (!values) composeMessage.textContent = previewTags.length > MAX_CARD_TAGS ? '태그는 최대 3개까지 달 수 있어요.' : '태그의 길이와 중복을 확인해 주세요';
   else if (kind === 'comment' && replyAnchorChanged) composeMessage.textContent = REPLY_CHANGED;
   else if (kind === 'comment' && replyDueChecking) composeMessage.textContent = '상위 카드 공개 종료일 확인 중';
   else if (kind === 'event' && !editingId && !validEventPosition()) composeMessage.textContent = '지도에서 이벤트 중심을 정해 주세요.';
@@ -5116,7 +5116,7 @@ installComposerSheet();
 async function loadComposerSheet(run) {
   try {
     await Promise.all([parkToolStyle('park-composer-tools-style'),
-      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261229-keyboard1')]);
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20270102-evening2')]);
     // The basic form is usable while loading. Leave an open panel or focused
     // setting in place if the user has already started interacting with it.
     if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;

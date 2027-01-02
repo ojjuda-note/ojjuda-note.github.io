@@ -460,3 +460,5 @@ dialog input[type=file]{display:none}
 .core-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.additional-metrics{margin-block:var(--gap);grid-template-columns:minmax(0,1fr)}
 
 .core-record-actions{display:flex;flex-wrap:wrap;gap:8px}.core-record-actions button{flex:1;min-width:0;white-space:normal}
+
+.core-record-actions .core-record-primary{flex:1 0 100%;min-height:50px;justify-content:center;font-weight:700;font-size:1rem;gap:8px}.core-record-actions .secondary{min-height:44px}

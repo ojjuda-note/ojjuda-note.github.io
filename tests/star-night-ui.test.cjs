@@ -132,3 +132,26 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   await page.goBack();
   await page.locator('[data-section=stories][aria-current=page]').waitFor();
 });
+
+test('the verdict and daytime explanation reserve space before the map menus at every width',async t=>{
+  const root=path.resolve(__dirname,'..','star');
+  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  await page.route('**/*',r=>r.abort());
+  await page.setContent(html.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,''));
+  for(const file of ['style.css','orbit.css','location-access.css','night.css','modes.css'])await page.addStyleTag({path:path.join(root,file)});
+  for(const [width,height] of [[320,568],[390,844],[681,468],[1024,768]]) {
+    await page.setViewportSize({width,height});
+    for(const daytime of [false,true]){
+      const result=await page.evaluate(daytime=>{
+        document.querySelector('#nightVerdict').textContent='오늘 밤 관측하기 어려워요 · 구름이 많은 하늘이에요';
+        document.querySelector('#dayPreview').hidden=!daytime;
+        const box=s=>document.querySelector(s).getBoundingClientRect();
+        return {verdict:box(daytime?'#dayPreview':'#nightVerdict').bottom,menu:box('.explore-nav').top,menuBottom:box('.explore-nav').bottom,mode:box('.map-mode-stack').top,right:box('.explore-nav').right};
+      },daytime);
+      assert.ok(result.verdict<=result.menu&&result.menuBottom<=result.mode&&result.right<=width,JSON.stringify({width,height,daytime,result}));
+    }
+  }
+});

@@ -56,3 +56,12 @@
 #map-screen .map-mode-stack{display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);z-index:8;pointer-events:none}
 #map-screen .map-mode-stack .mode-switch{position:static;transform:none;pointer-events:auto}
 .sky-app.quiet .map-mode-stack,:root:fullscreen #map-screen .map-mode-stack{display:none}
+
+/* Let the verdict, optional day preview and menus reserve their own height. */
+#view .sky-top-stack{position:absolute;inset:0 0 auto;display:flex;flex-direction:column;gap:5px;z-index:8;pointer-events:none}
+#view .sky-top-stack .sky-head{position:relative;inset:auto;padding-bottom:4px}
+#view .sky-top-stack .sky-brand{min-width:0;align-items:flex-start}
+#view .sky-top-stack .sky-brand>div{min-width:0}
+#view .sky-top-stack .explore-nav{position:relative;inset:auto;align-self:flex-start;margin-inline:max(4px,env(safe-area-inset-left));max-width:calc(100% - 8px);pointer-events:auto}
+#map-screen #view .sky-top-stack .map-mode-stack{position:relative;inset:auto;transform:none;align-self:center}
+@media(max-height:490px){#view .sky-top-stack{gap:3px}}

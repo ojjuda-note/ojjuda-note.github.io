@@ -189,7 +189,7 @@
     link(apps, 'app-pajang', '오쭈다 소개팅', '/pajang/');
     link(apps, 'app-star', '오쭈다 별밤', '/star/');
     link(apps, 'app-lifetime', '오쭈다 건강노트', '/lifetime/');
-    link(apps, 'app-focus', '오쭈다 카메라(Android · 테스터 전용)', 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
+    link(apps, 'app-focus', '오쭈다 카메라(Android · 테스터 전용)', '/focus/');
     const directory = document.createElement('ojjuda-directory');
     directory.setAttribute('current', 'park');
     directory.addEventListener('click', leaveForApp);

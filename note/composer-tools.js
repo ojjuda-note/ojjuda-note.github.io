@@ -116,7 +116,7 @@
     let tagEntry = find('.compose-tag-entry');
     if (!tagEntry) {
       tagEntry = make('label', 'compose-tag-entry');
-      tagEntry.append(make('span', 'field-label', '키워드 · 최대 5개'));
+      tagEntry.append(make('span', 'field-label', '키워드 · 최대 3개'));
       const tags = move('#compose-tags', tagEntry);
       if (tags) tags.placeholder = '#키워드 입력 또는 수정';
       body.prepend(tagEntry);

@@ -31,7 +31,7 @@ test('Park menus use 18px and app release is synchronized',()=>{
  const {version}=JSON.parse(read('park/version.json'));
  assert.ok(read('park/index.html').includes('name="ojjuda-app-version" content="'+version+'"'));
  assert.ok(read('world.html').includes("park:{name:'오쭈다 마음',version:'"+version+"'"));
- assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20270102-evening1/);
+ assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20270102-evening2/);
 });
 
 test('decorative ink gets a native reading copy; delicate fonts have a contrast floor',()=>{
@@ -67,4 +67,19 @@ test('brush cards keep short messages and display long messages in the native re
  assert.equal(rule(saved,'첫 줄\n둘째 줄\n세 번째').font,'default');
  assert.equal(saved.font,'calligraphy');
  assert.equal(rule({font:'serif'},'가'.repeat(100)).font,'serif');
+});
+
+test('the keyword label and the actual new-card limit agree, without rewriting stored legacy tags',()=>{
+ assert.match(read('park/index.html'),/키워드 · 최대 3개/);
+ assert.match(read('note/composer-tools.js'),/키워드 · 최대 3개/);
+ const ctx={tags:{value:''},editingId:null,originalEditTags:[],maskedTextLength:s=>[...s].length};
+ const init=source.slice(source.indexOf('const MAX_CARD_TAGS'),source.indexOf('let wordTagger,'));
+ const tagList=source.match(/^const tagList = [^\n]+;/m)[0];
+ const parsed=source.slice(source.indexOf('function parsedTags('),source.indexOf('function validEventBody('));
+ vm.createContext(ctx);vm.runInContext(init+'\n'+tagList+'\n'+parsed,ctx);
+ assert.equal(vm.runInContext("parsedTags('a b c d')",ctx),null);
+ assert.equal(vm.runInContext("parsedTags('a b c').length",ctx),3);
+ ctx.editingId='old';vm.runInContext("originalEditTags=['a','b','c','d','e']",ctx);
+ assert.equal(vm.runInContext("parsedTags('a b c d e').length",ctx),5);
+ assert.equal(vm.runInContext("parsedTags('a b c d f')",ctx),null);
 });

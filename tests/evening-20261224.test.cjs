@@ -64,3 +64,17 @@ test('regional weather shares a single fixed default and never presents it as GP
  assert.equal(a.temp,4);assert.equal(b.label,'흐림');assert.equal(count,1);
  assert.equal((await m.currentWeather()).temp,4);assert.equal(count,1);
 });
+
+test('closed camera testing does not send unregistered users to a public-store dead end',()=>{
+ const files=['shared/brand/app-directory.js','park/integration.js','features/pajang/src/app/account-settings.tsx','features/lifetime/health/dashboard-ui.mjs','star/index.html','download.html'];
+ for(const f of files){
+  const source=read(f);
+  assert.ok(source.includes('/focus/'),f);
+  assert.ok(!source.includes('store/apps/details?id=kr.framenote.camera.studio'),f);
+ }
+ const landing=read('focus/index.html');
+ assert.match(landing,/비공개 테스트 설치/);
+ assert.match(landing,/https:\/\/play\.google\.com\/apps\/testing\/kr\.framenote\.camera\.studio/);
+ assert.ok(landing.includes('/tester/?from=focus'));
+ assert.ok(!landing.includes('store/apps/details?id=kr.framenote.camera.studio'));
+});

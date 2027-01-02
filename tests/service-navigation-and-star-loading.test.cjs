@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko',star:'/star/',lifetime:'/lifetime/'};
+const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'/focus/',star:'/star/',lifetime:'/lifetime/'};
 
 async function newPage(t){
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
@@ -56,7 +56,7 @@ test('Star displays first-load progress, then a persistent retry after a failed 
   });
   await page.goto('https://fixture.test/star/',{waitUntil:'commit'});
   await page.locator('#skyLoadMessage').waitFor({state:'visible'});
-  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오는 중/);
+  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오는 중|불러오고 있어요/);
   assert.ok(await page.locator('#skyLoadRetry').isHidden());
   release();
   await page.locator('#skyLoad').waitFor({state:'hidden'});
