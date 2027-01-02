@@ -1594,7 +1594,7 @@ function tableContact(shot,type,v,e,planned,through){
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
  // A slower break spreads the selected hits over several solver ticks.
  // Keep the physical intervals in addition to the mixer's attack spacing.
- // Without a cue clock, group only contacts already crossed by this draw.
+ // Without a cue clock, start only after the first visible contact.
  if(type==='hit'&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null&&
     (world||!mission&&(base.rule===8||base.rule===9))){
   if(breakVoices.delete(e))return true;
@@ -1612,13 +1612,19 @@ function tableContact(shot,type,v,e,planned,through){
     if(audibleHit(events,hit))group.push(hit);
     if(group.length===8)break
    }
-   if(group.length===8&&(!late||group[7].t<=through/60)){
+   if(group.length===8){
+    // A refresh can split the rack a millisecond after its first hit.
+    // Reserve a short tail on the same clock. Leave slower spreads on
+    // the cursor, and never reserve a future hit without a free voice.
+    const tick=(world?1/600:1)*(shot.replay&&(planned!=null||late) ? .06/replayRate(shot) : 1);
+    if(late&&group[7].t>through/60&&(
+       shot.paused!=null||through+1e-9<e.t*60||(group[7].t-through/60)*tick>.012||
+       !contacts.admits('hit',7)))return sound(type,v,at,e,events);
     // A camera slowdown can begin between the first and last contact.
     const end=world?group[7].s/10:group[7].t*60;
     if((planned!=null||late)&&shot.scene?.rate&&showDirector(shot)&&
        cameraTime(end,shot.scene,!!shot.replay,true)!==end)
      return late?sound(type,v,at,e,events):false;
-    const tick=(world?1/600:1)*(shot.replay&&(planned!=null||late) ? .06/replayRate(shot) : 1);
     const batch=[],offsets=[0];
     const accepted=sound(type,v,at,e,events,batch);
     if(!batch.length)return accepted;

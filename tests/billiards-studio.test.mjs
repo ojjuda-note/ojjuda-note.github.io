@@ -981,11 +981,11 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   assert.equal(u.breakVoices.size,0);
   voices.stop()
  }
- // Miss the entire lookahead window. Only a fully crossed local break
- // may share one clock, even if each source costs a millisecond to start.
+ // Miss the entire lookahead window. A fully crossed local break
+ // shares one clock even if each source costs a millisecond to start.
  for(const rule of [8,9])for(const mode of ['live','replay','partial','observer','online','old','mission','camera','reset']){
   const base=rack(rule);base.bankV=mode==='old'?1:2;
-  const shot={...shoot(base,0,.55),base,event:0,replay:mode==='replay'};
+  const shot={...shoot(base,0,mode==='partial' ? .20 : .55),base,event:0,replay:mode==='replay'};
   const group=shot.events.filter(e=>e.type==='hit'&&audibleHit(shot.events,e)).slice(0,8);
   assert.equal(group.length,8);
   const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,mode==='mission');
@@ -1006,6 +1006,37 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
    }
    if(mode==='reset'){u.silence();assert(u.calls.every(c=>c.stop))}
   }else assert.equal(u.calls[0].t,1,mode);
+  voices.stop()
+ }
+ // Simulate a draw between the cue contact and the next solver tick.
+ for(const rule of [8,9])for(const replay of [false,true])for(const mode of ['split','stop','slow','held','busy','camera']){
+  const base=rack(rule);base.bankV=2;
+  const shot={...shoot(base,0,mode==='slow' ? .20 : .55),base,event:0,replay};
+  const group=shot.events.filter(e=>e.type==='hit'&&audibleHit(shot.events,e)).slice(0,8);
+  assert.equal(group.length,8);
+  const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,false);
+  if(mode==='held')shot.paused=0;
+  if(mode==='busy')voices.track({stop(){}},()=>{});
+  if(mode==='camera')shot.scene={from:group[0].t*60,rate:.4,offset:2};
+  const end=group[0].t*60+1e-7;
+  if(replay)u.cross(shot,group[0],end);
+  else u.liveContacts(shot,end);
+  if(mode!=='split'&&mode!=='stop'){
+   assert.equal(u.calls.length,1,mode);assert.equal(u.breakVoices.size,0);
+   voices.stop();continue
+  }
+  assert.equal(u.breakVoices.size,7);assert.equal(u.calls.length,8);
+  if(mode==='stop'){
+   u.silence();assert.equal(u.breakVoices.size,0);assert(u.calls.every(c=>c.stop));continue
+  }
+  u.audio.currentTime+=.017;
+  if(replay)for(const e of group.slice(1))u.cross(shot,e,group[7].t*60+1e-7);
+  else u.liveContacts(shot,group[7].t*60+1e-7);
+  assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);
+  for(const [i,hit] of group.entries()){
+   const offset=[0,72,144,216,288,384,480,576][i]/48000;
+   assert.ok(Math.abs(u.calls[i].t-u.calls[0].t-(hit.t-group[0].t)*(replay?2:1)-offset)<1e-9)
+  }
   voices.stop()
  }
  // A frame can jump from 65 ms before the first collision to 20 ms after it.
