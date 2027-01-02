@@ -102,7 +102,7 @@ test('fractional drags switch the pull sample with the visible band and never ro
  const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const pick=variations(()=>.3);
  const take=Function('pick','powerPercent',`
-  const audio={},library={get:(_,id)=>id};
+  const audio={},library={get:(_,id)=>id,choose:(draw,kind,p)=>draw(kind,p)};
   ${club.slice(club.indexOf('const takePull='),club.indexOf('const rolling='))}
   return takePull
  `)(pick,powerPercent);

@@ -16,7 +16,7 @@ import {cameraTime} from './broadcast.mjs?v=4';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=31';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=37';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d69';
@@ -266,7 +266,7 @@ function prepareSound(){
  if(!enabled||document.hidden)return;
  for(const name of ['strike','surface','texture'])library.warm(name)
 }
-const takePull=(fallback,p)=>library.get(audio,pick('pull',powerPercent(p)/100))??bufferFor(fallback);
+const takePull=(fallback,p)=>library.get(audio,library.choose(pick,'pull',powerPercent(p)/100))??bufferFor(fallback);
 const rolling=[null,null];
 let rollBus,lastRoll=-1,burstAt=-1,burst=0;
 const hits={cue:0,hit:0,rail:0,pot:0,land:0,reject:0,jump:0};
@@ -442,7 +442,7 @@ let crowdSound=false;
 const crowdPlayer=crowdVoice(),birdPlayer=crowdVoice();
 function reactionSound(name,pan){
  if(!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!output)return;
- const buffer=library.get(audio,pick(name));if(!buffer)return;
+ const buffer=library.get(audio,library.choose(pick,name));if(!buffer)return;
  try{
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=buffer;gain.gain.value=name==='crow'?.108:.12;
@@ -471,7 +471,7 @@ function loadCrowd(){
 function cheer(name,intensity=.45){
  if(!crowdSound||!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!output)return;
  try{
-  const buffer=library.get(audio,pick(name,intensity));
+  const buffer=library.get(audio,library.choose(pick,name,intensity));
   if(!buffer)return;
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=buffer;gain.gain.value=(name==='sigh'?.075:.105)*(.72+.36*intensity);

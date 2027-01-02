@@ -51,7 +51,7 @@ export function variations(random=Math.random){
   while(group<boundaries.length&&energy+1e-8>=boundaries[group])group++;
   const key=kind+'/'+group,n=count/(1+boundaries.length);
   let bag=bags.get(key);
-  if(!bag){bag={values:[],last:-1};bags.set(key,bag)}
+  if(!bag){bag={values:[],recent:[]};bags.set(key,bag)}
   if(!bag.values.length){
    const a=bag.values;
    for(let i=0;i<n;i++)a.push(n*group+i);
@@ -59,10 +59,17 @@ export function variations(random=Math.random){
     const j=Math.floor(random()*(i+1));
     [a[i],a[j]]=[a[j],a[i]]
    }
-   if(a.at(-1)===bag.last&&n>1)[a[0],a[n-1]]=[a[n-1],a[0]]
   }
-  bag.last=bag.values.pop();
-  return kind+':'+bag.last
+  // Carry half a band across the shuffle boundary. Within the current
+  // cycle each take is already unique, so a fresh one is always available.
+  const {values,recent}=bag;
+  let i=values.length-1;
+  while(i>0&&recent.includes(values[i]))i--;
+  const take=values[i];
+  values[i]=values.at(-1);values.pop();
+  recent.push(take);
+  if(recent.length>Math.floor(n/2))recent.shift();
+  return kind+':'+take
  }
 }
 

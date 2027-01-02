@@ -54,6 +54,47 @@ test('five cue and eight ball takes per intensity, exhaustion before reuse',()=>
   }
  }
 });
+test('reshuffling preserves half a band of separation across live shots and replay',()=>{
+ let seed=293435;
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(const rng of [random,()=>0,()=>.99999]){
+  const pick=variations(rng),remember=shotSounds();
+  for(const [kind,n] of [['cue',5],['hit',8],['rail',6],['pot',4],['roll',4],['chalk',5],['slip',5],
+    ['applause',4],['sigh',6],['surprise',6],['crow',4],['pull',2],['reject',3]]){
+   const recent=[];
+   for(let cycle=0;cycle<40;cycle++){
+    const seen=new Set();
+    for(let i=0;i<n;i++){
+     const event={},take=remember(event,kind,()=>pick(kind,.8));
+     assert.equal(remember(event,kind,()=>assert.fail('replay drew again')),take);
+     assert(!recent.includes(take),kind+' repeated '+take+' too early');
+     recent.push(take);if(recent.length>Math.floor(n/2))recent.shift();
+     seen.add(take)
+    }
+    assert.equal(seen.size,n,kind)
+   }
+  }
+ }
+});
+
+test('missing texture, crowd and comic reels spend no unheard takes',async()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const lib=soundLibrary(async url=>({ok:true,arrayBuffer:async()=>bytes(url.pathname.split('/').pop().slice(0,-4))}));
+ const calls=[],audio={state:'running',createBuffer:(_,size)=>({getChannelData:()=>new Float32Array(size)}),
+  createBufferSource:()=>({}),createGain:()=>({gain:{}})};
+ const play=Function('library','pick','audio',`
+  const enabled=true,arcade=true,crowdSound=true,reducedFX=null,document={},output={};
+  const birdPlayer={play(){}},crowdPlayer=birdPlayer,powerPercent=p=>p*100,bufferFor=k=>k;
+  ${src.slice(src.indexOf('const takePull='),src.indexOf('const rolling='))}
+  ${src.slice(src.indexOf('function reactionSound('),src.indexOf('const crowdToggle='))}
+  ${src.slice(src.indexOf('function cheer('),src.indexOf('const listen='))}
+  return ()=>{cheer('sigh');reactionSound('crow',.2);return takePull('pull0',.2)}
+ `)(lib,(name,p)=>{calls.push(name);return name+':0'},audio);
+ assert.equal(play(),'pull0');assert.deepEqual(calls,[]);
+ await Promise.all(['texture','stands','comic'].map(lib.warm));
+ assert.notEqual(play(),'pull0');assert.deepEqual(calls,['sigh','crow','pull'])
+});
+
 test('150 independent core takes, plus four returns outside the target',()=>{
  const take=variations(()=>.421),unique=new Set();
  for(const reel of Object.values(reels))for(const [kind,n] of reel.rows){
