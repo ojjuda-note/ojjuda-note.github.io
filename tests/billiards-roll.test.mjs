@@ -3,6 +3,35 @@ import {tapeRoll} from '../games/billiards/tape-roll.mjs';
 const R=1.12;
 import {readFileSync} from 'node:fs';
 import {contactPoint} from '../games/billiards/flair.mjs';
+test('carom roll and cloth speed follow each solver step through the rail on either turn',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const table={audioPan:()=>0};
+ for(const [mode,slot,deg] of [['carom4',0,186],['carom4',1,75],['carom3',0,180],['carom3',1,351]]){
+  const s=nn(mode,10),a=deg*Math.PI/180,p=.9+.01*(deg%11);
+  s.turn=slot?'p2':'p1';
+  const round=x=>Math.round(x*1e6)/1e6;
+  const shot={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p)};
+  const {events,frames:f}=ta(s,shot),i=Math.ceil(events[0].s/10),start=f[i],path=start.railPath;
+  check(events[0].t==='cush'&&path);
+  const j=slot*3,at=t=>tapeRoll(f,slot,t,true,1.1);
+  // Replay a reference tape with each physical tick as a separate frame.
+  const dense=f.slice(0,i+1).map(row=>[row[j],row[j+1],1]);
+  for(let n=0;n<10;n++){
+   const k=(n*s.balls.length+slot)*2;
+   dense.push([path[k],path[k+1],1])
+  }
+  for(const n of [9,4,0,7,1,3,6,2,5,8,4]){
+   const [x,z]=dense[i+n],next=dense[i+n+1],phase=(n+.5)/10;
+   const v=Math.hypot(next[0]-x,next[1]-z)*60;
+   near(at(i+phase),tapeRoll(dense,0,i+n+.5,true,1.1));
+   const mix=rollMix(start,f[i+1],true,slot,table,i,phase)[0];
+   near([mix?.speed||0],[v<1.2?0:v])
+  }
+  near(at(i+1),tapeRoll(dense,0,i+10,true,1.1));
+  check(!ta(s,shot,true,true).frames.some(row=>row.railPath))
+ }
+});
 test('flat rebounds reach the rubber and retain rolling speed on both sides of the impact',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();

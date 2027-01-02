@@ -1,4 +1,4 @@
-import {rollPath} from './tape-roll.mjs?v=5';
+import {rollPath} from './tape-roll.mjs?v=6';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -321,6 +321,16 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
   const start=!world&&slot&&firstHit?.paths?.[j/3]?.[0];
   if(start&&frameIndex+phase<start.t)continue;
   let v=approach?firstHit.speed:Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  // The local carom renderer samples the ten solver steps in a rail
+  // interval. A chord across the whole frame can mute a fast reversal.
+  if(world&&a.railPath){
+   const path=a.railPath,stride=a.length/3*2;
+   const step=Math.min(9,Math.max(0,Math.floor(phase*10)));
+   const idx=step*stride+j/3*2;
+   const dx=path[idx]-(step?path[idx-stride]:a[j]);
+   const dz=path[idx+1]-(step?path[idx+1-stride]:a[j+1]);
+   v=Math.hypot(dx,dz)*60
+  }
   if(!world&&!approach&&Number.isFinite(frameIndex)){
    const path=rollPath(a,b,j,frameIndex,firstHit,bank);
    if(path){

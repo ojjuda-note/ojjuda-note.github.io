@@ -22,7 +22,7 @@ export function previewPaint(){
 }
 // The visible centres can turn or start between saved 60 Hz poses.
 // Reuse those local contact samples for both the paint and cloth sound.
-// Ordinary intervals (and all host/online tapes) keep the fast chord.
+// Ordinary intervals and online tapes keep the fast chord.
 export function rollPath(a,b,j,k,first,bank){
  const slot=j/3,knots=first?.paths?.[slot];
  const rack=knots?.length&&k<=knots.at(-1).t;
@@ -45,6 +45,19 @@ export function rollPath(a,b,j,k,first,bank){
 function interval(q,frames,j,world,radius,spin,k,fraction=1){
  const a=frames[k],b=frames[k+1];
  if(!b||fraction<=0)return q;
+ // In local carom the cloth position bends inside a rail frame.
+ // Integrate the same ten steps in order. One tick is .1 frame and
+ // the solver stores ten coordinates per table unit.
+ if(world&&a.railPath&&a[j+2]&&b[j+2]){
+  const path=a.railPath,stride=a.length/3*2;
+  let x=a[j],z=a[j+1];
+  for(let n=0;n<10&&n<fraction*10;n++){
+   const idx=n*stride+j/3*2,px=path[idx],pz=path[idx+1];
+   q=turn(q,(px-x)*.1,(pz-z)*.1,radius,spin,k+n/10,Math.min(.1,fraction-n/10),.1);
+   x=px;z=pz
+  }
+  return q
+ }
  if(world||a[j+2]||b[j+2])return segment(q,a,b,j,world,radius,spin,k,fraction);
  const start=j&&frames.firstHit?.paths?.[j/3]?.[0];
  if(start&&k+fraction<=start.t)return q;
