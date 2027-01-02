@@ -116,7 +116,8 @@
 "1798691870":["daejeon-seogu-gubongsan-sunrise-2027","daejeon-yuseong-bodeokbong-sunrise-2027"],
 "1798717360":["andong-amsan-ice-festival-2027","changwon-jinhae-gunhangje-65-2027","gangjin-celadon-festival-55-2027"],
 "1798803741":["jeju-tamna-ipchungut-2027","busan-oryundae-daljip-2027","yeongdeok-crab-festival-30-2027"],
-"1798833765":["daejeon-observatory-paul-yun-lecture-20270108","daejeon-observatory-poetry-music-442-20270105","daejeon-observatory-star-concert-1536-20270102","danyang-winter-play-festival-2-2027","goyang-comicworld-341-2027","uiwang-wangsong-winter-festival-9-2027","wanju-dried-persimmon-festival-12-2027","wrestling-hampyeong-national-selection-2027"]}/* registrations */;
+"1798833765":["daejeon-observatory-paul-yun-lecture-20270108","daejeon-observatory-poetry-music-442-20270105","daejeon-observatory-star-concert-1536-20270102","danyang-winter-play-festival-2-2027","goyang-comicworld-341-2027","uiwang-wangsong-winter-festival-9-2027","wanju-dried-persimmon-festival-12-2027","wrestling-hampyeong-national-selection-2027"],
+"1798890004":["chuncheon-winter-wonder-nami-island-202627","yangju-snowflower-festival-14-2027"]}/* registrations */;
   const times = new Map();
   for (const [seconds, ids] of Object.entries(groups)) {
     for (const id of ids) times.set(id, Number(seconds) * 1000);
