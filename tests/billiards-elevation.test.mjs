@@ -112,3 +112,43 @@ test('takeoff sound follows the first rise across both tape rates and stops at o
  assert.equal(jumpStrength(tape([0,1,3]),43),43);
  assert.equal(jumpStrength(undefined,155),0)
 });
+
+test('local landing marks and sound follow the rendered cue through a rail on either side of touchdown',async()=>{
+ const {contactPoint:impactPoint,timeline:shotTimeline,tableEffects}=await import('../games/billiards/flair.mjs');
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const {frame,cueTrack}=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return {frame,cueTrack}')();
+ const {timeline,contactPoint}=tableEffects(cueTrack);
+ for(const [mode,k] of [[8,49],[9,84],['mission',27],['pool8',27],['carom3',53],['carom4',52],['carom4',47]]){
+  const world=typeof mode==='string'&&mode!=='mission',cue=world&&mode!=='pool8'?k%2:0;
+  const a=k*Math.PI/180,p=.32+.68*(k%31)/30,side=Math.sin(k)*.6,top=Math.cos(k)*.6,lift=5+k%71;
+  let base,tape;
+  if(world){
+   const st=init(mode,10);st.turn=cue?'p2':'p1';st.bankV=1;
+   const {Ke,blLocalSpeed}=Function(html.slice(start,html.indexOf('var H0={}',start))+';return {Ke,blLocalSpeed}')();
+   const shot=Ke(Math.sin(a),-Math.cos(a),blLocalSpeed(p),top,side,{},40);
+   base={cue,carom:mode!=='pool8',balls:st.balls.map(b=>({n:b.id,x:b.x/10-25,z:b.y/10-50}))};
+   tape=sim(st,shot,true,false,tableStroke(p,side,top,lift))
+  }else{
+   base=mode==='mission'?missionRack(7):rack(mode);
+   if(mode!=='mission')base.bankV=2;
+   tape=shoot(base,a,p,side,top,lift)
+  }
+  const {events,frames}=tape,saved=JSON.stringify(tape),shot={...tape,base,world,power:p,contact:[side,top,lift],direction:a};
+  const raw=shotTimeline(shot),data=timeline(shot);
+  assert.notEqual(raw,data);assert.equal(timeline(shot),data);
+  let bent=0;
+  for(const e of events.slice().reverse()){
+   if((world?e.t:e.type)!=='land')continue;
+   const t=world?e.s/10:e.t*60,ball=frame(base,frames,t,world,data.marks).balls[cue];
+   const mark=data.marks.find(m=>m.kind==='land'&&m.t===t);
+   const point=contactPoint(base,frames,e,world),chord=impactPoint(base,frames,e,world);
+   assert.equal(ball.height,0);
+   for(const dot of [mark,point])assert.ok(Math.hypot(dot.x-ball.x,dot.z-ball.z)<1e-8,mode);
+   if(Math.hypot(chord.x-ball.x,chord.z-ball.z)>.00001)bent++;
+   const online={...base,online:true};
+   assert.deepEqual(contactPoint(online,frames,e,world),impactPoint(online,frames,e,world))
+  }
+  assert.ok(bent>0,String(mode)+' '+k);
+  assert.equal(JSON.stringify(tape),saved)
+ }
+});
