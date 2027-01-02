@@ -19,7 +19,7 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=38';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d70';
+import {build,overhead} from './scene.mjs?v=3d71';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d39';
 import {maker} from './maker.mjs?v=2';
@@ -205,6 +205,12 @@ const cueCaption=$('cueView').textContent,clubBrand=panel.querySelector('b').tex
 let table,mainTable,lightCanvas,lightTable,preferLight=false;
 try{preferLight=!!lightView&&localStorage.getItem(viewKey)==='1'}catch{}
 function useTable(light){
+ // Keep the input canvas available for another WebGL request. A 2D
+ // context on that same canvas would prevent a retry until reload.
+ const requested3D=!light;
+ if(requested3D&&!mainTable)mainTable=build(canvas,caromTable,!!lightView);
+ const unavailable=requested3D&&!mainTable;
+ if(unavailable)light=true;
  if(light&&!lightCanvas){
   lightCanvas=document.createElement('canvas');
   lightCanvas.style.pointerEvents='none';
@@ -212,7 +218,6 @@ function useTable(light){
   canvas.after(lightCanvas);
   lightTable=overhead(lightCanvas,caromTable)
  }
- if(!light&&!mainTable)mainTable=build(canvas,caromTable);
  table=light?lightTable:mainTable;
  if(lightCanvas)lightCanvas.hidden=!light;
  canvas.style.opacity=light?'0':'1';
@@ -220,16 +225,18 @@ function useTable(light){
  $('cueView').textContent=table.flat?'샷 방향':cueCaption;
  panel.querySelector('b').textContent=table.flat?'OJJUDA　/　2D':clubBrand;
  if(lightView){
-  lightView.hidden=!!mainTable?.flat;
-  lightView.textContent=light?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환'
+  lightView.hidden=false;
+  lightView.textContent=unavailable?'2D 사용 중 · 3D 다시 시도':light?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환'
  }
+ return !unavailable
 }
 useTable(preferLight);
 if(lightView)lightView.onclick=()=>{
  const light=table===mainTable;
  table.clearEffect();
- useTable(light);
- try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
+ if(useTable(light)){
+  try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
+ }else lightView.textContent='3D 사용 불가 · 다시 시도'
  table.venue(venue.value);
  if(tour)table.finishCue?.(tour.record.cue);
  dirty=true;panMode=false;hudKey='';openMenu()

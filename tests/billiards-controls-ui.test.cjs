@@ -494,13 +494,18 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.addInitScript(()=>{
    const original=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(type,...args){
-    return type.includes('webgl')?null:original.call(this,type,...args)
+    return type.includes('webgl')&&!window.restoreWebGL?null:original.call(this,type,...args)
    }
   });
   await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await flat.locator('#power:enabled').waitFor({timeout:27000});
   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
   await flat.locator('#menu').click();
+  const retry3D=flat.locator('#lightView');
+  assert.match(await retry3D.textContent(),/3D 다시 시도/);
+  await retry3D.click();
+  assert.match(await retry3D.textContent(),/사용 불가/);
+  assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
   assert.equal(await flat.locator('#sound').textContent(),'소리 꺼짐');
   await flat.selectOption('#level','-1');
   await flat.locator('#new').click();
@@ -594,6 +599,18 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    if(beds!==count+2)throw Error('moving camera reused a fixed bed')
   });
   console.log('2D rolling bed matches direct pixels and follows camera and targets');
+  const savedView=await flat.locator('#venue').inputValue();
+  const priorState=await flat.evaluate(()=>JSON.stringify(localStorage));
+  await flat.evaluate(()=>window.restoreWebGL=true);
+  await retry3D.click();
+  assert.match(await flat.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await flat.locator('#venue').inputValue(),savedView);
+  assert.equal(await flat.evaluate(()=>JSON.stringify(localStorage)),priorState);
+  await flat.locator('#resume').click();
+  await flat.locator('#power:enabled').waitFor({timeout:7000});
+  await flat.locator('#view').click({position:{x:142,y:201}});
+  assert.deepEqual(errors,[]);
+  console.log('transient WebGL failure recovers in place with venue, records and aiming intact');
   // Test the film preference in a separate tab, including keyboard skip,
   // a repeated visit without a movie request and the existing explicit on/off values.
   const entry=await context.newPage();

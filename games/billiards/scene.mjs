@@ -402,11 +402,11 @@ export function cameraPan(lens,scratch,x,z){
 }
 
 let software;
-export function build(canvas,carom){
+export function build(canvas,carom,allowRetry=false){
  software??=softwareRasterizer();
  const antialias=!software&&(globalThis.navigator?.deviceMemory??4)>=4&&(globalThis.navigator?.hardwareConcurrency??4)>=4;
  const gl=canvas.getContext("webgl2",{antialias,alpha:false})||canvas.getContext("webgl",{antialias,alpha:false});
- if(!gl)return overhead(canvas,carom);
+ if(!gl)return allowRetry?null:overhead(canvas,carom);
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
  // Keep the inexpensive contact texture on every GPU. Use a second,
  // light-space pass for the moving cue and balls where memory permits.
