@@ -1639,11 +1639,20 @@ const breakVoices=new Set();
 function tableContact(shot,type,v,e,planned,through){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail?.pending.delete(e))return true;
+ // A 30 Hz refresh can cross the second impact before the next
+ // lookahead. Keep only the short remainder on an advancing clock.
+ let cameraFloor=0;
+ if(queuedRail?.scene&&queuedRail.target===e){
+  const plan=queuedRail,now=audio.currentTime;
+  if(shot.scene===plan.scene&&showDirector(shot)&&shot.paused==null&&
+     plan.when-now<=.034&&now>plan.start)cameraFloor=plan.when;
+  queuedRail=null
+ }
  // A stalled audio clock can leave the first cushion ahead of the
  // cursor. A returning ball must not sound before that cushion.
  const same=!!queuedRail&&queuedRail.events===events;
  const bank=same&&!world&&base.bankV===2&&!base.online;
- let floor=0;
+ let floor=cameraFloor;
  if(bank&&e&&(type==='hit'||type==='rail')){
   const now=audio.currentTime;
   if(queuedRail.target===e){
@@ -1832,7 +1841,19 @@ function tableContact(shot,type,v,e,planned,through){
     const scene=shot.scene&&showDirector(shot)?shot.scene:null;
     const clock=t=>scene?cameraTime(t*60,scene,!!shot.replay,true):t*60;
     const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
-    if(offset>0&&offset<=.034)rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit}]
+    // Cover one 30 Hz refresh plus a render block during slow motion.
+    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit}]
+    else if(scene?.rate&&offset>.037&&offset<=.067&&!floor){
+     // A camera ramp can spread two adjacent contacts beyond the
+     // short reservation window. Wait for a later frame to arm the second.
+     const batch=[],accepted=sound(type,v,at,e,events,batch);
+     if(batch.length)try{
+      const start=audio.currentTime;
+      batch[0](start);
+      queuedRail={events,pending:new Set(),target:next,scene,start,when:start+offset}
+     }catch{}
+     return accepted
+    }
    }
   }
  }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
@@ -1920,6 +1941,23 @@ function followBank(shot,start,next){
 function prepareBank(shot,at){
  const plan=queuedRail,rail=plan?.target;
  if(!rail||plan.events!==shot.events)return;
+ if(plan.scene){
+  if(shot.scene!==plan.scene||!showDirector(shot)||shot.paused!=null||document.hidden||
+     !enabled||!output||audio.state!=='running'||host?.online||host?.watching){
+   queuedRail=null;return
+  }
+  const left=plan.when-audio.currentTime;
+  if(left>.034)return;
+  if(left<.003||rail.t*60<=at||!contacts.admits(rail.type)){queuedRail=null;return}
+  const batch=[],point=contactPoint(shot.base,shot.frames,rail);
+  sound(rail.type,Math.max(.01,rail.v),point,rail,shot.events,batch);
+  queuedRail=null;
+  if(batch.length)try{
+   batch[0](plan.when);
+   queuedRail={events:shot.events,pending:new Set([rail]),until:plan.when}
+  }catch{}
+  return
+ }
  const ahead=(rail.t*60-at)/plan.fps;
  if(ahead>.048||ahead<=0||shot.paused!=null||document.hidden||
     !enabled||!output||audio.state!=='running')return;
