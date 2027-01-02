@@ -45,6 +45,21 @@ export function rollPath(a,b,j,k,first,bank){
 function interval(q,frames,j,world,radius,spin,k,fraction=1){
  const a=frames[k],b=frames[k+1];
  if(!b||fraction<=0)return q;
+ // Split a two-frame pocket return at the same instant as the rail
+ // sound and the visible reflection, even when seeking backwards.
+ const pass=world&&a.jawPass;
+ if(pass?.slot===j/3){
+  const move=(start,end,before)=>{
+   if(end<=start)return;
+   const span=(before?pass.left:pass.left+2)-pass.t;
+   const dx=((before?pass.ax:pass.bx)-pass.x)/span;
+   const dz=((before?pass.az:pass.bz)-pass.z)/span;
+   q=turn(q,dx*.1,dz*.1,radius,spin,start,end-start)
+  };
+  move(k,Math.min(k+fraction,pass.t),true);
+  move(Math.max(k,pass.t),k+fraction,false);
+  return q
+ }
  // In local carom the cloth position bends inside a rail frame.
  // Integrate the same ten steps in order. One tick is .1 frame and
  // the solver stores ten coordinates per table unit.

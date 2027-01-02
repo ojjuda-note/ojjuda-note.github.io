@@ -17,9 +17,9 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=14';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=46';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=47';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d82';
+import {build,overhead} from './scene.mjs?v=3d83';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -2149,6 +2149,13 @@ function frame(base,frames,t,world,marks){
     const u=right>left?(t-left)/(right-left):0;
     x=ax+(bx-ax)*u;z=az+(bz-az)*u
    }
+  }
+  const pass=world&&!base.online&&a.jawPass;
+  if(pass?.slot===j&&!out){
+   const before=t<pass.t;
+   const u=(t-pass.t)/((before?pass.left:pass.left+2)-pass.t);
+   x=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;
+   z=(pass.z+((before?pass.az:pass.bz)-pass.z)*u)/10-50
   }
   // Reach the mouth on the audio event without moving before the hit.
   const entry=world&&!base.online&&frames.pocketEntries?.[j];

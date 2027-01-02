@@ -1,4 +1,4 @@
-import {rollPath} from './tape-roll.mjs?v=9';
+import {rollPath} from './tape-roll.mjs?v=10';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -379,6 +379,7 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
     v=(at<bank.t?bank.incoming:bank.outgoing)??v
    }
   }
+  if(world&&a.jawPass?.slot===j/3)v=a.jawPass.speed;
   if(!Number.isFinite(v)||v<1.2)continue;
   // Project each ball before combining. Perspective and screen-edge
   // clamping can place the world-space average on the wrong side.

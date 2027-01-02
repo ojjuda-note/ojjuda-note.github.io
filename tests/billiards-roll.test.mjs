@@ -70,6 +70,46 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
  }
 });
+test('isolated jaw returns can span a second frame without speeding up or cutting the lip',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [k,step] of [[1,1217],[2,1204],[15,741],[36,270],[78,1056],[93,1441],[140,268],[210,300],
+                       [237,647],[422,610],[483,589],[580,268],[705,802],[340,425],[450,362],[272,1119]]){
+  const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape;
+  const e=events.find(r=>r.t==='cush'&&r.s===step),r=e.railTurn;
+  // Near a pot, a second impact or an excessive speed change, defer to the tape.
+  if([340,450,272].includes(k)){check(!r?.left);continue}
+  const {slot,left,t}=r,base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  check(f[left].jawPass===r&&f[left+1].jawPass===r&&t>left&&t<left+2);
+  const pos=u=>draw(base,f,u,true).balls[slot],m=contactPoint(base,f,e,true);
+  near([Math.hypot(pos(t).x-m.x,pos(t).z-m.z)],[1.1]);
+  for(const i of [left,left+2]){
+   near([pos(i).x,pos(i).z],[f[i][3*slot]/10-25,f[i][3*slot+1]/10-50]);
+   const u=(t+i)/2,h=Math.floor(u),b=pos(u),c=pos(u+.00001);
+   near([Math.hypot(b.x-c.x,b.z-c.z)*6e6],[r.speed],.00001);
+   if(!slot)near([rollMix(f[h],f[h+1],true,0,{audioPan:()=>0},h,u-h)[0].speed],[r.speed])
+  }
+  const mid=pos(left+1),prev=pos(left+1-1e-7);
+  near([mid.x,mid.z],[prev.x,prev.z]);
+  const dense=f.slice(0,left+1);dense[left]=f[left].slice();
+  const at=f[left].slice();at[slot*3]=r.x;at[slot*3+1]=r.z;
+  dense.push(at,f[left+2]);
+  const end=tapeRoll(f,slot,left+2,true,1.1);
+  near(end,tapeRoll(dense,slot,left+2,true,1.1),.00001);
+  tapeRoll(f,slot,left,true,1.1);
+  near(end,tapeRoll(f,slot,left+2,true,1.1));
+  const cursor=replayCursor(),heard=[],play=u=>cursor({...tape,base,world:true},u,(type,v,o)=>{if(o===e)heard.push(type)});
+  play(t-.00001);check(!heard.length);play(t);play(t/60*60);check(heard.join()==='rail');
+  check(!JSON.stringify(tape).includes('jawPass'));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).frames.some(row=>row.jawPass))
+ }
+});
 test('pool corner returns draw both contacts and roll through the middle leg',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
