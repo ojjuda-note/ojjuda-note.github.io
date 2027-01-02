@@ -325,11 +325,12 @@ test('spin breaks preserve short runs of independent rails and hits',()=>{
  const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
  for(const [step,dx,dy,v,top,side] of [
   [681,.052336,-.99863,1428,.08,-.74],[758,.694658,-.71934,1796,.01,.75],
+  [907,-.691415,-.722458,2178,.52,-.38],
   [1159,-.961262,-.275637,2133,-.07,-.75],[889,-.707107,-.707107,2133,.45,.5]
  ]){
   const st=nn('pool8',10),q={dx,dy,v,top,side};st.bankV=1;
   const tape=ta(st,q),{frames:f,events}=tape,i=events.findIndex(e=>e.s===step);
-  const group=events.slice(i,i+(step===758?4:3));
+  const group=events.slice(i,i+(step===758||step===907?4:3));
   const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
   const shot={...tape,base,world:true},run=replayCursor(),heard=[];
   const play=t=>run(shot,t,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
@@ -546,6 +547,7 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
                         [359,2996],[360,3269],[417,1838],[674,883],[719,2105],[90,1368],[714,1674],
                         [51,1242,{dx:.777146,dy:-.62932,v:2029,top:.4,side:.56}],
                         [18,287,{dx:.309017,dy:-.951057,v:1894,top:-.45,side:.5}],
+                        [448,1160,{dx:.688079,dy:-.725635,v:1779,top:-.29,side:.66}],
                         [143,3910,{dx:.601815,dy:.798636,v:2204,top:-.6,side:.04}],
                         [139,1757,{dx:.656059,dy:.75471,v:2064,top:.42,side:.54}]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
@@ -561,7 +563,8 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
   if(slow){
    const idx=events.indexOf(e),j=slot*3;
    const time=e=>e.railTurn?.t??e.hitTime??e.s/10;
-   check(time(events[idx-1])<t&&(!events[idx+1]||t<time(events[idx+1])));
+   if(k===448)check(time(events[idx-1])===t&&events[idx-1].b!==slot);
+   else check(time(events[idx-1])<t&&(!events[idx+1]||t<time(events[idx+1])));
    if(k===18||k===143){
     check(left===Math.floor(t));
     const a=f[left],b=f[left+1],u=t-left;
@@ -573,7 +576,7 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
     near([Math.hypot(dx,dz)],[11]);
     for(const p of [f[left],f[right]])check((p[j]-r.x)*dx+(p[j+1]-r.z)*dz>0)
    }
-   check(right-t<=48&&r.incoming>=r.outgoing);
+   check(right-t<=(k===448?72:48)&&r.incoming>=r.outgoing);
    near([r.fraction(0),r.fraction(1),r.speedAt(0)],[0,1,r.outgoing]);
    near([r.speedAt(1)],[6*Math.hypot(f[right+1][j]-f[right][j],f[right+1][j+1]-f[right][j+1])]);
    for(let n=1;n<=100;n++)check(r.speedAt(n/100)>0&&r.speedAt(n/100)<=r.speedAt((n-1)/100))
@@ -736,11 +739,12 @@ test('pool corner returns draw both contacts and roll through the middle leg',()
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
- for(const [k,spin] of [[9],[257],[258],[267],[268],[452],[453],[462],[463],[711],[462,true]]){
+ for(const [k,spin] of [[9],[257],[258],[267],[268],[452],[453],[462],[463],[711],[462,true],[213]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  if(k===213)Object.assign(q,{dx:.775455,dy:.631403,v:1736,top:-.2,side:-.7});
   if(spin)Object.assign(q,{dx:-.777146,dy:.62932,v:2240,top:-.6,side:.07});
   const tape=ta(st,q),{frames:f,events}=tape;
   const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
