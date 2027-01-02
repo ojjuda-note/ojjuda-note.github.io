@@ -440,20 +440,29 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
  const pos={mode:'local',anim:{position:0}};
  const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
- for(const [k,step] of [[0,1613],[3,1688],[46,910],[92,2503],[272,1206],[303,2487],
-                        [359,2996],[360,3269],[417,1838],[674,883],[719,2105],[90,1368],[714,1674]]){
+ for(const [k,step,spin] of [[0,1613],[3,1688],[46,910],[92,2503],[272,1206],[303,2487],
+                        [359,2996],[360,3269],[417,1838],[674,883],[719,2105],[90,1368],[714,1674],
+                        [51,1242,{dx:.777146,dy:-.62932,v:2029,top:.4,side:.56}],
+                        [139,1757,{dx:.656059,dy:.75471,v:2064,top:.42,side:.54}]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  if(spin)Object.assign(q,spin);
   const tape=ta(st,q),{frames:f,events}=tape,e=events.find(e=>e.s===step&&e.t==='cush');
   const r=e.railTurn;
   const {t,slot,left}=r,right=r.right??left+2;
-  const slow=k===90||k===714;
+  const slow=k===90||k===714||!!spin;
   check(r.jaw&&t<step/10&&left<t&&t<right);
   if(slow){
    const idx=events.indexOf(e),j=slot*3;
-   check(events[idx-1].railTurn.t<t&&t<events[idx+1].railTurn.t);
+   const time=e=>e.railTurn?.t??e.hitTime??e.s/10;
+   check(time(events[idx-1])<t&&t<time(events[idx+1]));
+   if(spin){
+    const dx=r.x-r.jaw.x,dz=r.z-r.jaw.z;
+    near([Math.hypot(dx,dz)],[11]);
+    for(const p of [f[left],f[right]])check((p[j]-r.x)*dx+(p[j+1]-r.z)*dz>0)
+   }
    check(right-t<=48&&r.incoming>=r.outgoing);
    near([r.fraction(0),r.fraction(1),r.speedAt(0)],[0,1,r.outgoing]);
    near([r.speedAt(1)],[6*Math.hypot(f[right+1][j]-f[right][j],f[right+1][j+1]-f[right][j+1])]);
