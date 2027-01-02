@@ -1566,7 +1566,7 @@ const breakVoices=new Set();
 // A 5 ms gap can straddle two refreshes. Schedule the paired cushion
 // on the audio clock as soon as the hit arrives. The replay cursor still
 // advances at visual time, so a seek between contacts hears the rail.
-function tableContact(shot,type,v,e,planned){
+function tableContact(shot,type,v,e,planned,through){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail?.pending.delete(e))return true;
  // A stalled audio clock can leave the first cushion ahead of the
@@ -1594,15 +1594,17 @@ function tableContact(shot,type,v,e,planned){
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
  // A slower break spreads the selected hits over several solver ticks.
  // Keep the physical intervals in addition to the mixer's attack spacing.
- // Without a cue clock, group only contacts on the current tick.
+ // Without a cue clock, group only contacts already crossed by this draw.
  if(type==='hit'&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null&&
     (world||!mission&&(base.rule===8||base.rule===9))){
   if(breakVoices.delete(e))return true;
-  if(e===events[0]&&(world||planned!=null)){
+  const late=!world&&planned==null&&through!=null&&base.bankV===2&&
+   !shot.demo&&!shot.reel&&!shot.practice&&!host?.online&&!host?.watching;
+  if(e===events[0]&&(world||planned!=null||late)){
    breakVoices.clear();
    // Embedded shots count 600 ticks per second. Both standalone racks store seconds.
    const stamp=hit=>world?hit.s:hit.t;
-   const limit=planned==null?0:world?25:.042;
+   const limit=planned==null&&!late?0:world?25:.042;
    const group=[];
    for(const hit of events){
     if((world?hit.t:hit.type)!=='hit'||hit.bankTime!=null||!Number.isFinite(stamp(hit))||
@@ -1610,12 +1612,13 @@ function tableContact(shot,type,v,e,planned){
     if(audibleHit(events,hit))group.push(hit);
     if(group.length===8)break
    }
-   if(group.length===8){
+   if(group.length===8&&(!late||group[7].t<=through/60)){
     // A camera slowdown can begin between the first and last contact.
     const end=world?group[7].s/10:group[7].t*60;
-    if(planned!=null&&shot.scene?.rate&&showDirector(shot)&&
-       cameraTime(end,shot.scene,!!shot.replay,true)!==end)return false;
-    const tick=(world?1/600:1)*(shot.replay&&planned!=null ? .06/replayRate(shot) : 1);
+    if((planned!=null||late)&&shot.scene?.rate&&showDirector(shot)&&
+       cameraTime(end,shot.scene,!!shot.replay,true)!==end)
+     return late?sound(type,v,at,e,events):false;
+    const tick=(world?1/600:1)*(shot.replay&&(planned!=null||late) ? .06/replayRate(shot) : 1);
     const batch=[],offsets=[0];
     const accepted=sound(type,v,at,e,events,batch);
     if(!batch.length)return accepted;
@@ -1848,7 +1851,7 @@ function replaySound(shot,t,ending=false,balls){
   if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
- shot.cursor(shot,t,(type,v,e)=>tableContact(shot,type,v,e));
+ shot.cursor(shot,t,(type,v,e)=>tableContact(shot,type,v,e,undefined,t));
  if(!ending)roll(shot,t,balls)
 }
 function finishReplay(shot){
@@ -1881,8 +1884,9 @@ function liveContacts(shot,t,balls){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
-   if(shot.base?.bankV===2&&shot.frames.bank&&(e.type==='hit'||e.type==='rail'))
-    tableContact(shot,e.type,Math.max(.01,e.v),e);
+   if(shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||
+      shot.base.shots===0&&e.type==='hit'&&e===shot.events[0]&&!shot.base.online))
+    tableContact(shot,e.type,Math.max(.01,e.v),e,undefined,t);
    else if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
   }
  }
