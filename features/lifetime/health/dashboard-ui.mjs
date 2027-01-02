@@ -185,9 +185,9 @@ function dailyMetrics(){
  const v=amount(x,'steps',day),g=x.goals.steps,pct=v==null?null:goalPercent(v,g);
  const stepHint=v==null?(phone.enabled&&day===current?(phone.unavailable?'연결 지연':phone.connected?'기록 없음':'확인 중'):'기록 없음'):pct+'%';
  const remaining=v==null?'':v>=g?'목표 달성':fmt(g-v)+'걸음 남음';
- return `<section class="overview">
+ return `<section class="overview" aria-label="오늘의 핵심 기록">
  ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${stepHint}</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span>${remaining?'<span class="stepHint">'+(phone.unavailable&&phone.steps[day]?'마지막 수신 · ':'')+remaining+'</span>':''}</span>`,'hero')}
- ${tracked.slice(1).some(k=>amount(x,k,day)!=null)?'<div class="metrics">'+tracked.slice(1).filter(k=>amount(x,k,day)!=null).map(mini).join('')+'</div>':''}</section>`;
+ ${'<div class="metrics core-metrics">'+['water','sleep'].map(mini).join('')+'</div>'}</section>`;
 }
 function eventRow(i,dt,withDate=false){
  const yes=i.done.includes(dt),e=E[i.k],extra=care?.scheduleText(i)||'';
@@ -526,7 +526,8 @@ function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
  const hour=Number(nowTime().slice(0,2));
  const tip=dailyTipIndex(offset,hour);
- return lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
+ return (window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
+  (amount(x,'workout',day)!=null?'<div class="metrics additional-metrics">'+mini('workout')+'</div>':'')+lifeCard()+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip,hour)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}

@@ -456,3 +456,5 @@ dialog input[type=file]{display:none}
 }
 
 .today-no-record{padding:12px 14px;border:1px solid var(--line,#d6ded7);border-radius:14px;line-height:1.55}
+
+.core-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.additional-metrics{margin-block:var(--gap);grid-template-columns:minmax(0,1fr)}

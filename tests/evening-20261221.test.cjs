@@ -34,7 +34,8 @@ test('Independent app entry pages have no app switch launcher; common skin is vi
   assert.doesNotMatch(lounge,/<ojjuda-directory|href="\/star\/"/);
   const health=read('features/lifetime/health/dashboard-ui.mjs');
   assert.doesNotMatch(health,/<ojjuda-app-switcher\b/);
-  assert.match(health,/tracked\.slice\(1\)\.filter\(k=>amount\(x,k,day\)!=null\)\.map\(mini\)/);
+  assert.match(health,/\['water','sleep'\]\.map\(mini\)/);
+  assert.match(health,/amount\(x,'workout',day\)!=null/);
   assert.match(health,/action\('metric:steps'/,'automatic step status stays visible');
   assert.match(read('shared/brand/independent-ui.css'),/prefers-reduced-motion:reduce/);
 });
@@ -52,4 +53,21 @@ test('Pending and empty screens keep distinct states and real next actions',()=>
   assert.match(camera,/설치까지 세 단계/);
   assert.match(camera,/https:\/\/play\.google\.com\/apps\/testing\/kr\.framenote\.camera\.studio/);
   assert.doesNotMatch(camera,/location\.replace|http-equiv="refresh"/);
+});
+
+test('Evening priorities are local to each service and forecast labels reflect actual available data',()=>{
+  const home=read('app/world/world-group-tab.js'),board=read('groups/app.js'),health=read('features/lifetime/health/dashboard-ui.mjs');
+  assert.match(home,/지금 참여하기[\s\S]*?미션·도장[\s\S]*?함께 게임하기/);
+  assert.match(board,/그룹 목록 확인 중[\s\S]*?oj-skeleton/);
+  assert.match(health,/dailyMetrics\(\)[\s\S]*?lifeCard\(\)\+/);
+  const match=read('features/pajang/src/app/match.tsx');
+  assert.match(match,/정확한 추천 시간은 정해져 있지 않아요/);
+  assert.match(match,/onClick=\{onToday\}>오늘의 질문 답하기/);
+  assert.match(read('features/pajang/src/app/station-app.tsx'),/onToday=\{\(\)=>go\("today"\)\}/);
+  const weather=read('star/night-weather.js');
+  const verdict=vm.runInNewContext(weather.match(/function observingVerdict\(best,now,stateNow\)\{[\s\S]*?\n\}/)[0]+';observingVerdict',{date:t=>String(t).slice(0,10),clock:()=> '21:00'});
+  assert.match(verdict(null,0,{good:true}),/지금/);
+  assert.match(verdict(null,0,{good:false}),/예보 없음/);
+  assert.match(verdict({start:0},0,{good:false}),/오늘 21시/);
+  assert.match(read('star/index.html'),/id="nightVerdict" role="status"/);
 });

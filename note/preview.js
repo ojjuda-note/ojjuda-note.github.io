@@ -380,6 +380,14 @@ function setBoxTransparency(value) {
   if (slider) slider.value = String(level);
   if (number) number.value = String(level);
 }
+// The painted font is for short messages; preserve saved content and preferences.
+function shortBrushText(body) {
+  const value = String(body || '').trim();
+  return Array.from(value).length <= 38 && value.split(/\r?\n/).length <= 2;
+}
+function readableCardStyle(style, body) {
+  return style.font === 'calligraphy' && !shortBrushText(body) ? {...style, font:'default'} : style;
+}
 function applyVisualStyle(element, style = {}) {
   window.OjjudaDecorations?.decorateCard(element,style);
   for (const cls of [...element.classList]) {
@@ -1356,7 +1364,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
     open.dataset.open = card.id;
     open.setAttribute('aria-label', card.kind === 'event' ? '이벤트/광고 카드 크게 보기' : '카드 크게 보기');
   }
-  const style = card.style && typeof card.style === 'object' ? card.style : {};
+  const style = readableCardStyle(card.style && typeof card.style === 'object' ? card.style : {}, card.body);
   const visiblePhoto = card.photo_key || card.background_key;
   const photo = node('span', 'photo');
   if (card.kind === 'event') photo.dataset.protectPhoto = String(!card.is_mine);
@@ -3182,7 +3190,7 @@ function resumeGuestWriting(parent) {
 }
 function currentStyle() {
   if (isGuestComposer()) return {};
-  return { ...window.OjjudaDecorations?.styleFields(), font: $('#compose-font').value, size: $('#compose-size').value, theme: $('#compose-theme').value,
+  return { ...window.OjjudaDecorations?.styleFields(), font: readableCardStyle({font:$('#compose-font').value}, text.value).font, size: $('#compose-size').value, theme: $('#compose-theme').value,
     effect: $('#compose-effect').value,
     textColor: $('input[name="textColor"]:checked')?.value || 'default',
     boxColor: $('input[name="boxColor"]:checked')?.value || 'default',
@@ -3542,16 +3550,20 @@ function isGuestComposer() {
 function updateComposer() {
   text.maxLength = textInputMaxLength(text.value, 200);
   tags.maxLength = textInputMaxLength(tags.value, MAX_TAG_TEXT);
-  const selected = !isGuestComposer() && $('#compose-font').value === 'calligraphy';
+  const brushChosen = !isGuestComposer() && $('#compose-font').value === 'calligraphy';
+  const selected = brushChosen && shortBrushText(text.value);
   const convert = $('#convert-calligraphy');
   convert.setAttribute('aria-pressed', String(selected));
-  convert.textContent = selected ? '캘리그라피 해제' : '캘리그라피로 변환 · 10 ZU / 1개월';
+  convert.textContent = brushChosen ? (selected ? '캘리그라피 해제' : '긴 글은 일반 글씨 · 선택 해제') : '캘리그라피로 변환 · 10 ZU / 1개월';
+  convert.title = '38자 이하, 두 줄 이하에서 붓글씨를 사용할 수 있어요. 긴 글은 일반 글씨로 표시해요.';
   convert.disabled = busy || draftLoading || !authKnown;
   updatePaidSubmit();
   $('.compose-photo')?.classList.toggle('tags-chip', !!tags.value.trim());
   syncQuickChoices();
   syncCardPhotoAttach();
   const visual = currentStyle();
+  const preview = $('.compose-photo');
+  if (preview?.classList.contains('note-font-calligraphy') !== (visual.font === 'calligraphy')) applyVisualStyle(preview, visual);
   const previewTags = tagList(tags.value);
   syncComposeInk(selected, visual, previewTags);
   if (!backdrop.hidden && text.parentNode === $('.compose-photo')) resizeComposerText();
