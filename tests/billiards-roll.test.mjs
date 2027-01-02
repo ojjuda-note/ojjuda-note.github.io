@@ -220,6 +220,46 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   check(pair.length===2&&pair.every(e=>e.t==='cush'&&!e.railTurn))
  }
 });
+test('a pocket on another ball never hides the preceding cushion',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [dx,dy,v,step] of [[.034899,-.999391,2029,299],[.902585,-.430511,2169,1247]]){
+  const st=nn('pool8',10);st.bankV=1;
+  const q={dx,dy,v,side:0,top:0},tape=ta(st,q),{events,frames:f}=tape;
+  const i=events.findIndex(e=>e.t==='pocket'&&e.s===step),pot=events[i],rail=events[i-1];
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=t=>run(shot,t,(kind,v,e)=>{if(e===rail||e===pot)heard.push(kind)});
+  const ball=(j,t)=>draw(base,f,t,true).balls[j];
+  const r=contactPoint(base,f,rail,true),p=contactPoint(base,f,pot,true);
+  check(rail.b!==pot.b&&r.t<p.t&&p.t===1+step/10);
+  near([Math.hypot(r.x-ball(rail.b,r.t).x,r.z-ball(rail.b,r.t).z)],[1.1]);
+  near([p.x,p.z],[ball(pot.b,p.t).x,ball(pot.b,p.t).z]);
+  const left=Math.ceil(p.t)-1;
+  for(let j=left-2;j<=left;j++){
+   const b=ball(pot.b,j);
+   near([b.x,b.z],[f[j][pot.b*3]/10-25,f[j][pot.b*3+1]/10-50])
+  }
+  for(const [e,t] of [[rail,r.t],[pot,p.t]]){
+   pos.anim.position=t-.0001;play(pos.anim.position);check(!ready(e));
+   pos.anim.position=t;play(t);play(t);check(ready(e))
+  }
+  check(heard.join()==='rail,pot');
+  const mix=t=>rollMix(f[left],f[left+1],true,pot.b,{audioPan:()=>0},left,t-left)[0];
+  const b=ball(pot.b,p.t-.001);
+  near([mix(p.t-.001).speed],[Math.hypot(b.x-p.x,b.z-p.z)*60000],.0001);
+  check(!mix(p.t+.001));
+  const end=tapeRoll(f,pot.b,p.t,true,1.1);
+  tapeRoll(f,pot.b,left,true,1.1);
+  near(end,tapeRoll(f,pot.b,p.t+.15,true,1.1));
+  check(!JSON.stringify(tape).includes('pocketTime'));
+  check(!ta(st,q,true,true).events.some(e=>e.pocketTime!=null))
+ }
+});
 test('a local rail just before a pot stays visible and audible through the actual entry',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
