@@ -100,6 +100,11 @@ export function flatCushion(g,marks,cloth){
   if(!depth)continue;
   g.save();g.translate(mark.x,mark.z);g.rotate(mark.angle);
   g.beginPath();g.moveTo(.045,-2.15);g.bezierCurveTo(-1.39*depth,-.93,-1.39*depth,.93,.045,2.15);
-  g.fillStyle=cloth;g.fill();g.restore()
+  // The current path survives restore(). Clip with the dent, then
+  // extend the table's gradient in table coordinates, as on the felt.
+  // Its furthest point is 2.151 units from the contact at any angle.
+  g.restore();
+  g.save();g.clip();g.fillStyle=cloth;
+  g.fillRect(mark.x-2.2,mark.z-2.2,4.4,4.4);g.restore()
  }
 }

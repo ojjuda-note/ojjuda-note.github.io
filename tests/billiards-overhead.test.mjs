@@ -89,6 +89,43 @@ test('flat chalk uses bounded deterministic particles, cleans up and leaves the 
  assert.equal(JSON.stringify(shot),before)
 });
 
+import {flatCushion} from '../games/billiards/cushion.mjs';
+test('the overhead rail draws only inside the moving dent, in cloth coordinates',()=>{
+ const cloth={},stack=[],calls=[];
+ let angle=0;
+ const g={
+  save(){stack.push(angle)},restore(){angle=stack.pop()},
+  translate(){},rotate(a){angle+=a},beginPath(){},moveTo(){},
+  bezierCurveTo(x){assert.ok(x<0);calls.push('dent')},
+  clip(){assert.equal(angle,0);calls.push('clip')},
+  fillRect(x,z,w,h){
+   assert.equal(this.fillStyle,cloth);assert.equal(angle,0);
+   assert.ok(Math.abs(x+w/2+25)<1e-9&&Math.abs(z+h/2-15)<1e-9);
+   assert.ok(w>4.3&&h>4.3&&w<5&&h<5);calls.push('paint')
+  }
+ };
+ const mark={x:-25,z:15,angle:Math.PI,kind:'rail',q:.17,energy:1};
+ flatCushion(g,[{...mark,q:0},mark,{...mark,q:.7},{...mark,kind:'hit'}],cloth);
+ assert.deepEqual(calls,['dent','clip','paint']);assert.deepEqual(stack,[])
+});
+test('overhead flashes retain the tip, colour and peak opacity without a second alpha',()=>{
+ for(const power of [.15,.5,1])for(const age of [.12,.22,.36]){
+  const shot={origin:{x:1,z:-5},angle:.72,contact:[.2,.6,8],age,power};
+  const cloud=strikeCloud(shot),stops=[];
+  let painted=0;
+  const grad={addColorStop:(at,c)=>stops.push([at,c])};
+  const g={save(){},restore(){},arc(){},beginPath(){},stroke(){},
+   createRadialGradient(x,y,r,a,b,R){
+    assert.deepEqual([x,y,r,a,b],[cloud.tip.x,cloud.tip.z,0,x,y]);assert.ok(R>0);return grad
+   },
+   fill(){if(this.fillStyle===grad){assert.equal(this.globalAlpha,1);painted++}}
+  };
+  flatStrike(g,shot,0);
+  assert.equal(painted,1);
+  assert.deepEqual(stops,[[0,(power===1?'rgba(226,255,255,':'rgba(255,247,221,')+cloud.flash+')'],[1,'#fffbe700']])
+ }
+});
+
 import {halls,hallName,atmosphere,horizon} from '../games/billiards/panorama.mjs';
 import * as T from '../games/billiards/three.module.min.js';
 import {readFileSync} from 'node:fs';

@@ -234,8 +234,11 @@ export function flatStrike(g,chalk,rotation){
  if(flash){
   const r=.68+1.28*p;
   const f=g.createRadialGradient(tip.x,tip.z,0,tip.x,tip.z,r);
-  f.addColorStop(0,max?'#e2ffff':'#fff7dd');f.addColorStop(1,'#fffbe700');
-  g.globalAlpha=flash;g.fillStyle=f;
+  // Bake the flash into the stops. A translucent gradient combined
+  // with a second canvas alpha can stall the first accelerated shot.
+  f.addColorStop(0,(max?'rgba(226,255,255,':'rgba(255,247,221,')+flash+')');
+  f.addColorStop(1,'#fffbe700');
+  g.globalAlpha=1;g.fillStyle=f;
   g.beginPath();g.arc(tip.x,tip.z,r,0,2*Math.PI);g.fill()
  }
  g.globalAlpha=opacity;
