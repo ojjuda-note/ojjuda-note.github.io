@@ -266,18 +266,59 @@ test('the second spiral grows without snapping the first on a rising or falling 
  assert.ok(at(.65)[55].w>at(.61)[55].w);
  assert.equal(at(.7)[55].w,at(.7)[18].w);
 });
+import {flatCharge} from '../games/billiards/cue-fx.mjs';
+function overheadPull(clock,p,t=3,angle=0,lift=0){
+ const paths=[],dots=[],turns=[];
+ let depth=0,steps;
+ const g={save(){depth++},restore(){depth--},translate(){},rotate(a){turns.push(a)},
+  beginPath(){steps=[]},moveTo(){},lineTo(x,y){steps.push([x,y])},stroke(){
+   paths.push({ink:this.strokeStyle,alpha:this.globalAlpha,steps})
+  },arc(x,y,r){assert(Number.isFinite(x+y+r)&&r>0);dots.push([x,y,r,this.fillStyle])},fill(){}};
+ const s={charge:p,pulse:t},tip=tipPoint({x:0,z:0},angle,[0,0,lift]);
+ flatCharge(g,0,0,tip,s,clock(s));
+ assert.equal(depth,0);
+ return {paths,dots,turns}
+}
 test('overhead current follows the displayed band near 90% in both directions',()=>{
- const src=readFileSync(new URL('../games/billiards/scene.mjs',import.meta.url),'utf8');
- const block=src.slice(src.indexOf('if(s.charge>0){'),src.indexOf('line(x+.1,y+.12,u+.1,v+.12'));
- const draw=Function('band','cssTint','s',`
-  const x=0,y=0,tip={dx:1,dz:0},circle=()=>{};
-  let lines=0;const line=()=>lines++;
-  ${block}
-  return lines
- `);
- for(const charge of [.9,.9000000000000002,.9049,.905,.91,.99,1,.99,.91,.9049,.9,0]){
-  assert.equal(draw(band,cssTint,{charge,pulse:3}),powerPercent(charge)>=91?14:0)
+ const clock=chargeMotion();
+ for(const p of [.9,.9000000000000002,.9049,.905,.91,.99,1,.99,.91,.9049,.9,0]){
+  const {paths}=overheadPull(clock,p);
+  assert.equal(paths.some(x=>x.ink==='#9c8eff'),p===1);
+  assert.equal(paths.some(x=>x.ink==='#41cfff'),powerPercent(p)>=91)
  }
+});
+test('overhead pull reverses through all seven bands and drops all motion when cancelled',()=>{
+ const clock=chargeMotion();
+ const cases=[[.2,1,0],[.21,6,0],[.5,11,1],[.7,11,2],[.85,11,1],[.93,11,2],[1,11,3]];
+ let t=700;
+ for(const [p,n,lines] of cases.concat(cases.slice().reverse())){
+  const {dots,paths}=overheadPull(clock,p,t+=.016);
+  assert.equal(dots.length,n);assert.equal(paths.length,lines);
+  for(const a of paths)assert.ok(a.steps.length&&a.steps.every(([x,y])=>Number.isFinite(x+y)&&y>=0))
+ }
+ assert.deepEqual(overheadPull(clock,0,t),{paths:[],dots:[],turns:[]});
+ assert.deepEqual(overheadPull(clock,.36,t),overheadPull(chargeMotion(),.36,t));
+ const last=overheadPull(clock,.36,t+.016);
+ assert.notDeepEqual(last.dots,overheadPull(clock,.36,t+.032).dots)
+});
+test('MAX branches remain on the shorter overhead shaft, including elevated shots',()=>{
+ for(const lift of [0,20,60])for(const time of [0,.23,.48,1,355.9]){
+  const {dx,dz}=tipPoint({x:0,z:0},.2,[0,0,lift]);
+  const limit=30*Math.hypot(dx,dz);
+  const {paths}=overheadPull(chargeMotion(),1,time,.2,lift);
+  const reach=Math.max(...paths.flatMap(p=>p.steps.map(([x,y])=>y)));
+  assert(Math.abs(reach-limit)<1e-9)
+ }
+});
+test('overhead spirals taper at thresholds and follow cue bearing and elevation',()=>{
+ const at=(p,a=0,h=0)=>overheadPull(chargeMotion(),p,1,a,h);
+ assert(at(.41).paths[0].alpha<at(.45).paths[0].alpha*.12);
+ assert(at(.61).paths[1].alpha<at(.7).paths[1].alpha*.04);
+ const raised=at(.7,-.92,60),level=at(.7);
+ assert(Math.abs(raised.turns[0]+.92)<1e-9);
+ const last=q=>q.paths[0].steps.at(-1);
+ assert.equal(last(raised)[0],last(level)[0]);
+ assert(Math.abs(last(raised)[1]/last(level)[1]-.5)<.003)
 });
 
 test('flat chalk grows with the pull and keeps a stable subset across strength changes',()=>{

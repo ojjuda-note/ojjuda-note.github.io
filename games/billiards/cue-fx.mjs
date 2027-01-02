@@ -220,6 +220,58 @@ function grains({age,angle,tip,p,fan},count,emit){
  }
 }
 
+// Share the 3D pull clock and strand geometry. Batch each strand into a
+// single canvas stroke and let the shaft and balls occlude it afterwards.
+export function flatCharge(g,x,z,tip,s,motion){
+ if(!motion)return;
+ const {level,spin,flow}=motion;
+ const {p,phase,light,max,particles}=level;
+ const ink='#'+light.toString(16).padStart(6,'0');
+ const tight=Math.min(1,(s.wind||0)*1.55);
+ const surge=max?Math.max(0,1-(s.fullAge??1)/.29)**2:0;
+ const flat=Math.hypot(tip.dx,tip.dz);
+ if(!flat)return;
+ g.save();g.translate(x,z);
+ // +Y runs from the tip to the grip. Foreshorten length, not width.
+ g.rotate(Math.atan2(-tip.dx,tip.dz));
+ g.fillStyle=ink;g.globalAlpha=.58;
+ g.beginPath();g.arc(0,0,.29+p*.68+.3*surge,0,2*Math.PI);g.fill();
+ if(particles){
+  const count=Math.min(10,particles);
+  g.globalAlpha=.48+.48*p;g.beginPath();
+  for(let i=0;i<count;i++){
+   const u=1-((i*.618034+flow)%1);
+   const a=i*2.4+spin+u*(level.winding?11:4);
+   const dx=Math.sin(a)*(.25+u*(phase===2?1.7:1.25+p))*(1-.55*tight);
+   const y=(.18+u*(phase===2?3.4:level.reach)*(1-.43*tight))*flat;
+   const r=(.084+.064*p)*(1.26-u*.6);
+   g.moveTo(dx+r,y);g.arc(dx,y,r,0,2*Math.PI)
+  }
+  g.fill()
+ }
+ if(level.winding||level.spark||level.current){
+  let color=null,arm=0;
+  g.globalAlpha=max?1:.94;
+  strands(level,s.pulse,0,tight,(start,dx,along,_depth,_width,hue)=>{
+   // MAX travels 51 units in 3D. The overhead cue ends at 30.
+   const y=Math.max(0,along)*flat*(max?30/51:1);
+   if(level.spark)hue=0xffcc64;
+   if(color!==hue){
+    if(color!==null)g.stroke();
+    if(level.winding){
+     const fade=Math.min(1,Math.max(0,arm++?(p-.6)/.10:(p-.4)/.05));
+     g.globalAlpha=.74*fade*fade*(3-2*fade)
+    }
+    color=hue;g.strokeStyle='#'+hue.toString(16).padStart(6,'0');
+    g.lineWidth=max?.16:level.spark?.18:.126;g.beginPath()
+   }
+   if(start)g.moveTo(dx,y);else g.lineTo(dx,y)
+  },spin);
+  if(color!==null)g.stroke()
+ }
+ g.restore()
+}
+
 // The flat table samples at most fourteen grains, with no extra canvas or timer.
 export function flatStrike(g,chalk,rotation){
  const cloud=strikeCloud(chalk);

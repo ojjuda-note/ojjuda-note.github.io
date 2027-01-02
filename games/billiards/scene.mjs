@@ -1,11 +1,10 @@
 import {clarity,focusArt} from './event-fade.mjs?v=1';
 import {closingView} from './finale.mjs?v=1';
-import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=12';
+import {cueFX,chargeMotion,tipPoint,flatStrike,flatCharge} from './cue-fx.mjs?v=13';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=6';
 import {presentation} from './presentation.mjs?v=2';
 import {flatRack,flatCeremony} from './ceremony.mjs?v=2';
-import {band,cssTint} from './energy.mjs?v=3';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=3';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
@@ -1250,7 +1249,7 @@ function overheadKick(s,height,manual,reduced){
 export function overhead(canvas,carom){
  const art=pocketArt(canvas);
  const g=canvas.getContext('2d'),bg=document.createElement('canvas');
- const markers=flatMarkers(T);
+ const markers=flatMarkers(T),pullClock=chargeMotion();
  const el=id=>document.getElementById(id);
  canvas.setAttribute('aria-label','2D 당구대');
  el('cueView').textContent='샷 방향';
@@ -1356,6 +1355,7 @@ export function overhead(canvas,carom){
   },
   draw(s,a,p,guide,changed,stroke,contact=[0,0]){
    if(!dirty&&!changed)return;dirty=false;
+   const motion=pullClock(s);
    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#08121b';g.fillRect(0,0,w,h);
    reel=null;
    const view=s.shotView;
@@ -1474,18 +1474,7 @@ export function overhead(canvas,carom){
     const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
     const u=x+tip.dx*30,v=y+tip.dz*30;
     g.save();g.lineCap='round';g.globalAlpha=f?.opacity??1;
-    if(s.charge>0){
-     const ink=cssTint(s.charge);
-     circle(x,y,.29+s.charge*.68,ink+'94');
-     if(band(s.charge)>=6){
-      const r=s.charge===1?.69:.35;
-      for(let i=0;i<14;i++){
-       const point=k=>.9*k,wiggle=k=>Math.sin(k*3.81+s.pulse*16)*r;
-       line(x+tip.dx*point(i)+tip.dz*wiggle(i),y+tip.dz*point(i)-tip.dx*wiggle(i),
-        x+tip.dx*point(i+1)+tip.dz*wiggle(i+1),y+tip.dz*point(i+1)-tip.dx*wiggle(i+1),.105,ink)
-      }
-     }
-    }
+    if(motion)flatCharge(g,x,y,tip,s,motion);
     line(x+.1,y+.12,u+.1,v+.12,.68,'#001e273f');
     line(x,y,u,v,.54,wood);
     line(x,y,x+tip.dx*.55,y+tip.dz*.55,.52,'#638ca9');g.restore()
