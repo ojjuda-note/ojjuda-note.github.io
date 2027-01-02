@@ -5,7 +5,8 @@ import {chooseScene,closePass,sceneEnd,shotView,contactPose,timeline,contactPoin
 import {cameraTime,onTape,directorMix} from '../games/billiards/broadcast.mjs';
 import {rack,shoot} from '../games/billiards/physics.mjs';
 import {winningBall} from '../games/billiards/reactions.mjs';
-import {framing} from '../games/billiards/orbit.mjs';
+import {cameraPan,jumpLens} from '../games/billiards/scene.mjs';
+import {framing,cueEye} from '../games/billiards/orbit.mjs';
 import {trackingLens} from '../games/billiards/lens.mjs';
 import * as T from '../games/billiards/three.module.min.js';
 const almost=(a,b,eps=1e-7)=>assert(Math.abs(a-b)<eps,`${a} vs ${b}`);
@@ -207,4 +208,113 @@ test('the third cushion is highlighted only while it can count for this shot',()
   check([rail(70),last],true);
   check([last,rail(70)],false)
  }
+});
+
+
+test('stereo follows the screen in front of the lens and keeps left and right behind it',()=>{
+ const tmp=new T.Vector3(),p=new T.Vector3();
+ for(const aspect of [390/844,844/390])for(let i=0;i<8;i++){
+  const lens=new T.PerspectiveCamera(58,aspect,.12,800),a=i*Math.PI/4;
+  const eye=cueEye({x:0,z:0},a);
+  lens.position.set(eye.x,eye.y,eye.z);
+  lens.lookAt(eye.tx,eye.ty,eye.tz);lens.updateMatrixWorld();
+  for(const jump of [false,true]){
+   if(jump)jumpLens(lens,aspect,{x:0,z:0,ux:Math.sin(a),uz:-Math.cos(a),height:4},{x:0,z:0});
+   let back=0,front=0;
+   for(const x of [-20,-10,0,10,20])for(let z=-48;z<=48;z+=4){
+    const pan=cameraPan(lens,tmp,x,z);
+    assert(Number.isFinite(pan)&&Math.abs(pan)<=.9);
+    p.set(x,1.12,z).applyMatrix4(lens.matrixWorldInverse);
+    if(p.z>0&&Math.abs(p.x)>.001){back++;assert.equal(Math.sign(pan),Math.sign(p.x))}
+    if(p.z< -lens.near){
+     front++;
+     almost(pan,T.MathUtils.clamp(p.set(x,1.12,z).project(lens).x,-.9,.9))
+    }
+   }
+   assert(front);if(!jump)assert(back);
+  }
+ }
+});
+test('zoom offsets stay audible in front and distant rear sources approach the centre',()=>{
+ const lens=new T.PerspectiveCamera(58,1,.1,800),tmp=new T.Vector3();
+ lens.position.set(0,1.12,0);lens.updateMatrixWorld();
+ lens.zoom=2;lens.updateProjectionMatrix();lens.projectionMatrix.elements[8]=.4;
+ const pan=(x,z)=>cameraPan(lens,tmp,x,z);
+ almost(pan(0,-12),-.4);almost(pan(0,0),0);almost(pan(0,12),0);
+ for(const sign of [-1,1]){
+  for(const z of [-1,-.0001,0,.0001,1])almost(pan(sign*8,z),sign*.9);
+  assert(Math.abs(pan(sign*8,40))<Math.abs(pan(sign*8,10)))
+ }
+});
+test('a carom rebound cannot turn a wide pass into a near miss or hide a close one',()=>{
+ const cases=[
+  [5.979013427142722,.8799044449068607,39.486358406756,213.75053904218584],
+  [5.713848322248899,.9820107816252859,42.909467205681935,501.1982633581092],
+  [4.743046381731369,.7786102134082467,12.449388351116927,749.7675459237574]
+ ];
+ const dense=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';an=1;return ta')();
+ for(const [angle,p,x,y] of cases){
+  const st=init('carom4');
+  Object.assign(st.balls[2],{x,y});
+  const round=v=>Math.round(v*1e6)/1e6;
+  const shot={dx:round(Math.sin(angle)),dy:round(-Math.cos(angle)),v:Math.round(40+800*p+1400*p*p)};
+  const tape=sim(st,shot),ref=dense(st,shot);
+  const base={carom:true,cue:0,balls:st.balls};
+  const pass=closePass({...tape,base,world:true,relaxed:true});
+  const first=tape.events[0];
+  assert.equal(first.t,'cush');
+  const i=Math.ceil(first.s/10),path=tape.frames[i].railPath;
+  assert(path);assert(!JSON.stringify(tape).includes('railPath'));
+  for(let step=0;step<10;step++){
+   const frame=ref.frames[(i-1)*10+step+2];
+   for(let j=0;j<4;j++)for(let a=0;a<2;a++)assert.equal(path[step*8+2*j+a],frame[3*j+a])
+  }
+  if(x>30)assert.equal(pass,null);
+  else{
+   assert.equal(pass.other,2);almost(pass.gap,.2676542);almost(pass.t,8.28748315);
+   assert.equal(closePass({...tape,base:{...base,online:true},world:true}),null)
+  }
+  assert(!sim(st,shot,true,true).frames.some(f=>f.railPath));
+  assert(!sim(st,shot,true,false,null,true).frames.some(f=>f.railPath))
+ }
+});
+test('a rounded jaw exit and an adjacent flat rail stay distinct at full and replay speed',()=>{
+ for(const [rule,x,z,a,p,jaw] of [
+  [8,9.511494258185849,-4.50939008872956,2.0271262381793784,.5746591126732529,true],
+  [9,-5.172249021707103,-1.310273177921772,-1.7765408395717617,.7026953835971653,false]
+ ]){
+  const base={...rack(rule),hand:false,shots:1,balls:[{n:0,x,z},{n:1,x:0,z:24}]};
+  const shot={...shoot(base,a,p),base,power:p},e=shot.events[0];
+  assert.equal(e.type,'rail');assert.equal(!!e.jaw,jaw);
+  assert.deepEqual(Object.keys(e),['type','n','t','v','wall']);
+  assert(!JSON.stringify(shot).includes('"jaw'));
+  for(const replay of [false,true]){
+   const state={...shot,replay},data=timeline(state);
+   assert.equal(!!contactPoint(base,shot.frames,e).reject,jaw);
+   assert.equal(chooseScene(state,data)?.kind==='reject',jaw)
+  }
+ }
+});
+test('the deciding eight stays visible at the pocket when the event falls on a recording tick',()=>{
+ const judge=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return ea')();
+ const st=init('pool8');st.inHand=false;st.breakShot=false;st.shots=2;
+ st.groups={p1:'solid',p2:'stripe'};
+ const x=.16770554054528475,z=-.24923895066604018,p=.9775001905392855;
+ const a=Math.atan2(25.6-x,z),round=v=>Math.round(v*1e6)/1e6;
+ st.balls=[st.balls[0],st.balls.find(b=>b.id===8)];
+ Object.assign(st.balls[0],{x:250+10*x,y:500+10*z});
+ Object.assign(st.balls[1],{x:250+10*(x+(25.6-x)*.48),y:500+10*z*.52});
+ const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p)};
+ const base={rule:8,turn:0,balls:st.balls.map(b=>({n:b.id}))};
+ const tape=sim(st,q),before=JSON.stringify(tape),won=judge(st,tape).st.over?.winner==='p1';
+ assert(won);
+ const shot={...tape,base,world:true,scored:won,won};shot.winning=winningBall(shot);
+ const e=tape.events.find(ev=>ev.t==='pocket'),data=timeline(shot),pot=data.pots[0];
+ assert.equal(e.s,60);assert.equal(pot.n,8);assert.equal(pot.t,e.s/10);
+ assert.equal(chooseScene(shot,data).kind,'winner');
+ const point=contactPoint(base,tape.frames,e,true),f=tape.frames.find(f=>!f[5]);
+ almost(point.x,f[3]/10-25,.00001);almost(point.z,f[4]/10-50,.00001);
+ almost(data.reel.x,point.x);almost(data.reel.z,point.z);
+ assert.equal(JSON.stringify(tape),before);assert(!before.includes('pocketEntries'));
+ assert.equal(sim(st,q,true,true).frames.pocketEntries,undefined)
 });

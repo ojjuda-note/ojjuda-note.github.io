@@ -156,7 +156,7 @@
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-makgo-name1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261227-webnames1"></script>
-<script defer src="/features/arcade/game-practice-menu.js?v=20270101-billiards98"></script>
+<script defer src="/features/arcade/game-practice-menu.js?v=20270102-billiards217"></script>
 <script id="mole-round-fallback">
 // Shared with the inline arcade fallback so a missing art bundle uses the same round.
 window.OjjudaMoleRound ??= (() => {
@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270102-jg31" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270102-billiards217" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -543,7 +543,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20270101-billiards98" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/world-game-screen.css?v=20261214-game-notice1">
 <script defer src="/shared/games/world-game-focus.js?v=20261204-arcade-focus1"></script>
-<script src="/shared/games/multiplayer-entry.js?v=20270101-billiards98" defer></script>
+<script src="/shared/games/multiplayer-entry.js?v=20270102-billiards217" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-promotions.css?v=20261204-agit-design1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/arcade/library.css?v=20261213-menu2">
 <script src="/features/arcade/library.js?v=20261220-night14" defer></script>
@@ -945,9 +945,1171 @@ async function _0(t,e){if(t.id==="park")return;let o=await S.from("place_message
 function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=false){
  // The local table supplies a fresh stroke for each preview or live shot.
  // Never consume client elevation on the server-compatible replay path.
- const air=legacy?null:stroke;
+ // First flat rail of a stationary object struck directly by the cue.
+  // Approximate residual skid using elapsed time and incoming speed in
+  // table units/s. Fade to the rolling model as sliding wears off.
+  // Alciatore TP B.27 (2023): tan(out)/tan(in) ~ 1/1.2 for a sliding
+  // bank. Limit the tangential impulse for grazing contacts.
+  let sliding=-1,contactTime=0,launch;
+  function bankFactor(time,normal,tangent){
+    sliding=-1;
+    const slip=Math.hypot(normal,tangent)-270*(time-contactTime);
+    const u=Math.min(1,Math.max(0,(slip-10)/36));
+    const loss=tangent?Math.min(1-.8/(1.2*.97),.32*normal/Math.abs(tangent)):0;
+    return 1-loss*u*u*(3-2*u)
+  }
+  // Drawing and audio only. Keep the bank centre on the same clock as the
+  // contact event. A world frame contains the end of tick 0, 10, 20, ...
+  function bankCentre(slot,step,x,z,normal,tangent,factor,past){
+   if(!o||step<=0)return;
+   Object.defineProperty(m,'bank',{value:{
+    slot,t:step/10,x:x/10-25,z:z/10-50,launch,offset:past*60,
+    incoming:Math.hypot(normal,tangent)/10,outgoing:Math.hypot(normal*.8,tangent*factor*.97)/10
+   }})
+  }
+  function alignBank(){
+   // Tick 0 ends 1/600 s after the opening pose. Retain the fractional
+   // times of both impacts when less than a frame separates them.
+   const bank=m.bank;
+   if(!bank||bank.t-launch.t>1+1e-9)return;
+   const [hit,rail,next]=f;
+   if(hit?.t!=='hit'||hit.b!==bank.slot||hit.s/10!==launch.t||
+      rail?.t!=='cush'||rail.b!==bank.slot||rail.s/10!==bank.t)return;
+   const first=launch.t+.1-launch.offset,last=bank.t+.1-bank.offset;
+   if(first<=0||first>=last||next&&next.s/10<last)return;
+   Object.defineProperty(hit,'bankTime',{value:first});
+   Object.defineProperty(hit,'bankCentres',{value:launch.centres});
+   Object.defineProperty(rail,'bankTime',{value:last});
+   launch.direct=true;launch.t=first;bank.t=last;
+   launch.offset=bank.offset=.1
+  }
+  // The previous render frame can predate the hit that drove this
+  // ball into the pocket. Capture its speed before stopping it. Keep
+  // the sample local to the audio tape, outside the serialized move.
+  function sink(ball,slot,step){
+   const event={t:"pocket",b:slot,s:step};
+   if(o&&!preview)Object.defineProperty(event,'entrySpeed',{value:Math.hypot(ball.vx,ball.vy)});
+   if(o&&!preview&&!legacy&&step>0){
+    // The rack precedes tick zero. Save the actual pocket centre even
+    // when the nearest recorded frame still shows the inbound ball.
+    if(!m.pocketEntries)Object.defineProperty(m,'pocketEntries',{value:[]});
+    const t=step/10,from=Math.max(0,Math.floor(t)-2),idx=slot*3;
+    const last=f.findLast(e=>e.b===slot||e.t==='hit'&&e.a===slot);
+    const start=Math.max(from,last?.s/10||0);
+    const i=Math.floor(start),a=m[i],b=m[i+1]||a;
+    const at=j=>a[j]+(b[j]-a[j])*(start-i);
+    m.pocketEntries[slot]={x:ball.x,z:ball.y,t,start,ax:at(idx),az:at(idx+1)}
+   }
+   ball.on=false;ball.vx=0;ball.vy=0;f.push(event)
+  }
+  const air=legacy?null:stroke;
  let free=!!air;
- let r=t.balls.map(F=>({...F,vx:0,vy:0})),a=ve(t);e.cx!==void 0&&e.cx!==null&&(r[a].x=e.cx,r[a].y=e.cy,r[a].on=!0);let i=r[a];i.vx=e.dx*e.v,i.vy=e.dy*e.v;let l=e.top||0,s=e.side||0,c=!1,d=t.mode==="pool8",p=r.length,f=[],m=[],h=()=>{let F=new Float32Array(p*3);for(let C=0;C<p;C++)F[C*3]=r[C].x,F[C*3+1]=r[C].y,F[C*3+2]=r[C].on?1:0;if(air)F.height=air.h;m.push(F)};o&&h();let u=484,b=0;for(;b<60*600;b++){if(sliced&&b&&b%144===0)yield;let F=!1;for(let C=0;C<p;C++){let x=r[C];if(!x.on)continue;const lifted=C===a&&air;
+ let r=t.balls.map(F=>({...F,vx:0,vy:0})),a=ve(t);e.cx!==void 0&&e.cx!==null&&(r[a].x=e.cx,r[a].y=e.cy,r[a].on=!0);let i=r[a];i.vx=e.dx*e.v,i.vy=e.dy*e.v;let l=e.top||0,s=e.side||0,c=!1,d=t.mode==="pool8",p=r.length,f=[],m=[],h=()=>{let F=new Float32Array(p*3);for(let C=0;C<p;C++)F[C*3]=r[C].x,F[C*3+1]=r[C].y,F[C*3+2]=r[C].on?1:0;if(air)F.height=air.h;m.push(F)};o&&h();let u=484,b=0;// Only a local carom tape needs the bent path within a rail frame.
+ // Keep one reusable ten-tick window. Copy only the intervals with
+ // a rebound, outside the serialized move and its 60 Hz samples.
+ const stride=p*2,trace=o&&!legacy&&!preview&&!d&&an===10?new Float32Array(an*stride):null;
+ let seen=0,rail=false,cornerStep=false;
+ // Local playback begins with the rack, then ticks 0,10,... . Mirror
+ // distance gives the fraction of the crossing tick after the rail.
+ // Do not change wire events, the solver or the ten saved trace samples.
+ const turns=o&&!legacy&&!preview&&an===10?[]:null;
+ const deep=turns&&d?[]:null;
+ // Use one scratch sample for an isolated local pool hit. Keep a copy
+ // only when one of its balls reaches a flat cushion in the same frame.
+ let recentHit;
+ function cushion(slot,speed,vertical,wall,normal,tangent,along){
+  const event={t:"cush",b:slot,s:b,v:speed};
+  if(trace&&!vertical&&f.length&&f[f.length-1].s===b&&f[f.length-1].b===slot)cornerStep=true;
+  f.push(event);
+  if(!turns||!b||!speed||m.bank?.slot===slot&&m.bank.t===b/an)return;
+  const past=Math.abs(normal-wall)/speed;
+  const cross=tangent-along*past;
+  if(d&&(vertical?Math.abs(cross-500)<26||Math.abs(cross-500)>474:Math.abs(cross-250)>223)){
+   // The world solver can defer a bounce while the ball is in the
+   // pocket search area. Reconstruct the incoming centre at first
+   // contact with the rounded end, only for the local playback tape.
+   const end=vertical?(cross<250?26:cross>750?974:cross<500?474:526):(cross<250?27:473);
+   const sign=wall===11?-1:1,edge=wall+sign*11;
+   const inward=11-Math.abs(normal-wall),offset=tangent-end;
+   const v2=speed*speed+along*along,det=inward*along+offset*speed;
+   const disc=121*v2-det*det;
+   if(!(disc>0))return;
+   const back=(offset*along-inward*speed+Math.sqrt(disc))/v2;
+   if(!(back>=-vr&&back<64*an*vr))return;
+   const depth=inward+speed*back,at=tangent-along*back;
+   if(depth<=0||(at-end)*(end===26||end===526||end===27?1:-1)>=0)return;
+   const center=edge-sign*depth;
+   const x=vertical?center:at,z=vertical?at:center;
+   const jaw={x:vertical?edge:end,z:vertical?end:edge};
+   const i=Math.ceil(b/an);
+   const turn={event,index:f.length-1,slot,x,z,vertical,t:i,jaw,speed:Math.sqrt(v2)};
+   // The pocket search can delay a reflection beyond the incoming
+   // frame. Keep these candidates out of single-frame interpolation.
+   if(back>=an*vr)turn.crossing=1+b/an-back*60;
+   (back>=8*an*vr?deep:turns).push(turn);
+   return
+  }
+  if(past>vr)return;
+  const x=vertical?wall:cross,z=vertical?cross:wall;
+  if(x<11||x>489||z<11||z>989)return;
+  const turn={event,index:f.length-1,slot,x,z,vertical,t:1+b/an-past*60};
+  const last=recentHit?.event;
+  if(last&&last===f[f.length-2]&&b>last.s&&b-last.s<=an&&(last.a===slot||last.b===slot))
+   turn.before=recentHit.centres.slice();
+  turns.push(turn)
+ }
+ function attachTurns(){
+  const cueSlot=a;
+  // Check speed and minimum separation along each linear leg.
+  function safePairPath(pair,path){
+   let ok=true;
+   for(let k=1;k<path.length&&ok;k++){
+    const a=path[k-1],b=path[k],dt=b[0]-a[0];
+    const dx=a[1]-a[3],dz=a[2]-a[4],vx=b[1]-b[3]-dx,vz=b[2]-b[4]-dz;
+    const f=Math.max(0,Math.min(1,-(dx*vx+dz*vz)/(vx*vx+vz*vz||1)));
+    if(Math.hypot(dx+f*vx,dz+f*vz)<22-1e-6)ok=false;
+    const frame=Math.floor(a[0]),p=m[frame],q=m[frame+1];
+    for(const j of [1,3]){
+     if(Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*60>(Er+1)*dt)ok=false;
+     // Reject even a possible crossing by a third ball in this frame.
+     for(let n=0;n<p.length;n+=3){
+      if(!p[n+2]||pair.includes(n/3))continue;
+      if(Math.min(p[n],q[n])<=Math.max(a[j],b[j])+22&&Math.max(p[n],q[n])>=Math.min(a[j],b[j])-22&&
+         Math.min(p[n+1],q[n+1])<=Math.max(a[j+1],b[j+1])+22&&Math.max(p[n+1],q[n+1])>=Math.min(a[j+1],b[j+1])-22)ok=false
+     }
+    }
+   }
+   return ok
+  }
+  function row(turn){
+   const {slot,t}=turn,i=Math.floor(t),a=m[i],end=m[i+1];
+   if(!a||!end||!a[slot*3+2]||!end[slot*3+2]||!d&&!a.railPath)return;
+   if(m.pocketEntries?.[slot]?.start<i+1||m.bank?.slot===slot&&i<=Math.floor(m.bank.t)+1)return;
+   if(turn.crossing!=null)return;
+   if(turn.jaw){
+    const j=slot*3,dx=turn.x-turn.jaw.x,dz=turn.z-turn.jaw.z;
+    // Both recorded segments must lead away from the lip. A late
+    // solver correction must never become a jump in position or speed.
+    const distance=p=>{
+     const x=p[j]-turn.x,z=p[j+1]-turn.z;
+     return x*dx+z*dz>0?Math.hypot(x,z):0
+    };
+    const inLen=distance(a),outLen=distance(end);
+    if(!inLen||!outLen||slot===cueSlot&&(a.height||end.height))return;
+    // Divide the interval by path length. Keep the original tape
+    // if the bend would add over 3% speed or lose more than 35%.
+    const length=inLen+outLen;
+    if(length*60>1.03*turn.speed||length*60<.65*turn.speed)return;
+    turn.t=i+inLen/length;
+    if(turn.t>=i+1||turn.t<=i)return
+   }
+   return a
+  }
+  function mark(turn,a){
+   const {event,slot,t,x,z,vertical}=turn;
+   const r={slot,t,x,z,vertical};
+   if(turn.jaw)r.jaw=turn.jaw;
+   Object.defineProperty(event,'railTurn',{value:r});
+   bend(a,r)
+  }
+  function bend(a,r){
+   const {slot}=r;
+   if(!a.railTurn)Object.defineProperty(a,'railTurn',{value:r});
+   else if(a.railBySlot?.[slot]||a.railTurn.slot===slot){
+    const first=a.railBySlot?.[slot]??a.railTurn;
+    (first.second??first).second=r
+   }
+   else{
+    // Keep the common single-ball interval allocation-free.
+    if(!a.railBySlot){
+     const bySlot=[];
+     bySlot[a.railTurn.slot]=a.railTurn;
+     Object.defineProperty(a,'railBySlot',{value:bySlot})
+    }
+    a.railBySlot[slot]=r
+   }
+  }
+  // Two reflections can share a solver step. Unfold the recorded
+  // centres: the solver tests X first, but Z can arrive earlier.
+  function corner(event,next,index){
+   const slot=event.b,step=event.s;
+   if(!step||event.bankTime!=null||next.bankTime!=null)return;
+   if(f[index-1]?.s>=step-an||f[index+2]?.s<=step+an)return;
+   const i=Math.ceil(step/an),a=m[i],path=a?.railPath;
+   if(!path||!m[i+1]||m.bank?.slot===slot&&i<=Math.floor(m.bank.t)+1)return;
+   if(slot===cueSlot&&(a.height||m[i+1].height))return;
+   const n=(step-1)%an,k=n*stride+2*slot;
+   const x=n?path[k-stride]:a[3*slot],z=n?path[k-stride+1]:a[3*slot+1];
+   const u=path[k],v=path[k+1],wx=x<250?11:489,wz=z<500?11:989;
+   const dx=Math.abs(x-wx)+Math.abs(u-wx),dz=Math.abs(z-wz)+Math.abs(v-wz);
+   if(!(dx>0&&dz>0)||Math.abs(dx/vr-event.v)>.05||
+      slot!==cueSlot&&Math.abs(.97*dz/vr-next.v)>.05||Math.hypot(dx,dz)>Er*vr+.001)return;
+   let tx=Math.abs(x-wx)/dx,tz=Math.abs(z-wz)/dz;
+   if(!(tx>0&&tx<1&&tz>0&&tz<1))return;
+   // A diagonal hit may differ by just the precision of the tape.
+   if(Math.abs(tx-tz)<.0001)tx=tz=(tx+tz)/2;
+   const ox=wx+Math.sign(x-wx)*dx*Math.abs(tx-tz);
+   const oz=wz+Math.sign(z-wz)*dz*Math.abs(tx-tz);
+   const hit=(e,vertical)=>{
+    mark({event:e,slot,vertical,x:vertical?wx:ox,z:vertical?oz:wz,t:i+(n+(vertical?tx:tz))/an},a);
+    e.railTurn.normalSpeed=(vertical?dx:dz)/vr
+   };
+   hit(event,tx<=tz);hit(next,tx>tz)
+  }
+  if(cornerStep)for(let i=0;i+1<f.length;i++){
+   const e=f[i],next=f[i+1];
+   if(e.t==='cush'&&next.t==='cush'&&next.b===e.b&&next.s===e.s)corner(e,next,i)
+  }
+  // Carom keeps all ten solver samples in a rebound frame. Fit a
+  // short, isolated run to those samples as a unit. A hit next to a
+  // rebound must not run a frame ahead of either ball.
+  if(!d)for(let n=0;n<turns.length;n++){
+   let start=turns[n].index;
+   const prev=f[start-1];
+   if(prev?.s>=f[start].s-an){
+    if(prev.t!=='hit'||f[start-2]?.s>=prev.s-an)continue;
+    start--
+   }
+   let last=start;
+   while(last+1<f.length&&f[last+1].s-f[last].s<=an)last++;
+   if(start===last||last-start>3||last===start+1&&f[last].t!=='hit'||
+      last-start===3&&(f[start].t!=='hit'||f[last].t!=='hit'))continue;
+   const parts=[];
+   let rail=n,prior=-1,ok=true;
+   for(let k=start;k<=last;k++){
+    const e=f[k],hit=e.t==='hit',r=hit?null:turns[rail++];
+    if(k>start&&e.s<=f[k-1].s||e.railTurn||e.bankTime!=null||
+       (hit? k!==last&&k!==start||!(e.centres?.[4]>.9&&e.centres[4]<1) : r?.event!==e)){ok=false;break}
+    const t=hit?e.s/an+e.centres[4]:r.t,i=Math.floor(t);
+    const a=hit?m[i]:row(r),end=m[i+1];
+    if(!a||!end||t<=prior||a.railTurn||a.height||end.height){ok=false;break}
+    prior=t;
+    if(hit){
+     const c=e.centres;
+     for(const j of [e.a,e.b]){
+      const x=c[j===e.a?0:2],z=c[j===e.a?1:3];
+      const path=a.railPath,u=(t-i)*(path?an:1),step=Math.floor(u);
+      const clear=h=>{
+       const idx=(h-1)*stride+2*j;
+       const px=!h?a[3*j]:path?path[idx]:end[3*j];
+       const pz=!h?a[3*j+1]:path?path[idx+1]:end[3*j+1];
+       return Math.hypot(px-x,pz-z)*(path?600:60)<=(Er+1)*Math.abs(h-u)+.05
+      };
+      if(!clear(step)||!clear(step+1)){ok=false;break}
+      parts.push({a,r:{slot:j,x,z,t},hit:j===e.a?e:null})
+     }
+    }else parts.push({a,r})
+   }
+   if(!ok||parts.some(({a,r},k)=>parts.slice(0,k).filter(p=>p.a===a&&p.r.slot===r.slot).length>=2))continue;
+   for(const {a,r,hit} of parts){
+    if(hit)Object.defineProperty(hit,'hitTime',{value:r.t});
+    if(r.event)mark(r,a);else bend(a,r)
+   }
+   n=rail-1
+  }
+  for(let n=0;n<turns.length;n++){
+   const turn=turns[n],{event,index,slot}=turn;
+   if(event.railTurn)continue;
+   const next=f[index+1],prev=f[index-1];
+   // A lone rebound can lead into two other rails on the same
+   // tick. Resolve the tie at the earlier contact, keeping the
+   // recorded order. Spread the outgoing correction over two frames.
+   if(d&&next?.t==='cush'&&next.s>event.s&&next.s-event.s<=an&&
+      !turn.jaw&&!(prev?.s>=event.s-an)&&f[index+2]?.s===next.s){
+    const one=turns[n+1],two=turns[n+2],last=f[index+2];
+    // A fourth, independent ball may reach another rail just after the tie.
+    const fourth=f[index+3],extra=turns[n+3];
+    const tail=fourth?.t==='cush'&&extra?.event===fourth&&!extra.jaw&&
+     fourth.s>last.s&&fourth.s<=last.s+an&&!(f[index+4]?.s<=fourth.s+2*an)&&
+     extra.slot!==slot&&extra.slot!==one?.slot&&extra.slot!==two?.slot&&
+     extra.t>two?.t&&row(extra);
+    if(one?.event===next&&two?.event===last&&!one.jaw&&!two.jaw&&
+       slot!==one.slot&&slot!==two.slot&&one.slot!==two.slot&&
+       one.t>two.t&&two.t>turn.t&&(tail||!(fourth?.s<=last.s+2*an))){
+     const t=two.t,left=Math.floor(t),right=left+2,j=one.slot*3;
+     const lead=row(turn),a=row(one),b=m[right];
+     if(lead&&a&&a===row(two)&&b?.[j+2]&&!a.jawPass&&!m[left+1].jawPass&&
+        !a.height&&!m[left+1].height&&!b.height&&!(m.pocketEntries?.[one.slot]?.start<=right)){
+      const {x,z}=one;
+      const incoming=Math.hypot(a[j]-x,a[j+1]-z)*6/(t-left);
+      const outgoing=Math.hypot(b[j]-x,b[j+1]-z)*6/(right-t);
+      // Skip any crossing with another moving ball. Minimise
+      // separation over each linear segment, including the tie.
+      const clear=(u,v,ax,az,bx,bz)=>{
+       const k=Math.floor(u),p=m[k],q=m[k+1];
+       for(let h=0;h<p.length;h+=3){
+        if(h===j||!p[h+2])continue;
+        const dx=q[h]-p[h],dz=q[h+1]-p[h+1];
+        const rx=p[h]+dx*(u-k)-ax,rz=p[h+1]+dz*(u-k)-az;
+        const vx=dx*(v-u)+ax-bx,vz=dz*(v-u)+az-bz;
+        const f=Math.max(0,Math.min(1,-(rx*vx+rz*vz)/(vx*vx+vz*vz||1)));
+        if(Math.hypot(rx+vx*f,rz+vz*f)<22.2)return false
+       }
+       return true
+      };
+      const phase=(left+1-t)/(right-t);
+      const mx=x+(b[j]-x)*phase,mz=z+(b[j+1]-z)*phase;
+      if(clear(left,t,a[j],a[j+1],x,z)&&clear(t,left+1,x,z,mx,mz)&&
+         clear(left+1,right,mx,mz,b[j],b[j+1])&&(one.t-left)/(t-left)<=1.05&&outgoing<=incoming&&outgoing>=.65*incoming&&
+         incoming<=Er/10&&Math.hypot(x-two.x,z-two.z)>44){
+       const pass={slot:one.slot,t,x,z,vertical:one.vertical,left,right,
+        ax:a[j],az:a[j+1],bx:b[j],bz:b[j+1],incoming,outgoing};
+       mark(turn,lead);
+       Object.defineProperty(next,'railTurn',{value:pass});
+       Object.defineProperty(a,'jawPass',{value:pass});
+       Object.defineProperty(m[left+1],'jawPass',{value:pass});
+       mark(two,a);
+       if(tail){
+        mark(extra,tail);
+        event.railTurn.run=4;
+        fourth.railTurn.inRun=pass.inRun=last.railTurn.inRun=true;
+        n++
+       }else{
+        event.railTurn.triple=1;pass.triple=2;last.railTurn.triple=3
+       }
+       n+=2;continue
+      }
+     }
+    }
+   }
+   // One ball rebounds just as it brushes a second ball, which then
+   // reaches the same rail. A solver rewind can put the hit before the
+   // first bounce. Only join them if the pair is already within 0.05
+   // solver units of contact and the entire path is clear.
+   let join=!turn.follow;
+   if(turn.follow&&turn.follow.event===next&&next.s===event.s){
+    const c=turn.follow.centres,dt=next.s/an+c[4]-turn.t;
+    const j=slot===next.a?0:2;
+    // A positive interval can also be too short to reach the
+    // measured point without exceeding the solver's maximum speed.
+    join=Math.hypot(c[j]-turn.x,c[j+1]-turn.z)*60>(Er+1)*dt||dt<=0
+   }
+   if(d&&!turn.jaw&&join&&next?.t==='hit'&&next.s===event.s&&
+      (next.a===slot||next.b===slot)&&next.bankTime==null&&event.bankTime==null&&
+      (!(prev?.s>=event.s-2*an)||turn.before&&prev.a===next.a&&prev.b===next.b&&
+       prev.bankTime==null&&prev.hitTime==null&&!(f[index-2]?.s>=prev.s-2*an))){
+    const back=turns[n+1],other=next.a===slot?next.b:next.a;
+    const t=turn.t,i=Math.floor(t),a=row(turn),b=m[i+1],end=m[i+2];
+    if(!a||!end||!back||back.event!==f[index+2]||back.slot!==other||
+       back.jaw||back.event.bankTime!=null||back.vertical!==turn.vertical||
+       (turn.vertical?back.x!==turn.x:back.z!==turn.z)||back.event.s>event.s+an||
+       f[index+3]?.s<=back.event.s+2*an||row(back)!==b||t<=i||back.t<=i+1)continue;
+    const pair=[slot,other],j=3*other,k=3*slot;
+    if([a,b,end].some(p=>p.height||p.railTurn||p.jawPass||!p[j+2]||!p[k+2])||
+       pair.some(s=>m.pocketEntries?.[s]?.start<=i+2||
+        m.bank?.slot===s&&i<=Math.floor(m.bank.t)+1))continue;
+    const lerp=(p,q,u)=>p+(q-p)*u;
+    const dx=lerp(a[j],b[j],t-i)-turn.x,dz=lerp(a[j+1],b[j+1],t-i)-turn.z;
+    const distance=Math.hypot(dx,dz);
+    if(Math.abs(distance-22)>.05)continue;
+    // A light earlier touch can keep both balls tangent up to the
+    // bounce. Retain its measured normal to avoid cutting a chord
+    // through the other ball when the two contacts share a frame.
+    const h=turn.before&&prev.a===next.a&&prev.b===next.b?turn.before:null;
+    const time=h&&prev.s/an+h[4],left=h?Math.floor(time):i;
+    const n1=slot===next.a?0:2,n2=2-n1;
+    const x=turn.x+(h?h[n2]-h[n1]:22*dx/distance);
+    const z=turn.z+(h?h[n2+1]-h[n1+1]:22*dz/distance);
+    if(Math.hypot(x-turn.x-dx,z-turn.z-dz)>.05)continue;
+    if(x<11||x>489||z<11||z>989)continue;
+    const sample=(p,u)=>[u,p[k],p[k+1],p[j],p[j+1]];
+    const u=back.t-i-1;
+    const path=[sample(a,i),[t,turn.x,turn.z,x,z],sample(b,i+1),
+     [back.t,lerp(b[k],end[k],u),lerp(b[k+1],end[k+1],u),back.x,back.z],sample(end,i+2)];
+    if(h){
+     const p=m[left];
+     if(!p||left<i-1||time<=left||time>=t||p.height||p.railTurn||p.jawPass||
+        !p[j+2]||!p[k+2]||pair.some(s=>m.bank?.slot===s&&left<=Math.floor(m.bank.t)+1)||
+        h[0]<11||h[0]>489||h[1]<11||h[1]>989||h[2]<11||h[2]>489||h[3]<11||h[3]>989||
+        Math.abs(Math.hypot(h[0]-h[2],h[1]-h[3])-22)>1e-6)continue;
+     const touch=[time,h[n1],h[n1+1],h[n2],h[n2+1]];
+     if(left<i)path.unshift(sample(p,left),touch);
+     else path.splice(1,0,touch)
+    }
+    if(!safePairPath(pair,path))continue;
+    if(h){
+     bend(m[left],{slot:prev.a,t:time,x:h[0],z:h[1]});
+     bend(m[left],{slot:prev.b,t:time,x:h[2],z:h[3]});
+     Object.defineProperties(prev,{hitTime:{value:time},bankCentres:{value:h}})
+    }
+    const c=slot===next.a?[turn.x,turn.z,x,z]:[x,z,turn.x,turn.z];
+    mark(turn,a);
+    bend(a,{slot:other,t,x,z});
+    Object.defineProperties(next,{hitTime:{value:t},bankCentres:{value:c}});
+    event.railTurn.followHit=true;
+    mark(back,b);back.event.railTurn.returnRail=true;
+    n++;continue
+   }
+   // A pair may meet twice with just one bank between them. The
+   // first hit and rail split the same display interval. Only move
+   // the two hits together when the whole exchange is isolated.
+   if(turn.before&&next&&turn.follow?.event===next&&prev.a===next.a&&prev.b===next.b&&
+      prev.bankTime==null&&next.bankTime==null&&event.bankTime==null&&
+      !(f[index-2]?.s>=prev.s-2*an)&&!(f[index+2]?.s<=next.s+2*an)){
+    const c=turn.before,h=turn.follow.centres,t=prev.s/an+c[4],u=next.s/an+h[4];
+    const i=Math.floor(t),end=Math.floor(u),a=row(turn);
+    if(!a||a!==m[i]||end<=i||!m[end+1]||t<=i||u<=end||!(t<turn.t&&turn.t<u))continue;
+    const pair=[prev.a,prev.b],path=[];
+    let ok=true;
+    for(let k=i;k<=end+1;k++){
+     const p=m[k];
+     if(p.height||p.railTurn||p.jawPass||pair.some(j=>!p[3*j+2]||m.bank?.slot===j&&i<=Math.floor(m.bank.t)+1||
+        m.pocketEntries?.[j]?.start<=end+1)){ok=false;break}
+     path.push([k,p[3*prev.a],p[3*prev.a+1],p[3*prev.b],p[3*prev.b+1]])
+    }
+    if(!ok)continue;
+    const q=(turn.t-t)/(i+1-t),rail=[turn.t];
+    for(let j=0;j<4;j++)rail.push(pair[j>>1]===slot?(j%2?turn.z:turn.x):c[j]+q*(path[1][1+j]-c[j]));
+    path.splice(1,0,[t,...c.slice(0,4)],rail);
+    path.splice(-1,0,[u,...h.slice(0,4)]);
+    if(!safePairPath(pair,path))continue;
+    const hit=(e,t,c)=>{
+     bend(m[Math.floor(t)],{slot:e.a,t,x:c[0],z:c[1]});
+     bend(m[Math.floor(t)],{slot:e.b,t,x:c[2],z:c[3]});
+     Object.defineProperties(e,{hitTime:{value:t},bankCentres:{value:c}})
+    };
+    hit(prev,t,c);mark(turn,a);hit(next,u,h);
+    event.railTurn.followHit=event.railTurn.betweenHits=true;
+    continue
+   }
+   // In pool the rebounding ball can hit a neighbour and be sent
+   // straight back into the rubber. Keep each part of this run on
+   // the same clock, including the two centres at impact.
+   if(turn.follow&&turn.follow.event===next&&next.bankTime==null&&event.bankTime==null){
+    // An earlier, unrelated pot can't occupy the same ball's path.
+    // A lead cushion may already be in the preceding display frame.
+    let firstRail;
+    if(prev.s>=event.s-an){
+     const apart=prev.t==='pocket'&&prev.b!==slot&&prev.b!==next.a&&prev.b!==next.b&&
+      (prev.pocketTime??prev.s/an)<turn.t;
+     const lead=prev.t==='cush'&&turns[n-1];
+     const clear=lead&&lead.event===prev&&!lead.jaw&&lead.slot!==slot&&
+      lead.t<turn.t&&(Math.floor(lead.t)<Math.floor(turn.t)||
+       !prev.railTurn&&Math.floor(lead.t)===Math.floor(turn.t)&&lead.slot!==next.a&&lead.slot!==next.b&&
+       slot!==next.a&&slot!==next.b&&Math.hypot(lead.x-turn.x,lead.z-turn.z)>44&&
+       !(f[index+2]?.s<=next.s+2*an))&&row(lead);
+     if(!(apart||clear)||f[index-2]?.s>=prev.s-an)continue;
+     if(clear&&!prev.railTurn)firstRail=lead
+    }
+    const c=turn.follow.centres,t=next.s/an+c[4],i=Math.floor(t);
+    const a=row(turn),first=m[i],end=m[i+1];
+    const after=f[index+2],back=after?.s<=next.s+an?turns[n+1]:null;
+    const involved=j=>j===next.a||j===next.b;
+    const tail=back&&back.event===after&&!back.jaw&&after.bankTime==null&&
+     involved(slot)&&back.t>t&&(involved(back.slot)||after.s>next.s)&&
+     !(f[index+3]?.s<=after.s+(involved(back.slot)?an:2*an))&&row(back);
+    const clear=(j,x,z)=>{
+     if(!first[j*3+2]||!end[j*3+2]||j===cueSlot&&(first.height||end.height)||
+        m.pocketEntries?.[j]?.start<i+1||m.bank?.slot===j&&i<=Math.floor(m.bank.t)+1)return false;
+     const from=a===first&&j===slot,to=tail===first&&j===back.slot;
+     const within=(px,pz,dt)=>Math.hypot(px-x,pz-z)*60<=(Er+1)*dt;
+     return (from?within(turn.x,turn.z,t-turn.t):within(first[j*3],first[j*3+1],t-i))&&
+      (to?within(back.x,back.z,back.t-t):within(end[j*3],end[j*3+1],1+i-t))
+    };
+    // A different pair may collide elsewhere on the same tick. If
+    // their measured times differ by less than 1/1000 of a frame,
+    // align the independent rail with that hit, preserving event order.
+    if(a&&a===first&&end&&event.s===next.s&&t<=turn.t&&turn.t-t<.001&&
+       !involved(slot)&&!firstRail&&!(prev?.s>=event.s-2*an)&&!(after?.s<=event.s+2*an)&&
+       !first.height&&!end.height&&t>i&&!first.railTurn&&!first.jawPass&&
+       clear(next.a,c[0],c[1])&&clear(next.b,c[2],c[3])){
+     const j=3*slot,pair=[next.a,next.b];
+     const sample=(p,u)=>[u,p[3*next.a],p[3*next.a+1],p[3*next.b],p[3*next.b+1]];
+     const path=[sample(first,i),[t,...c.slice(0,4)],sample(end,i+1)];
+     const speed=(p,dt)=>Math.hypot(p[j]-turn.x,p[j+1]-turn.z)*60/dt;
+     const approach=speed(first,t-i),exit=speed(end,i+1-t);
+     // Check the rail segment separately. The pair path above
+     // already checks both of the distant balls against each other.
+     const clearRail=()=>{
+      for(let n=0;n<first.length;n+=3){
+       if(!first[n+2]||n===j)continue;
+       if(Math.min(first[n],end[n])<=Math.max(first[j],end[j],turn.x)+22&&
+          Math.max(first[n],end[n])>=Math.min(first[j],end[j],turn.x)-22&&
+          Math.min(first[n+1],end[n+1])<=Math.max(first[j+1],end[j+1],turn.z)+22&&
+          Math.max(first[n+1],end[n+1])>=Math.min(first[j+1],end[j+1],turn.z)-22)return false
+      }
+      return pair.every((s,k)=>Math.hypot(turn.x-c[2*k],turn.z-c[2*k+1])>44)
+     };
+     if(approach<=Er+1&&exit<=approach&&(turn.t-i)/(t-i)<1.05&&
+        (i+1-turn.t)/(i+1-t)>.95&&safePairPath(pair,path)&&clearRail()){
+      turn.t=t;mark(turn,a);
+      event.railTurn.followHit=true;
+      bend(first,{slot:next.a,t,x:c[0],z:c[1]});
+      bend(first,{slot:next.b,t,x:c[2],z:c[3]});
+      Object.defineProperties(next,{hitTime:{value:t},bankCentres:{value:c}});
+      continue
+     }
+    }
+    const extra=turn.extraHit;
+    // A ball returning from the cushion can strike its neighbour
+    // while three other balls collide across the table. Resolve the
+    // three hits together only if their complete paths stay separate.
+    if(a&&end&&turn.lastHit&&extra?.event===after&&turn.lastHit.event===f[index+3]&&
+       involved(slot)&&!firstRail&&t>turn.t&&a===m[i-1]&&
+       !(f[index+4]?.s/an<=turn.lastHit.event.s/an+turn.lastHit.centres[4])&&!a.height&&!first.height&&!end.height&&
+       !a.railTurn&&!a.jawPass&&!first.railTurn&&!first.jawPass){
+     const group=[turn.follow,extra,turn.lastHit];
+     const slots=[...new Set(group.flatMap(h=>[h.event.a,h.event.b]))];
+     const times=group.map(h=>h.event.s/an+h.centres[4]);
+     if(slots.length!==5||!(i<times[0]&&times[0]<times[1]&&times[1]<times[2]&&times[2]<i+1)||
+        group.some(h=>h.event.bankTime!=null||h.event.hitTime!=null)||
+        slots.some(s=>!a[s*3+2]||!first[s*3+2]||!end[s*3+2]||
+         m.pocketEntries?.[s]?.start<=i+1||m.bank?.slot===s&&i<=Math.floor(m.bank.t)+2))continue;
+     const points=slots.map(s=>{
+      const j=s*3,path=[[i-1,a[j],a[j+1]]];
+      if(s===slot)path.push([turn.t,turn.x,turn.z]);
+      path.push([i,first[j],first[j+1]]);
+      group.forEach(({event:e,centres:c},n)=>{
+       if(s===e.a)path.push([times[n],c[0],c[1]]);
+       if(s===e.b)path.push([times[n],c[2],c[3]])
+      });
+      path.push([i+1,end[j],end[j+1]]);
+      return path
+     });
+     const knots=[i-1,turn.t,i,...times,i+1];
+     const tracks=points.map(path=>knots.map(t=>{
+      const n=path.findIndex(p=>p[0]>=t),b=path[n];
+      if(t===b[0])return b.slice(1);
+      const a=path[n-1],u=(t-a[0])/(b[0]-a[0]);
+      return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]
+     }));
+     let ok=true;
+     for(let h=0;h<slots.length&&ok;h++)for(let j=h+1;j<slots.length&&ok;j++){
+      const path=knots.map((u,k)=>[u,...tracks[h][k],...tracks[j][k]]);
+      if(!safePairPath(slots,path))ok=false
+     }
+     if(!ok)continue;
+     mark(turn,a);event.railTurn.run=4;
+     group.forEach(({event:e,centres:c},k)=>{
+      const t=times[k];
+      bend(first,{slot:e.a,t,x:c[0],z:c[1]});
+      bend(first,{slot:e.b,t,x:c[2],z:c[3]});
+      Object.defineProperties(e,{hitTime:{value:t},bankCentres:{value:c}})
+     });
+     continue
+    }
+    if(extra&&extra.event===after&&a&&end&&t>turn.t&&!(prev?.s>=event.s-2*an)&&
+       !involved(slot)&&after.bankTime==null&&!(f[index+3]?.s<=after.s+2*an)&&
+       clear(next.a,c[0],c[1])&&clear(next.b,c[2],c[3])){
+     const h=extra.centres,u=after.s/an+h[4];
+     const valid=(j,x,z)=>first[j*3+2]&&end[j*3+2]&&!(m.pocketEntries?.[j]?.start<i+1)&&
+      !(m.bank?.slot===j&&i<=Math.floor(m.bank.t)+1)&&
+      Math.hypot(first[j*3]-x,first[j*3+1]-z)*60<=(Er+1)*(u-i)&&
+      Math.hypot(end[j*3]-x,end[j*3+1]-z)*60<=(Er+1)*(1+i-u);
+     if(u>t&&u<i+1&&Math.floor(turn.t)<i&&!first.height&&!end.height&&
+        valid(after.a,h[0],h[1])&&valid(after.b,h[2],h[3])){
+      mark(turn,a);
+      event.railTurn.run=3;
+      for(const [e,time,p] of [[next,t,c],[after,u,h]]){
+       bend(first,{slot:e.a,t:time,x:p[0],z:p[1]});
+       bend(first,{slot:e.b,t:time,x:p[2],z:p[3]});
+       Object.defineProperties(e,{hitTime:{value:time},bankCentres:{value:p}})
+      }
+      continue
+     }
+    }
+    if(a&&end&&t>turn.t&&(tail||!(after?.s<=next.s+an))&&
+       clear(next.a,c[0],c[1])&&clear(next.b,c[2],c[3])){
+     if(firstRail)mark(firstRail,row(firstRail));
+     mark(turn,a);
+     event.railTurn.followHit=true;
+     if(firstRail&&Math.floor(firstRail.t)===Math.floor(turn.t)){
+      prev.railTurn.run=3;
+      event.railTurn.inRun=true
+     }
+     bend(first,{slot:next.a,t,x:c[0],z:c[1]});
+     bend(first,{slot:next.b,t,x:c[2],z:c[3]});
+     Object.defineProperties(next,{hitTime:{value:t},bankCentres:{value:c}});
+     if(tail){
+      mark(back,tail);
+      after.railTurn.returnRail=true;
+      n++
+     }
+     continue
+    }
+   }
+   // Two balls can reach separate cushions in a single solver tick.
+   // Keep their measured times only when both fit the recorded order.
+   if(next?.s===event.s&&next.t==='cush'&&next.b!==slot){
+    const other=turns[n+1],after=f[index+2];
+    if(other?.event!==next||turn.jaw||other.jaw||prev&&prev.s>=event.s-an||
+       after&&after.s<=event.s+an)continue;
+    const a=row(turn);
+    if(!a||row(other)!==a)continue;
+    if(turn.t>other.t){
+     if(d){
+      // Keep the earlier measured contact. The first ball can be
+      // very close to the rail at the saved frame, so distribute
+      // its adjustment over the preceding frame as well.
+      const t=other.t,i=Math.floor(t),left=i-1,right=i+1;
+      const start=m[left],end=m[right],j=3*slot,k=3*other.slot;
+      if(left<1||turn.t-t>1/an||t<=i||prev?.s>=event.s-2*an||
+         after?.s<=event.s+2*an||!start[j+2]||!start[k+2]||
+         start.height||a.height||end.height||start.railTurn||a.railTurn||
+         start.jawPass||a.jawPass||m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)continue;
+      const {x,z,vertical}=turn;
+      const incoming=Math.hypot(start[j]-x,start[j+1]-z)*6/(t-left);
+      const outgoing=Math.hypot(end[j]-x,end[j+1]-z)*6/(right-t);
+      if((turn.t-t)/(t-left)>.05||(turn.t-t)/(right-t)>.1||
+         outgoing>incoming||outgoing<incoming*.65||incoming>Er/10)continue;
+      const u=1/(t-left),mx=start[j]+u*(x-start[j]),mz=start[j+1]+u*(z-start[j+1]);
+      if(Math.hypot(mx-a[j],mz-a[j+1])>1)continue;
+      const path=[[left,start[j],start[j+1],start[k],start[k+1]],
+       [i,mx,mz,a[k],a[k+1]],[t,x,z,other.x,other.z],
+       [right,end[j],end[j+1],end[k],end[k+1]]];
+      if(!safePairPath([slot,other.slot],path))continue;
+      const pass={slot,t,x,z,vertical,left,right,ax:start[j],az:start[j+1],
+       bx:end[j],bz:end[j+1],incoming,outgoing,sharedTime:true};
+      Object.defineProperty(start,'jawPass',{value:pass});
+      Object.defineProperty(a,'jawPass',{value:pass});
+      Object.defineProperty(event,'railTurn',{value:pass});
+      mark(other,a);next.railTurn.sharedTime=true;
+      n++;continue
+     }
+     // Solver order breaks ties by slot. When sub-tick times cross,
+     // meet at their midpoint and spread the adjustment over the
+     // whole frame. Never compress the final fraction of a tick.
+     const t=(turn.t+other.t)/2,i=Math.floor(t);
+     if(turn.t-other.t>1/an||!(i<t&&t<i+1)||a.height||m[i+1].height)continue;
+     const safe=r=>{
+      const j=r.slot*3;
+      const distance=p=>Math.hypot(p[j]-r.x,p[j+1]-r.z);
+      const before=distance(a)/(t-i),after=distance(m[i+1])/(i+1-t);
+      return Math.abs((r.t-i)/(t-i)-1)<.1&&Math.abs((i+1-r.t)/(i+1-t)-1)<.1&&
+       after<=before&&before*60<=Er+1
+     };
+     if(!safe(turn)||!safe(other))continue;
+     turn.t=other.t=t;
+     mark(turn,a);mark(other,a);
+     event.railTurn.sharedTime=next.railTurn.sharedTime=true
+    }else{mark(turn,a);mark(other,a)}
+    n++
+    continue
+   }
+   if(prev&&event.s-prev.s<=an&&(!d||!next||next.b!==slot||next.t!=='cush'||close(turn,-1)))continue;
+   const a=row(turn);
+   if(!a)continue;
+   if(next&&next.s-event.s<=an){
+    // Keep both faces of an isolated corner, including a return
+    // from the opposite jaw of a pool pocket.
+    const other=turns[n+1],after=f[index+2];
+    if(next!==other?.event||slot!==next.b||next.s===event.s||
+       turn.vertical===other.vertical||after&&after.s-next.s<=an)continue;
+    const end=row(other);
+    if(!end||turn.t>=other.t)continue;
+    if(d){
+     // In a shared frame the first rebound becomes the approach
+     // to the second. Recheck that leg against both pocket jaws.
+     if(a===end){
+      const i=Math.floor(turn.t),last=m[i+1],j=slot*3;
+      const middle=Math.hypot(other.x-turn.x,other.z-turn.z);
+      const before=Math.hypot(a[j]-turn.x,a[j+1]-turn.z);
+      const tail=Math.hypot(last[j]-other.x,last[j+1]-other.z);
+      const clear=(p,q)=>!p.jaw||(q.x-p.x)*(p.x-p.jaw.x)+(q.z-p.z)*(p.z-p.jaw.z)>0;
+      if(!middle||!clear(turn,other)||!clear(other,turn))continue;
+      if(turn.jaw&&other.jaw){
+       const total=before+middle+tail;
+       turn.t=i+before/total;other.t=i+(before+middle)/total
+      }else if(turn.jaw)turn.t=i+(other.t-i)*before/(before+middle);
+      else if(other.jaw)other.t=turn.t+(i+1-turn.t)*middle/(middle+tail);
+      if(!(turn.t>i&&turn.t<other.t&&other.t<i+1))continue;
+      const speed=60*middle/(other.t-turn.t);
+      if(speed>1.05*(turn.speed??other.speed??Er))continue
+     }
+     if(after&&other.t>=after.s/an)continue
+    }
+    mark(turn,a);mark(other,end);
+    if(d){
+     event.railTurn.paired=true;
+     next.railTurn.paired=true
+    }
+    n++
+   }else if(!next||turn.t<(next.bankTime??next.s/an))mark(turn,a)
+  }
+  // Other balls can rebound in the same frame. Walk backwards so that
+  // the next contact already has its final presentation time. A hit,
+  // pot or another rail on this ball must still own its entire interval.
+  function close(turn,dir){
+   const {index,event,slot}=turn;
+   for(let j=index+dir;j>=0&&j<f.length;j+=dir){
+    const e=f[j];
+    if(Math.abs(e.s-event.s)>an)break;
+    if(e.s===event.s||e.b===slot||e.t==='hit'&&e.a===slot)return true
+   }
+   return false
+  }
+  for(let n=turns.length-1;n>=0;n--){
+   const turn=turns[n],{index,event}=turn;
+   if(event.railTurn)continue;
+   const next=f[index+1];
+   const a=row(turn);
+   if(next&&turn.t>=(next.bankTime??next.railTurn?.t??next.s/an))continue;
+   if(a&&!close(turn,-1)&&!close(turn,1))mark(turn,a)
+  }
+  // A delayed pocket rebound can leave the middle sample behind the
+  // rounded end. Repair the local display over the shortest safe span when
+  // both outside samples clear the jaw and no other event intervenes.
+  if(d)for(const turn of turns){
+   const {event,index,slot,jaw,x,z,speed}=turn;
+   if(!jaw||event.railTurn)continue;
+   const j=slot*3,i=Math.ceil(event.s/an),mid=m[i];
+   if(!mid)continue;
+   const clear=p=>(p[j]-x)*(x-jaw.x)+(p[j+1]-z)*(z-jaw.z)>0;
+   const start=clear(mid)?i:i-1;
+   const late=turn.crossing!=null;
+   const maxSpan=late?Math.min(16,Math.ceil(2*(i+1-turn.crossing)+2)):4;
+   search:for(let span=2;span<=maxSpan;span++)for(let shift=0;shift<=span-1+start-i;shift++){
+    const left=start-shift,right=left+span;
+    const a=m[left],b=m[right],prev=f[index-1],next=f[index+1];
+    if(left<1||!b||!a[j+2]||!b[j+2]||!clear(a)||!clear(b))continue;
+    if(prev&&Math.max(1+prev.s/an,prev.railTurn?.t??0)>=left||
+       next&&(next.railTurn?.t??next.s/an)<=right)continue;
+    let blocked=false;
+    for(let k=left;k<right;k++){
+     if(!m[k][j+2]||m[k].jawPass||slot===cueSlot&&(m[k].height||m[k+1].height)){
+      blocked=true;break
+     }
+    }
+    if(blocked)continue;
+    if(m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1||m.pocketEntries?.[slot]?.start<=right)continue;
+    const before=Math.hypot(a[j]-x,a[j+1]-z),after=Math.hypot(b[j]-x,b[j+1]-z);
+    const length=before+after,at=left+span*before/length;
+    if(!(at>left&&at<right))continue;
+    if(late){
+     // Validate the estimated crossing against the incoming tape.
+     // The earlier frame must point at this jaw and both the location
+     // and time must agree before moving any local sound or paint.
+     if(left<2||!m[left-1][j+2]||Math.abs(at-turn.crossing)>.25)continue;
+     const dx=a[j]-m[left-1][j],dz=a[j+1]-m[left-1][j+1];
+     const step=Math.hypot(dx,dz);
+     if(!(step>0)||(x-a[j])*dx+(z-a[j+1])*dz<=0||
+        Math.abs((x-a[j])*dz-(z-a[j+1])*dx)>.01*step||
+        Math.abs(left+before/step-at)>.25)continue
+    }else if(at<event.s/an||at-event.s/an>1.1)continue;
+    if(length*60/span>1.03*speed||length*60/span<.65*speed)continue;
+    // Each segment stays inside the box of its endpoints. Skip a
+    // correction if another ball can enter that box within one diameter.
+    const minX=Math.min(a[j],x,b[j])-22,maxX=Math.max(a[j],x,b[j])+22;
+    const minZ=Math.min(a[j+1],z,b[j+1])-22,maxZ=Math.max(a[j+1],z,b[j+1])+22;
+    let crowded=false;
+    for(let n=0;n<a.length;n+=3){
+     if(n===j||!a[n+2])continue;
+     if(Math.min(a[n],b[n])<=maxX&&Math.max(a[n],b[n])>=minX&&
+        Math.min(a[n+1],b[n+1])<=maxZ&&Math.max(a[n+1],b[n+1])>=minZ){crowded=true;break}
+    }
+    if(crowded)continue;
+    const pass={slot,t:at,x,z,vertical:turn.vertical,jaw,left,ax:a[j],az:a[j+1],bx:b[j],bz:b[j+1],speed:length*6/span};
+    if(span>2)pass.right=right;
+    Object.defineProperty(event,'railTurn',{value:pass});
+    for(let k=left;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
+    break search
+   }
+  }
+  // A delayed second lip can borrow the first complete frame
+  // after a normal jaw contact. That earlier bend is still intact.
+  if(d)for(const turn of turns){
+   const {event,index,slot,jaw}=turn;
+   if(!jaw||event.railTurn||event.bankTime!=null||turn.crossing!=null)continue;
+   const next=f[index+1],exit=next?.railTurn;
+   if(!exit?.jaw||exit.slot!==slot||turn.vertical===exit.vertical||
+      exit.left!==Math.floor(turn.t)+1||!exit.speed||f[index-1]?.s>=event.s-2*an)continue;
+   const a=row(turn);
+   if(!a||a.railTurn||a.jawPass||exit.t<=turn.t||exit.t-turn.t>1)continue;
+   if((turn.x-exit.x)*(exit.x-exit.jaw.x)+(turn.z-exit.z)*(exit.z-exit.jaw.z)<=0||
+      (exit.x-turn.x)*(turn.x-jaw.x)+(exit.z-turn.z)*(turn.z-jaw.z)<=0)continue;
+   const j=slot*3,b=m[exit.left];
+   if(Math.abs(6*Math.hypot(b[j]-turn.x,b[j+1]-turn.z)/(exit.left-turn.t)-exit.speed)>exit.speed*.1)continue;
+   let clear=true;
+   for(let h=0;h<a.length;h+=3)if(h!==j&&a[h+2]&&
+    Math.hypot(a[h]-turn.x,a[h+1]-turn.z)<=22+2*Er/60)clear=false;
+   if(!clear)continue;
+   mark(turn,a);
+   event.railTurn.paired=exit.paired=true
+  }
+  // A flat bank can reach a second face on either side of a saved
+  // frame. The sample can sit just inside the lip in both cases.
+  // Start at the measured bank, leaving the first approach untouched.
+  if(d)for(const [n,turn] of turns.entries()){
+   const {event,index,slot,x,z,jaw,vertical}=turn;
+   if(!jaw||turn.crossing!=null||event.railTurn||event.bankTime!=null)continue;
+   const prev=f[index-1],prior=turns[n-1],next=f[index+1];
+   const fresh=prior&&!prior.jaw&&prior.event===prev&&!prev.railTurn&&prev.bankTime==null&&row(prior);
+   const lead=fresh?prior:prev?.railTurn;
+   if(!lead||lead.slot!==slot||lead.vertical===vertical||lead.jaw||lead.second||
+      lead.left!=null||lead.followHit||lead.returnRail||lead.paired||lead.triple||
+      event.s-prev.s>2*an||f[index-2]?.s>=prev.s-2*an)continue;
+   const left=lead.t,i=Math.floor(left),a=m[i],j=slot*3;
+   if(!a||(fresh?!!a.railTurn:a.railTurn!==lead)||a.railBySlot||i===left||i<1||m.bank?.slot===slot&&i<=Math.floor(m.bank.t)+1)continue;
+   const incoming=turn.speed/10,t=left+Math.hypot(x-lead.x,z-lead.z)*6/incoming;
+   if(t>=i+1&&m[i+1]?.[j+2]&&Math.hypot(m[i+1][j]-x,m[i+1][j+1]-z)>11)continue;
+   const first=Math.hypot(lead.x-a[j],lead.z-a[j+1])*6/(left-i);
+   if(!(t>left&&t-left<=1&&t>=event.s/an&&t<=event.s/an+1.1&&
+        first<=Er/10&&incoming<=first&&incoming>=first*.65))continue;
+   const clear=(px,pz)=>(px-x)*(x-jaw.x)+(pz-z)*(z-jaw.z)>0;
+   if(!clear(lead.x,lead.z))continue;
+   for(let right=i+2;right<=i+4;right++){
+    const b=m[right],end=m[right+1];
+    if(!end?.[j+2]||m.pocketEntries?.[slot]?.start<=right||next&&next.s/an<=right+1)break;
+    if(!clear(b[j],b[j+1]))continue;
+    const outgoing=Math.hypot(b[j]-x,b[j+1]-z)*6/(right-t);
+    const v=Math.hypot(end[j]-b[j],end[j+1]-b[j+1])*6;
+    if(!(outgoing<=incoming&&outgoing>=incoming*.65&&outgoing>=v*.97&&outgoing<=v*1.1))continue;
+    let safe=true;
+    const guard=22+(Er/10+first)/12;
+    for(let k=i;k<=right&&safe;k++){
+     const p=m[k],before=k<t,u=(k-t)/((before?left:right)-t);
+     const px=k===i?p[j]:x+u*((before?lead.x:b[j])-x);
+     const pz=k===i?p[j+1]:z+u*((before?lead.z:b[j+1])-z);
+     if(p.jawPass||p.height||k>i&&p.railTurn||Math.hypot(px-p[j],pz-p[j+1])>11)safe=false;
+     for(let h=0;h<p.length;h+=3)if(h!==j&&p[h+2]&&Math.hypot(px-p[h],pz-p[h+1])<=guard)safe=false
+    }
+    if(!safe)continue;
+    const pass={slot,t,x,z,vertical,jaw,left,right,ax:lead.x,az:lead.z,bx:b[j],bz:b[j+1],incoming,outgoing,paired:true};
+    if(fresh)mark(prior,fresh);
+    prev.railTurn.paired=true;
+    Object.defineProperty(event,'railTurn',{value:pass});
+    for(let k=i;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
+    break
+   }
+  }
+  // When an isolated glancing shot would cut through the rounded jaw
+  // on its way out, move the display contact along that same circle.
+  // Project its normal into the visible arc from the outgoing sample.
+  if(d)for(const turn of turns){
+   const {event,index,slot,jaw,speed,vertical}=turn;
+   if(!jaw||event.railTurn||event.bankTime!=null)continue;
+   const i=Math.ceil(event.s/an),j=slot*3,prev=f[index-1],next=f[index+1];
+   // Only an immediately preceding crossing may belong to this short
+   // approach. Longer delays need the gradual roll-out below.
+   const late=turn.crossing!=null;
+   if(late&&(turn.crossing<i-1||turn.crossing>i))continue;
+   const heading=Math.atan2(turn.z-jaw.z,turn.x-jaw.x);
+   const velocity=(a,b)=>6*Math.hypot(a[j]-b[j],a[j+1]-b[j+1]);
+   const clear=(a,x,z)=>(a[j]-x)*(x-jaw.x)+(a[j+1]-z)*(z-jaw.z)>0;
+   fit:for(let right=i+2;right<=i+12;right++){
+    const b=m[right];
+    if(!m[right+1]?.[j+2]||m.pocketEntries?.[slot]?.start<=right||
+       next&&next.s/an<=right+1)break;
+    const dx=b[j]-jaw.x,dz=b[j+1]-jaw.z,distance=Math.hypot(dx,dz);
+    if(distance<=12)continue;
+    const direct=clear(b,turn.x,turn.z);
+    if(direct&&right<=i+5)continue;
+    const angle=Math.atan2(dz,dx)-heading;
+    const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+    // Keep one solver unit of clearance at the far end of the leg.
+    const shift=direct?0:delta-Math.sign(delta)*Math.acos(12/distance);
+    if(Math.abs(shift)>.25)continue;
+    const x=jaw.x+11*Math.cos(heading+shift),z=jaw.z+11*Math.sin(heading+shift);
+    if((x-jaw.x)*(turn.x-jaw.x)<=0||(z-jaw.z)*(turn.z-jaw.z)<=0)continue;
+    for(let left=i;left>=Math.max(2,i-2);left--){
+     if(prev&&1+prev.s/an>=left||!m[left-1][j+2]||
+        m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)break;
+     const a=m[left];
+     if(!clear(a,x,z))continue;
+     const v=velocity(m[left-1],a),w=velocity(b,m[right+1]);
+     const incoming=Math.min(v,speed/10);
+     if(!(incoming>0&&incoming>=v*.9&&incoming<=Er/10))continue;
+     const t=left+6*Math.hypot(a[j]-x,a[j+1]-z)/incoming;
+     if(!(t>left&&t<right))continue;
+     if(late?Math.abs(t-turn.crossing)>.25:t<event.s/an||t>event.s/an+1.1)continue;
+     const outgoing=6*Math.hypot(b[j]-x,b[j+1]-z)/(right-t);
+     if(!(outgoing<=incoming&&outgoing>=incoming*.65&&outgoing>=w*.97&&outgoing<=w*1.1))continue;
+     const guard=22+(Er/10+incoming)/12;
+     let safe=true;
+     for(let k=left;k<=right&&safe;k++){
+      const p=m[k],before=k<t,u=(k-t)/((before?left:right)-t),end=before?a:b;
+      const px=x+(end[j]-x)*u,pz=z+(end[j+1]-z)*u;
+      if(p.jawPass||p.height||p.railTurn||Math.hypot(px-p[j],pz-p[j+1])>11)safe=false;
+      for(let n=0;n<p.length;n+=3)if(n!==j&&p[n+2]&&Math.hypot(px-p[n],pz-p[n+1])<=guard)safe=false
+     }
+     if(!safe)continue;
+     const pass={slot,t,x,z,vertical,jaw,left,right,ax:a[j],az:a[j+1],bx:b[j],bz:b[j+1],incoming,outgoing};
+     Object.defineProperty(event,'railTurn',{value:pass});
+     for(let k=left;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
+     break fit
+    }
+   }
+  }
+  // A different ball can drop just after a rebound. Its old pocket
+  // clock skipped the rack frame and hid the rebound. Use the normal
+  // tape up to its last moving sample, then roll to the measured rim.
+  if(d&&m.pocketEntries)for(const turn of turns){
+   const {event,index,slot,t}=turn,pot=f[index+1];
+   if(turn.jaw||event.railTurn||event.bankTime!=null||pot?.t!=='pocket'||
+      pot.b===slot||pot.s-event.s>an||pot.s===event.s||pot.pocketTime!=null)continue;
+   const entry=m.pocketEntries[pot.b],right=1+pot.s/an,left=Math.ceil(right)-1;
+   const j=3*pot.b,a=m[left],b=m[left+1],start=row(turn);
+   if(!start||!entry||!b||!a[j+2]||b[j+2]||a.jawPass||right<=t||
+      a.height||b.height||m.bank?.slot===pot.b||entry.start>left||
+      f[index-1]?.s/an>=entry.start-1||f[index+2]?.s/an<=right+1)continue;
+   const x=a[j],z=a[j+1],speed=Math.hypot(entry.x-x,entry.z-z)*6/(right-left);
+   if(!(speed>0&&Math.abs(speed-pot.entrySpeed/10)<=.03*speed+.001))continue;
+   mark(turn,start);
+   Object.defineProperty(pot,'pocketTime',{value:right});
+   const pass={slot:pot.b,left,right,t:left,x,z,ax:x,az:z,bx:entry.x,bz:entry.z,speed};
+   Object.defineProperty(a,'jawPass',{value:pass});
+   entry.start=left;entry.t=right;entry.ax=x;entry.az=z
+  }
+  // A short bank into a pocket used to draw a straight line
+  // through the bounce. Both events must use the rack's extra frame.
+  if(d&&m.pocketEntries)for(const turn of turns){
+   const {event,index,slot,x,z,vertical,jaw}=turn;
+   const entry=m.pocketEntries[slot],pot=f[index+1];
+   if(!entry||turn.crossing!=null||event.railTurn||event.bankTime!=null||
+      pot?.t!=='pocket'||pot.b!==slot||pot.pocketTime!=null||entry.start<event.s/an||entry.start>event.s/an+1)continue;
+   const left=Math.floor(turn.t),right=1+pot.s/an,j=slot*3,a=m[left];
+   if(!a?.[j+2])continue;
+   // The rounded end and the flat rail have different normals.
+   // Estimate the jaw time from the approach, not the exit velocity.
+   const t=jaw?left+Math.hypot(a[j]-x,a[j+1]-z)*60/turn.speed:turn.t;
+   if(jaw&&(Math.abs(t-1-event.s/an)>.11||t>=left+1))continue;
+   if(left<1||t<=left||right<=t||right>m.length-1)continue;
+   if(f[index-1]?.s/an>=left-2||f[index+2]?.s/an<=right+1)continue;
+   if(m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)continue;
+   if(jaw){
+    const clear=(px,pz)=>(px-x)*(x-jaw.x)+(pz-z)*(z-jaw.z)>0;
+    if(!clear(a[j],a[j+1])||!clear(entry.x,entry.z))continue
+   }else if(vertical?(a[j]-x)*(entry.x-x)<=0:(a[j+1]-z)*(entry.z-z)<=0)continue;
+   const incoming=Math.hypot(a[j]-x,a[j+1]-z)*6/(t-left);
+   const outgoing=Math.hypot(entry.x-x,entry.z-z)*6/(right-t);
+   if(!(outgoing>0&&outgoing<=incoming*1.03&&outgoing>=incoming*.55&&
+        outgoing<=pot.entrySpeed*.105&&incoming<=Er/10+.1))continue;
+   let blocked=false;
+   for(let k=left;k<right;k++){
+    if(!m[k]?.[j+2]||m[k].jawPass||slot===cueSlot&&(m[k].height||m[k+1]?.height)){
+     blocked=true;break
+    }
+   }
+   if(blocked)continue;
+   if(jaw||entry.start>event.s/an){
+    // Both legs stay in the box of the three measured centres.
+    for(let h=0;h<a.length;h+=3){
+     if(h===j||!a[h+2])continue;
+     const b=m[Math.ceil(right)];
+     if(Math.min(a[h],b[h])<=Math.max(a[j],x,entry.x)+22&&
+        Math.max(a[h],b[h])>=Math.min(a[j],x,entry.x)-22&&
+        Math.min(a[h+1],b[h+1])<=Math.max(a[j+1],z,entry.z)+22&&
+        Math.max(a[h+1],b[h+1])>=Math.min(a[j+1],z,entry.z)-22)blocked=true
+    }
+    if(blocked)continue
+   }
+   const pass={slot,t,x,z,vertical,left,right,ax:a[j],az:a[j+1],bx:entry.x,bz:entry.z,incoming,outgoing};
+   if(jaw)pass.jaw=jaw;
+   Object.defineProperty(event,'railTurn',{value:pass});
+   Object.defineProperty(pot,'pocketTime',{value:right});
+   for(let k=left;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
+   entry.start=t;entry.t=right;entry.ax=x;entry.az=z
+  }
+  function fitExit(turn,left,right,t,x,z,incoming,outgoing,repair=false){
+    const {event,slot,vertical,jaw,index}=turn,j=3*slot,a=m[left],b=m[right],end=m[right+1];
+    const touches=e=>e.b===slot||e.t==='hit'&&e.a===slot;
+    const span=right-t,avg=Math.hypot(b[j]-x,b[j+1]-z)*6/span;
+    const exit=Math.hypot(end[j]-b[j],end[j+1]-b[j+1])*6;
+    // A quadratic velocity profile preserves the two endpoint
+    // speeds and integrates exactly to the observed displacement.
+    const drop=outgoing-exit,curve=6*(avg-(outgoing+exit)/2);
+    if(!(exit>0&&drop>0&&Math.abs(curve)<=drop))return false;
+    const fraction=u=>u*(outgoing+u*((curve-drop)/2-u*curve/3))/avg;
+    let safe=true;
+    for(let k=index+1;k<f.length&&f[k].s/an<=right+1;k++)if(touches(f[k]))safe=false;
+    let ax=a[j],az=a[j+1];
+    for(let k=left;k<right&&safe;k++){
+     const row=m[k],q=m[k+1],before=k+1<t,u=before?(k+1-t)/(left-t):fraction((k+1-t)/span);
+     const bx=x+u*((before?a:b)[j]-x),bz=z+u*((before?a:b)[j+1]-z);
+     // A centre recorded inside the rubber is not a valid endpoint.
+     // Allow at most one diameter there. Keep the ordinary radius
+     // limit everywhere else, including the first valid return sample.
+     const inside=repair&&Math.hypot(q[j]-jaw.x,q[j+1]-jaw.z)<11;
+     if(!row[j+2]||row.jawPass||row.height||q.height||
+        Math.hypot(bx-q[j],bz-q[j+1])>(inside?22:11)){safe=false;break}
+     const bend=k<t&&k+1>t;
+     const x0=Math.min(ax,bx,bend?x:ax)-22,x1=Math.max(ax,bx,bend?x:ax)+22;
+     const z0=Math.min(az,bz,bend?z:az)-22,z1=Math.max(az,bz,bend?z:az)+22;
+     for(let n=0;n<row.length;n+=3){
+      if(n===j||!row[n+2])continue;
+      const extra=(row.railBySlot?.[n/3]||row.railTurn?.slot===n/3)?Er/60:0;
+      if(Math.min(row[n],q[n])<=x1+extra&&Math.max(row[n],q[n])>=x0-extra&&
+         Math.min(row[n+1],q[n+1])<=z1+extra&&Math.max(row[n+1],q[n+1])>=z0-extra){safe=false;break}
+     }
+     ax=bx;az=bz
+    }
+    if(!safe)return false;
+    const pass={slot,t,x,z,vertical,jaw,left,right,ax:a[j],az:a[j+1],bx:b[j],bz:b[j+1],
+     incoming,outgoing,fraction,speedAt:u=>outgoing-u*drop+curve*u*(1-u)};
+    Object.defineProperty(event,'railTurn',{value:pass});
+    for(let k=left;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
+    return true
+  }
+  // A slow ball can cross a jaw several ticks before the solver
+  // releases it. Keep unrelated events in order. Ease back to the
+  // outgoing samples without adding speed or moving a saved centre.
+  if(d)for(const turn of turns){
+   const {event,index,slot,x:cx,z:cz,jaw,crossing}=turn;
+   if(event.railTurn||!jaw||crossing==null||event.bankTime!=null)continue;
+   const j=slot*3,prev=f[index-1],next=f[index+1];
+   const stamp=e=>e.railTurn?.t??e.hitTime??e.pocketTime??e.bankTime??e.s/an;
+   // Three milliseconds of separation keep a previous contact first.
+   const t=prev?Math.max(crossing,stamp(prev)+.003*60):crossing;
+   if(t-crossing>1.6||t>=event.s/an||next&&t>=stamp(next))continue;
+   const touches=e=>e.b===slot||e.t==='hit'&&e.a===slot;
+   let left=Math.max(2,Math.floor(crossing)-8);
+   for(let k=index-1;k>=0&&f[k].s/an>=left-2;k--)if(touches(f[k])){
+    left=Math.max(left,Math.ceil(stamp(f[k]))+1);break
+   }
+   const a=m[left],p=m[left-1];
+   if(!a?.[j+2]||!p[j+2]||left>=crossing||
+      m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)continue;
+   const clear=(b,x,z)=>(b[j]-x)*(x-jaw.x)+(b[j+1]-z)*(z-jaw.z)>0;
+   const dx=a[j]-p[j],dz=a[j+1]-p[j+1],step=Math.hypot(dx,dz);
+   if(!clear(a,cx,cz)||Math.abs(dx*(cz-a[j+1])-dz*(cx-a[j]))>.01*step||
+      dx*(cx-a[j])+dz*(cz-a[j+1])<=0)continue;
+   const heading=Math.atan2(cz-jaw.z,cx-jaw.x);
+   for(let right=Math.ceil(t)+16;right<=t+48;right++){
+    const b=m[right],end=m[right+1];
+    if(!end?.[j+2]||m.pocketEntries?.[slot]?.start<=right)break;
+    let x=cx,z=cz;
+    if(!clear(b,x,z)){
+     // A shallow exit can pass behind the tangent of the original
+     // contact. Keep the new contact on the same rounded end and
+     // within a quarter radian of the measured approach.
+     const bx=b[j]-jaw.x,bz=b[j+1]-jaw.z,d=Math.hypot(bx,bz);
+     if(d<=12)continue;
+     const angle=Math.atan2(bz,bx)-heading;
+     const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+     const shift=delta-Math.sign(delta)*Math.acos(12/d);
+     if(Math.abs(shift)>.25)continue;
+     x=jaw.x+11*Math.cos(heading+shift);
+     z=jaw.z+11*Math.sin(heading+shift);
+     if((x-jaw.x)*(cx-jaw.x)<=0||(z-jaw.z)*(cz-jaw.z)<=0||!clear(a,x,z))continue
+    }
+    const incoming=Math.hypot(x-a[j],z-a[j+1])*6/(t-left);
+    if(!(incoming>=step*6*.8&&incoming<=step*6&&incoming<=Er/10))continue;
+    const outgoing=Math.min(incoming,turn.speed/10);
+    if(fitExit(turn,left,right,t,x,z,incoming,outgoing))break
+   }
+  }
+  // If the recorded centre enters the rubber, find the entry from
+  // the tape itself. Near rest, extrapolating from the much slower
+  // release velocity would put this bounce dozens of frames early.
+  if(deep)for(const turn of deep.length?turns.concat(deep):turns){
+   const {event,index,slot,jaw,x,z}=turn;
+   if(!jaw||event.railTurn||turn.crossing==null||event.bankTime!=null)continue;
+   const j=slot*3,last=Math.ceil(event.s/an),prev=f[index-1],next=f[index+1];
+   const inside=p=>p?.[j+2]&&Math.hypot(p[j]-jaw.x,p[j+1]-jaw.z)<11;
+   if(!inside(m[last]))continue;
+   let left=last;
+   while(left>=last-32&&inside(m[left]))left--;
+   if(left<2||left<last-32||!m[left]?.[j+2]||m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1||
+      prev&&(prev.railTurn?.t??prev.hitTime??prev.pocketTime??prev.bankTime??1+prev.s/an)>=left)continue;
+   const a=m[left],b=m[left+1],dx=b[j]-a[j],dz=b[j+1]-a[j+1];
+   const length=Math.hypot(dx,dz),phase=Math.hypot(a[j]-x,a[j+1]-z)/length;
+   if(!(phase>0&&phase<1&&length*60<=Er)||
+      Math.hypot(a[j]+phase*dx-x,a[j+1]+phase*dz-z)>.01)continue;
+   const clear=p=>(p[j]-x)*(x-jaw.x)+(p[j+1]-z)*(z-jaw.z)>0;
+   if(!clear(a))continue;
+   const t=left+phase,incoming=6*length;
+   for(let right=last+1;right<=t+48;right++){
+    const target=m[right];
+    if(!m[right+1]?.[j+2]||m.pocketEntries?.[slot]?.start<=right||next&&next.s/an<=right+1)break;
+    if(!clear(target))continue;
+    if(fitExit(turn,left,right,t,x,z,incoming,incoming,true))break
+   }
+  }
+  // An unrelated rail may already own the last tick before this
+  // event. Keep that time and use the incoming line after the
+  // previous bank. Only extend the deceleration while the path
+  // stays within one radius of every saved sample.
+  if(d)for(const turn of turns){
+   const {index,event,slot,jaw,x,z,crossing}=turn;
+   const prev=f[index-1]?.railTurn;
+   if(!prev||prev.slot===slot||!jaw||event.railTurn||crossing==null||event.bankTime!=null||
+      prev.t<=crossing||prev.t-crossing>2||prev.t>=event.s/an)continue;
+   const t=prev.t,j=3*slot,left=Math.floor(crossing)-6,a=m[left],b=m[left+1];
+   if(left<2||!a?.[j+2]||!b[j+2]||m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)continue;
+   let blocked=false;
+   for(let k=index-1;k>=0&&f[k].s/an>=left-2;k--){
+    const e=f[k];
+    if((e.b===slot||e.t==='hit'&&e.a===slot)&&(e.railTurn?.t??e.hitTime??1+e.s/an)>=left)blocked=true
+   }
+   if(blocked)continue;
+   const dx=b[j]-a[j],dz=b[j+1]-a[j+1],step=Math.hypot(dx,dz);
+   const incoming=6*Math.hypot(a[j]-x,a[j+1]-z)/(t-left);
+   if(!(incoming>=.78*step*6&&incoming<=step*6&&incoming<=Er/10)||
+      Math.abs(dx*(z-a[j+1])-dz*(x-a[j]))>.01*step||
+      dx*(x-a[j])+dz*(z-a[j+1])<=0)continue;
+   const clear=p=>(p[j]-x)*(x-jaw.x)+(p[j+1]-z)*(z-jaw.z)>0;
+   if(!clear(a))continue;
+   for(let right=Math.ceil(t)+16;right<=t+72;right++){
+    if(!m[right+1]?.[j+2]||m.pocketEntries?.[slot]?.start<=right)break;
+    if(clear(m[right])&&fitExit(turn,left,right,t,x,z,incoming,incoming))break
+   }
+  }
+  // A remote cluster of impacts can start before the next saved
+  // frame. Keep its timestamps and use the recorded tick for the
+  // independent rebound. Do not move any other ball or sample.
+  if(d)for(const turn of turns){
+   const {event,index,slot,x,z,vertical}=turn;
+   if(event.railTurn||turn.jaw||event.bankTime!=null)continue;
+   const next=f[index+1],prev=f[index-1],t=event.s/an,j=3*slot;
+   if(next?.t!=='hit'||next.s>event.s+an||next.a===slot||next.b===slot||
+      (prev?.railTurn?.t??prev?.hitTime??prev?.pocketTime??prev?.bankTime??0)>t)continue;
+   const touches=e=>e.b===slot||e.t==='hit'&&e.a===slot;
+   const speed=(p,q)=>6*Math.hypot(p[j]-q[j],p[j+1]-q[j+1]);
+   // Fit each straight leg separately. Bound speed at the points
+   // where playback rejoins the tape and at the rubber itself.
+   for(let span=8;span<=18;span++){
+    const left=Math.floor(t)-span,right=Math.ceil(t)+span;
+    const a=m[left],b=m[right];
+    if(left<2||!m[right+1]?.[j+2]||!m[left-1][j+2]||
+       m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1||
+       m.pocketEntries?.[slot]?.start<=right)break;
+    let blocked=false;
+    for(let k=index-1;k>=0&&f[k].s/an>=left-2;k--)if(touches(f[k])){blocked=true;break}
+    for(let k=index+1;k<f.length&&f[k].s/an<=right+1;k++)if(touches(f[k])){blocked=true;break}
+    if(blocked)break;
+    const incoming=Math.hypot(a[j]-x,a[j+1]-z)*6/(t-left);
+    const outgoing=Math.hypot(b[j]-x,b[j+1]-z)*6/(right-t);
+    const v=speed(m[left-1],a),w=speed(b,m[right+1]);
+    if(!(incoming>0&&incoming<=v*1.03&&incoming>=v*.9&&incoming<=Er/10&&
+         outgoing>0&&outgoing<=incoming&&outgoing>=incoming*.55&&
+         outgoing>=w*.97&&outgoing<=w*1.1))continue;
+    // Every point is at most half a frame from a stored sample.
+    // Bound the combined travel at full speed over that half-frame.
+    const guard=22+(Er/10+incoming)/12;
+    for(let k=left;k<=right&&!blocked;k++){
+     const u=m[k],before=k<t,edge=before?a:b;
+     if(u.jawPass||slot===cueSlot&&u.height){blocked=true;break}
+     const q=(k-t)/((before?left:right)-t);
+     const px=x+(edge[j]-x)*q,pz=z+(edge[j+1]-z)*q;
+     if(Math.hypot(px-u[j],pz-u[j+1])>11){blocked=true;break}
+     for(let n=0;n<u.length;n+=3){
+      if(n===j||!u[n+2])continue;
+      const dx=px-u[n],dz=pz-u[n+1];
+      if(dx*dx+dz*dz<=guard*guard){blocked=true;break}
+     }
+    }
+    if(blocked)break;
+    const pass={slot,t,x,z,vertical,left,right,ax:a[j],az:a[j+1],bx:b[j],bz:b[j+1],incoming,outgoing};
+    Object.defineProperty(event,'railTurn',{value:pass});
+    for(let k=left;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
+    break
+   }
+  }
+ }
+ function recordTurn(){
+  if(!b){seen=f.length;return}
+  for(;seen<f.length;seen++)if(f[seen].t==='cush')rail=true;
+  const offset=((b-1)%an)*stride;
+  for(let j=0;j<p;j++){
+   trace[offset+j*2]=r[j].x;
+   trace[offset+j*2+1]=r[j].y
+  }
+  if(b%an===0&&rail){
+   Object.defineProperty(m[m.length-1],'railPath',{value:trace.slice()});
+   rail=false
+  }
+ }
+ for(;b<60*600;b++){if(sliced&&b&&b%144===0)yield;let F=!1;for(let C=0;C<p;C++){let x=r[C];if(!x.on)continue;const lifted=C===a&&air;
  if(lifted&&(free||air.h||air.up)){
   const land=air.step(vr);
   if(land&&land.speed>7)f.push({t:'land',b:C,s:b,v:land.speed*10});
@@ -963,7 +2125,7 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
   }
   continue
  }
- if(d){let ft=!1;for(let ne=0;ne<6;ne++){let[At,Qe,Ge]=oa[ne],lr=x.x-At,so=x.y-Qe,Be=lr*lr+so*so;if(Be<Ge*Ge){x.on=!1,x.vx=0,x.vy=0,f.push({t:"pocket",b:C,s:b});break}Be<(Ge+22)*(Ge+22)&&(ft=!0)}if(!x.on)continue;
+ if(d){let ft=!1;for(let ne=0;ne<6;ne++){let[At,Qe,Ge]=oa[ne],lr=x.x-At,so=x.y-Qe,Be=lr*lr+so*so;if(Be<Ge*Ge){sink(x,C,b);break}Be<(Ge+22)*(Ge+22)&&(ft=!0)}if(!x.on)continue;
  // The generous pocket search circle extends behind the cushion. Outside
  // the actual mouth, retain the rail instead of letting a slow ball escape.
  if(!legacy&&ft){
@@ -971,7 +2133,19 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
   if((x.x<11||x.x>489)&&alongSide>22.7)ft=false;
   if((x.y<11||x.y>989)&&Math.min(x.x,500-x.x)>27)ft=false
  }
- if(ft){(x.x<-30||x.x>530||x.y<-30||x.y>1030)&&(x.on=!1,x.vx=0,x.vy=0,f.push({t:"pocket",b:C,s:b}));continue}}let Q=0;if(x.x<11?(x.x=22-x.x,Q=1):x.x>489&&(x.x=2*489-x.x,Q=2),Q){let ft=x.vx<0?-x.vx:x.vx;x.vx=-x.vx*.8,C===a&&s!==0&&(x.vy+=s*.32*ft*(Q===1?1:-1),s*=.55),x.vy*=.97,C===a&&(free=false),f.push({t:"cush",b:C,s:b,v:ft})}let tt=0;if(x.y<11?(x.y=22-x.y,tt=1):x.y>989&&(x.y=2*989-x.y,tt=2),tt){let ft=x.vy<0?-x.vy:x.vy;x.vy=-x.vy*.8,C===a&&s!==0&&(x.vx+=s*.32*ft*(tt===1?-1:1),s*=.55),x.vx*=.97,C===a&&(free=false),f.push({t:"cush",b:C,s:b,v:ft})}}for(let C=0;C<p;C++){let x=r[C];if(x.on)for(let A=C+1;A<p;A++){let v=r[A];if(!v.on)continue;let B=v.x-x.x,j=v.y-x.y,J=B*B+j*j;if(J>=u)continue;
+ if(ft){(x.x<-30||x.x>530||x.y<-30||x.y>1030)&&(sink(x,C,b));continue}}let Q=0;if(x.x<11?(x.x=22-x.x,Q=1):x.x>489&&(x.x=2*489-x.x,Q=2),Q){let ft=x.vx<0?-x.vx:x.vx;if(C===sliding){
+   const wall=Q===1?11:489,past=Math.min(vr,Math.abs(x.x-wall)/(ft||1));
+   const factor=bankFactor(b*vr,ft/10,x.vy/10);
+   bankCentre(C,b,wall,x.y-x.vy*past,ft,x.vy,factor,past);
+   x.vy*=factor
+  }cushion(C,ft,true,Q===1?11:489,x.x,x.y,x.vy);
+  x.vx=-x.vx*.8,C===a&&s!==0&&(x.vy+=s*.32*ft*(Q===1?1:-1),s*=.55),x.vy*=.97,C===a&&(free=false)}let tt=0;if(x.y<11?(x.y=22-x.y,tt=1):x.y>989&&(x.y=2*989-x.y,tt=2),tt){let ft=x.vy<0?-x.vy:x.vy;if(C===sliding){
+   const wall=tt===1?11:989,past=Math.min(vr,Math.abs(x.y-wall)/(ft||1));
+   const factor=bankFactor(b*vr,ft/10,x.vx/10);
+   bankCentre(C,b,x.x-x.vx*past,wall,ft,x.vx,factor,past);
+   x.vx*=factor
+  }cushion(C,ft,false,tt===1?11:989,x.y,x.x,x.vx);
+  x.vy=-x.vy*.8,C===a&&s!==0&&(x.vx+=s*.32*ft*(tt===1?-1:1),s*=.55),x.vx*=.97,C===a&&(free=false)}}for(let C=0;C<p;C++){let x=r[C];if(x.on)for(let A=C+1;A<p;A++){let v=r[A];if(!v.on)continue;let B=v.x-x.x,j=v.y-x.y,J=B*B+j*j;if(J>=u)continue;
  if(air&&air.h>0&&(C===a||A===a)){
   const obj=C===a?v:x,dx=obj.x-i.x,dy=obj.y-i.y,h=air.h*10;
   const dist=Math.hypot(dx,dy,h);if(dist>=22)continue;
@@ -979,6 +2153,7 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
   i.x-=nx*fix;i.y-=ny*fix;obj.x+=nx*fix;obj.y+=ny*fix;air.h+=nz*fix/5;
   const speed=(i.vx-obj.vx)*nx+(i.vy-obj.vy)*ny-air.up*10*nz;
   if(speed<=0)continue;
+  if(sliding===C||sliding===A)sliding=-1;
   const impulse=.98*speed;
   i.vx-=impulse*nx;i.vy-=impulse*ny;obj.vx+=impulse*nx;obj.vy+=impulse*ny;
   air.up+=impulse*nz/10;free=false;c=true;l=0;
@@ -987,7 +2162,32 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
  if(J===0)continue;let Q=v.vx-x.vx,tt=v.vy-x.vy,ft=Q*Q+tt*tt,ne=B*Q+j*tt,At=0;if(ft>0){let Yt=ne*ne-ft*(J-u);Yt>=0&&(At=(ne+Math.sqrt(Yt))/ft,(At<0||At>vr*2)&&(At=0))}At>0&&(x.x-=x.vx*At,x.y-=x.vy*At,v.x-=v.vx*At,v.y-=v.vy*At);let Qe=v.x-x.x,Ge=v.y-x.y,lr=Math.sqrt(Qe*Qe+Ge*Ge)||22,so=Qe/lr,Be=Ge/lr,So=(x.vx-v.vx)*so+(x.vy-v.vy)*Be;if(So<=0){At>0&&(x.x+=x.vx*At,x.y+=x.vy*At,v.x+=v.vx*At,v.y+=v.vy*At);let Yt=(22-Math.sqrt(J))/2;Yt>0&&(x.x-=so*Yt,x.y-=Be*Yt,v.x+=so*Yt,v.y+=Be*Yt);continue}
  // Preserve the exact pair of centres where the local carom solver
  // rewound to contact. This optional drawing sample never goes online.
- const measured=o&&!legacy&&!preview&&!d&&At>0?[x.x,x.y,v.x,v.y,1-At*60]:null;
+ const prior=d&&turns&&At>0&&At<vr&&turns[turns.length-1];
+ const follow=prior&&!prior.jaw&&prior.index===f.length-1&&b-prior.event.s<=an&&
+  prior.index>0;
+ const second=prior?.before&&prior.index===f.length-1&&b-prior.event.s<=2*an&&
+  f[prior.index-1].a===C&&f[prior.index-1].b===A;
+ const sample=d&&turns&&At>0&&At<vr&&!follow&&!second;
+ if(sample){
+  recentHit??={centres:[]};
+  const c=recentHit.centres;
+  c[0]=x.x;c[1]=x.y;c[2]=v.x;c[3]=v.y;c[4]=1-At*60
+ }
+ // Preserve the second pair of centres only for a compact local
+ // rail-hit-hit sequence involving five separate balls.
+ const extraHit=prior?.follow&&prior.index===f.length-2&&!prior.jaw&&
+  prior.follow.event.s<b&&b-prior.follow.event.s<=an&&
+  prior.slot!==C&&prior.slot!==A&&prior.follow.event.a!==C&&prior.follow.event.b!==C&&
+  prior.follow.event.a!==A&&prior.follow.event.b!==A;
+ const lastHit=prior?.extraHit&&prior.index===f.length-3&&prior.extraHit.event.s<b&&
+  b-prior.event.s<=2*an&&prior.follow.event.a!==C&&prior.follow.event.b!==C&&
+  prior.follow.event.a!==A&&prior.follow.event.b!==A;
+ const measured=(lastHit||extraHit||second||follow||o&&!legacy&&!preview&&!d&&At>0)?[x.x,x.y,v.x,v.y,1-At*60]:null;
+ if(sliding===C||sliding===A)sliding=-1;
+ if(d&&!legacy&&!preview&&!t.breakShot&&t.bankV!==0&&!c&&C===a&&!v.vx&&!v.vy){
+  sliding=A;contactTime=b*vr-At;
+  if(o)launch={t:b/10,x:v.x/10-25,z:v.y/10-50,offset:At*60,centres:[x.x,x.y,v.x,v.y]}
+ }
  let hi=C===a||A===a,Ve=C===a?x:v,$o=null;if(hi)free=false;if(hi&&!c){let Yt=Math.sqrt(Ve.vx*Ve.vx+Ve.vy*Ve.vy);Yt>0&&($o=[Ve.vx/Yt,Ve.vy/Yt,Yt])}let cr=So*(1+.96)/2;x.vx-=cr*so,x.vy-=cr*Be,v.vx+=cr*so,v.vy+=cr*Be,$o&&(
  // Preserve the recorded online solver. Local follow/draw restores only
  // normal momentum transferred at contact, not the remaining tangential speed.
@@ -995,9 +2195,15 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
  (Ve.vx+=(C===a?1:-1)*so*So*l*.59,Ve.vy+=(C===a?1:-1)*Be*So*l*.59),
  c=!0,l=0),At>0&&(x.x+=x.vx*At,x.y+=x.vy*At,v.x+=v.vx*At,v.y+=v.vy*At);{let Yt=v.x-x.x,Lo=v.y-x.y,Rr=Yt*Yt+Lo*Lo;if(Rr<u&&Rr>0){let qo=Math.sqrt(Rr),dr=(22-qo)/2+.01;x.x-=Yt/qo*dr,x.y-=Lo/qo*dr,v.x+=Yt/qo*dr,v.y+=Lo/qo*dr}}
  const event={t:"hit",a:C,b:A,s:b,v:So};
- if(measured)Object.defineProperty(event,'centres',{value:measured});
+ if(launch&&sliding===A&&launch.t===b/10)launch.speed=Math.hypot(v.vx,v.vy)/10;
+ if(sample)recentHit.event=event;
+ if(lastHit)prior.lastHit={event,centres:measured};
+ else if(extraHit)prior.extraHit={event,centres:measured};
+ else if(follow||second)prior.follow={event,centres:measured};
+ else if(measured)Object.defineProperty(event,'centres',{value:measured});
  f.push(event),F=!0}}if(preview&&(!free||!i.on))break;
- if(l*=1-.9*vr,s*=1-.25*vr,o&&b%an===0&&h(),!F&&b>5)break}return o&&h(),{balls:r,events:f,frames:m}}var L0=(t,e)=>t.filter(o=>o.t==="hit"&&(o.a===e||o.b===e)).map(o=>o.a===e?o.b:o.a);function ea(t,e){let o=JSON.parse(JSON.stringify(t));o.balls=e.balls.map(d=>({...d,vx:0,vy:0})),o.shots++;let r=o.turn,a=ve(t),i=e.events,l="",s=!1,c=!1;if(i.some(m=>m.t==='off')){
+ if(trace)recordTurn();
+ if(l*=1-.9*vr,s*=1-.25*vr,o&&b%an===0&&h(),!F&&b>5)break}if(o&&m.bank)alignBank();if(o)h();if(turns?.length||deep?.length||cornerStep)attachTurns();return {balls:r,events:f,frames:m}}var L0=(t,e)=>t.filter(o=>o.t==="hit"&&(o.a===e||o.b===e)).map(o=>o.a===e?o.b:o.a);function ea(t,e){let o=JSON.parse(JSON.stringify(t));o.balls=e.balls.map(d=>({...d,vx:0,vy:0})),o.shots++;let r=o.turn,a=ve(t),i=e.events,l="",s=!1,c=!1;if(i.some(m=>m.t==='off')){
   const cue=o.balls[a];
   if(o.mode==='pool8'){o.inHand=true;o.breakShot=false}
   else{
@@ -1233,7 +2439,7 @@ function resumeWorldBoardInvites(){
 document.addEventListener('visibilitychange',resumeWorldBoardInvites);
 window.addEventListener('pageshow',resumeWorldBoardInvites);
 window.addEventListener('focus',resumeWorldBoardInvites);
-async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}let a=t.k==="janggi"?{p_kind:t.k,p_to:t.id,p_layout:jgLayout(g.bdLayoutC,"c")}:{p_kind:t.k,p_to:t.id},{data:o,error:r}=await S.rpc("game_invite",a);if(r){e&&(e.disabled=!1),M(Wa(r));return}setPendingBoardInvite(o),M("신청했어요. 상대가 받으면 바로 시작해요"),Ua()}async function JGaccept(t,e){if(g.jgAcceptBusy)return;g.jgAcceptBusy=!0;let a=[...document.querySelectorAll('#modal-root [data-act="jg-accept-layout"]')];a.forEach(o=>o.disabled=!0);try{let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0,p_layout:jgLayout(t.v,"h")});if(o){M(Wa(o));return}g.bdLayoutH=jgLayout(t.v,"h"),g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}finally{g.jgAcceptBusy=!1,a.forEach(o=>o.isConnected&&(o.disabled=!1))}}async function I0(t,e){e&&(e.disabled=!0);let a=await Yo(t.id);if(a?.kind==="janggi"){if(!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}ct(`<div class="mhead"><h3>🀄 한 배치 선택</h3><button class="btn sm ghost" data-act="close">닫기</button></div><div class="bd-layout-grid bd-layout-h">${JG_LAYOUTS.map(([o,r])=>`<button data-act="jg-accept-layout" data-id="${t.id}" data-v="${o}" class="${jgLayout(g.bdLayoutH,"h")===o?"on":""}">${r}</button>`).join("")}</div>`,"한 배치 선택");return}let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0});if(o){e&&(e.disabled=!1),M("이미 취소된 신청이에요"),Ua();return}g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}async function O0(t){await S.rpc("game_answer",{p_id:t.id,p_accept:!1}),g.bdInvites=Math.max(0,(g.bdInvites||1)-1),document.getElementById("bd-menu")&&sn?Ua():dt()}async function P0(t){await S.rpc("game_cancel",{p_id:t.id}),g.bdWaiting===t.id&&(setPendingBoardInvite(null)),Ua()}async function N0(t){let e=await Yo(t.id);e&&ra(e.kind).open(e)}var G0={"on-invite":j0,"on-accept":I0,"jg-accept-layout":JGaccept,"on-decline":O0,"on-cancel":P0,"on-open":N0,"bd-invite":j0,"bd-accept":I0,"bd-decline":O0,"bd-cancel":P0,"bd-open-game":N0};var{W:Ot,H:Dt,R:lt}=Zs,K=34,qe=Ot+2*K,Ee=Dt+2*K,Zo={carom4:{name:"4구",emoji:"🎱",cloth:"#126D73",rules:"내 공(흰 공 또는 노란 공)으로 빨간 공 두 개를 모두 맞히면 1점이고 계속 쳐요. 상대 공을 맞히면 1점을 잃어요."},carom3:{name:"3구",emoji:"🎯",cloth:"#17647B",rules:"내 공으로 나머지 두 공을 모두 맞히되, 두 번째 공을 맞히기 전에 쿠션을 3번 이상 맞아야 1점이에요."},pool8:{name:"포켓볼",emoji:"🎱",cloth:"#176E5B",rules:"처음 넣은 공으로 점공(1~7)·줄무늬(9~15) 편을 정해요. 내 공을 다 넣고 8번을 넣으면 이겨요. 8번을 먼저 넣으면 져요."}},J0=[["easy","쉬움"],["normal","보통"],["hard","어려움"]],k=null;typeof window<"u"&&window.__debugBL&&(window.__blState=()=>k);function tp(t,e,o={}){return{kind:t,mode:e,owner:D.online?D.user?.id:null,streakRound:newPracticeStreakRound(e),st:nn(t,o.target),level:o.level||"normal",me:o.me||"p1",names:o.names||(e==="ai"?{p1:"나",p2:"컴퓨터"}:{p1:"1P",p2:"2P"}),aim:{dx:0,dy:-1},aimMode:g.blAimMode==="ball"?"ball":"cue",power:0,top:0,side:0,busy:!1,anim:null,msg:"",placing:!1,zoom:1,panMode:!1,panPointer:null,online:o.online||null,moveCount:0,aiRun:0,queue:[]}}var go=()=>k&&!k.online?.watching&&!k.st.over&&!k.busy&&!k.closing&&(k.mode==="local"||k.st.turn===k.me);function ep(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;mn(),k=tp(t,e,o),ol(),gn(),k.st.inHand&&!k.st.breakShot&&go()&&(k.placing=!0),Jt(),yn()}function gn(){let t=k.st,e=t.balls[ve(t)];if(!e.on)return;let o=t.balls.find((r,a)=>a!==ve(t)&&r.on&&(t.mode==="pool8"||r.red))||t.balls.find((r,a)=>a!==ve(t)&&r.on);if(o){let r=o.x-e.x,a=o.y-e.y,i=Math.hypot(r,a)||1;k.aim={dx:r/i,dy:a/i}}}function ol(){
+async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}let a=t.k==="janggi"?{p_kind:t.k,p_to:t.id,p_layout:jgLayout(g.bdLayoutC,"c")}:{p_kind:t.k,p_to:t.id},{data:o,error:r}=await S.rpc("game_invite",a);if(r){e&&(e.disabled=!1),M(Wa(r));return}setPendingBoardInvite(o),M("신청했어요. 상대가 받으면 바로 시작해요"),Ua()}async function JGaccept(t,e){if(g.jgAcceptBusy)return;g.jgAcceptBusy=!0;let a=[...document.querySelectorAll('#modal-root [data-act="jg-accept-layout"]')];a.forEach(o=>o.disabled=!0);try{let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0,p_layout:jgLayout(t.v,"h")});if(o){M(Wa(o));return}g.bdLayoutH=jgLayout(t.v,"h"),g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}finally{g.jgAcceptBusy=!1,a.forEach(o=>o.isConnected&&(o.disabled=!1))}}async function I0(t,e){e&&(e.disabled=!0);let a=await Yo(t.id);if(a?.kind==="janggi"){if(!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}ct(`<div class="mhead"><h3>🀄 한 배치 선택</h3><button class="btn sm ghost" data-act="close">닫기</button></div><div class="bd-layout-grid bd-layout-h">${JG_LAYOUTS.map(([o,r])=>`<button data-act="jg-accept-layout" data-id="${t.id}" data-v="${o}" class="${jgLayout(g.bdLayoutH,"h")===o?"on":""}">${r}</button>`).join("")}</div>`,"한 배치 선택");return}let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0});if(o){e&&(e.disabled=!1),M("이미 취소된 신청이에요"),Ua();return}g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}async function O0(t){await S.rpc("game_answer",{p_id:t.id,p_accept:!1}),g.bdInvites=Math.max(0,(g.bdInvites||1)-1),document.getElementById("bd-menu")&&sn?Ua():dt()}async function P0(t){await S.rpc("game_cancel",{p_id:t.id}),g.bdWaiting===t.id&&(setPendingBoardInvite(null)),Ua()}async function N0(t){let e=await Yo(t.id);e&&ra(e.kind).open(e)}var G0={"on-invite":j0,"on-accept":I0,"jg-accept-layout":JGaccept,"on-decline":O0,"on-cancel":P0,"on-open":N0,"bd-invite":j0,"bd-accept":I0,"bd-decline":O0,"bd-cancel":P0,"bd-open-game":N0};var{W:Ot,H:Dt,R:lt}=Zs,K=34,qe=Ot+2*K,Ee=Dt+2*K,Zo={carom4:{name:"4구",emoji:"🎱",cloth:"#126D73",rules:"내 공(흰 공 또는 노란 공)으로 빨간 공 두 개를 모두 맞히면 1점이고 계속 쳐요. 상대 공을 맞히면 1점을 잃어요."},carom3:{name:"3구",emoji:"🎯",cloth:"#17647B",rules:"내 공으로 나머지 두 공을 모두 맞히되, 두 번째 공을 맞히기 전에 쿠션을 3번 이상 맞아야 1점이에요."},pool8:{name:"포켓볼",emoji:"🎱",cloth:"#176E5B",rules:"처음 넣은 공으로 점공(1~7)·줄무늬(9~15) 편을 정해요. 내 공을 다 넣고 8번을 넣으면 이겨요. 8번을 먼저 넣으면 져요."}},J0=[["easy","쉬움"],["normal","보통"],["hard","어려움"]],k=null;typeof window<"u"&&window.__debugBL&&(window.__blState=()=>k);function tp(t,e,o={}){return{kind:t,mode:e,owner:D.online?D.user?.id:null,streakRound:newPracticeStreakRound(e),st:nn(t,o.target),level:o.level||"normal",me:o.me||"p1",names:o.names||(e==="ai"?{p1:"나",p2:"컴퓨터"}:{p1:"1P",p2:"2P"}),aim:{dx:0,dy:-1},aimMode:g.blAimMode==="ball"?"ball":"cue",power:0,top:0,side:0,busy:!1,anim:null,msg:"",placing:!1,zoom:1,panMode:!1,panPointer:null,online:o.online||null,moveCount:0,aiRun:0,queue:[]}}var go=()=>k&&!k.online?.watching&&!k.online?.end&&!k.st.over&&!k.busy&&!k.closing&&(k.mode==="local"||k.st.turn===k.me);function ep(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;mn(),k=tp(t,e,o),ol(),gn(),k.st.inHand&&!k.st.breakShot&&go()&&(k.placing=!0),Jt(),yn()}function gn(){let t=k.st,e=t.balls[ve(t)];if(!e.on)return;let o=t.balls.find((r,a)=>a!==ve(t)&&r.on&&(t.mode==="pool8"||r.red))||t.balls.find((r,a)=>a!==ve(t)&&r.on);if(o){let r=o.x-e.x,a=o.y-e.y,i=Math.hypot(r,a)||1;k.aim={dx:r/i,dy:a/i}}}function ol(){
  mn();dt();
  const game=k,o=document.createElement('div'),frame=document.createElement('iframe');
  o.id='gov';o.className='gov bl-ov';
@@ -1260,6 +2466,7 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
     Object.assign(st.balls[i],{x:base.raw?.[i][0]??(b.x+25)*10,y:base.raw?.[i][1]??(b.z+50)*10,on:!b.out})
    }
    const q=Ke(Math.sin(a),-Math.cos(a),blLocalSpeed(p),top,side,{},40);
+   st.bankV=base.bankV===1?1:0;
    const tape=ta(st,q,true,false,stroke,preview);
    if(preview)return tape;
    const result=ea(st,tape),won=result.st.over?.winner===st.turn;
@@ -1280,7 +2487,12 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
    }
   },
   registerFinal(fn){if(game===k)game.finalPortrait=fn},
+  registerInstant(fn){if(game===k&&game.mode!=='online')game.instant=fn},
   registerImpact(fn){if(game===k)game.impact=fn},
+  // Use the same clock as the host animation, not the iframe time origin.
+  resumeImpacts(){
+   if(game===k&&game.mode==='online'&&game.anim)game.anim.audibleFrom=performance.now()
+  },
   registerBridge(fn){if(game===k)game.bridge=fn},
   cuePower:v=>blCuePower(v,game.mode==='online'),
   kind:k.kind,get names(){return [game.names.p1,game.names.p2]},online:k.mode==='online',watching:!!game.online?.watching,
@@ -1311,7 +2523,7 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
    rl(Ke(k.aim.dx,k.aim.dy,speed,top,side,pos,online?Mo:40),null,online?null:stroke,feedback,tape,online?null:onLocal);return true;
   }
  };
- frame.src='/games/billiards/club.html?v=3d125';o.append(frame);k.ov=o;
+ frame.src='/games/billiards/club.html?v=3d242';o.append(frame);k.ov=o;
  o.addEventListener('click',Ph);document.body.appendChild(o);window.OjjudaGameFocus?.mount(o);document.body.classList.add('gaming');
 }
 function mn(){blCancelPinch();window.removeEventListener("blur",blCancelPinch);window.removeEventListener("resize",blCancelPinch);document.removeEventListener("visibilitychange",blCancelPinch);blStopFineAim();window.removeEventListener("blur",blStopFineAim);document.removeEventListener("visibilitychange",blStopFineAim);let t=document.getElementById("gov");t&&(gt.rollStop(),k&&(cancelAnimationFrame(k.raf),k.layoutObserver?.disconnect(),window.removeEventListener("resize",k.fit),window.removeEventListener("pointerup",ip),window.removeEventListener("pointercancel",ip),window.removeEventListener("pointermove",jh),window.removeEventListener("pointerup",Ih),window.removeEventListener("pointercancel",blCancelPower),window.removeEventListener("blur",blCancelPower),window.removeEventListener("keydown",k.keyH),k.powering=!1,k.powerPointer=null,k.power=0),t.remove(),document.body.classList.remove("gaming"),Uo())}var Ht=t=>K+t,It=t=>K+t;// Common lacquer finish and contact lighting for carom and rotating pool balls.
@@ -1598,19 +2810,64 @@ function blCancelPower(t){if(!k||!k.powering||t&&t.pointerId!==void 0&&t.pointer
 function Ih(t){if(!k||!k.powering||t.pointerId!==k.powerPointer)return;t.preventDefault();let e=sp(t),o=t.clientY-k.powerStartY;k.powering=!1,k.powerPointer=null;let r=document.getElementById("bl-cue-grab");r&&r.classList.remove("dragging");e>.06&&o>=10&&go()&&!k.placing&&document.getElementById("bl-spinpick").hidden?Nh(e):(k.power=0,bn())}
 function blPowerKey(t){if(!["ArrowDown","ArrowUp","Home","End","Enter"," ","Escape"].includes(t.key))return;t.preventDefault(),t.stopPropagation();if(!go()||k.placing||!document.getElementById("bl-spinpick").hidden)return;if(t.key==="Escape"||t.key==="Home")k.power=0,bn();else if(t.key==="End")k.power=1,bn();else if(t.key==="ArrowDown"||t.key==="ArrowUp")k.power=Math.max(0,Math.min(1,Math.round((k.power+(t.key==="ArrowDown"?.1:-.1))*100)/100)),bn();else k.power>.06&&Nh(k.power)}
 function bn(){let t=document.getElementById("bl-power"),e=document.getElementById("bl-cue-grab"),o=document.getElementById("bl-pfill"),r=document.getElementById("bl-power-value");if(t&&e){let a=Math.max(0,t.clientHeight-e.offsetHeight-80);e.style.top=`${34+Math.round(k.power*a)}px`,e.setAttribute("aria-valuenow",String(Math.round(k.power*100))),e.setAttribute("aria-valuetext",`${Math.round(k.power*100)}퍼센트. 아래 방향키로 힘을 높이고 Enter로 쳐요`)}o&&(o.style.height=`${Math.round(k.power*Math.max(0,t.clientHeight-80))}px`),r&&(r.textContent=`${Math.round(k.power*100)}%`),Jt()}
-function Oh(t){let e=t.currentTarget.getBoundingClientRect(),o=((t.clientX-e.left)/e.width-.5)*2,r=((t.clientY-e.top)/e.height-.5)*2,a=Math.hypot(o,r),i=a>.8?.8/a:1;k.side=Math.round(o*i*100)/100/.8,k.top=-Math.round(r*i*100)/100/.8,el()}function el(){let t=document.getElementById("bl-spin-big");t&&(t.setAttribute("cx",(k.side*43).toFixed(1)),t.setAttribute("cy",(-k.top*43).toFixed(1))),bo()}function Ph(t){let e=t.target.closest("[data-bl]");if(!e||!k)return;let o=e.dataset.bl;if(o==="close"){exitWorldBilliards();return}if(o==="sound"){Vi(),e.textContent=Wr();return}if(o.startsWith("zoom-")){blSetZoom(Number(o.slice(5)));blCloseViewMenu();return}if(o==="pan"){blCancelPower(),k.aiming=!1,k.dragPlace=!1,k.panPointer=null,k.panMode=!k.panMode,blZoomUI(),blCloseViewMenu();return}if(o==="aim-ball"||o==="aim-cue"){blCancelPower(),k.aimMode=o==="aim-ball"?"ball":"cue",g.blAimMode=k.aimMode,blAimUI(),bo();return}if(o==="left"||o==="right"){if(t.detail===0&&!t.pointerType)blFineAimStep(o==="left"?-1:1);return}if(o==="spin"){let r=document.getElementById("bl-spinpick");r.hidden=!r.hidden,el();return}if(o==="spin-center"){k.top=0,k.side=0,el();return}if(o==="spin-done"){document.getElementById("bl-spinpick").hidden=!0;return}o==="again"&&(k.mode==="online"?(mn(),xn(k.kind)):ep(k.kind,k.mode,{level:k.level,target:k.st.target,names:k.names}))}function Nh(t){blStopFineAim();let e=k.st,online=k.mode==="online",o=online?Mo+(Er-Mo)*Math.pow(t,1.25):blLocalSpeed(t),r=k.placed?{cx:Math.round(k.placed.x*10)/10,cy:Math.round(k.placed.y*10)/10}:{},a=Ke(k.aim.dx,k.aim.dy,o,k.top,k.side,r,online?Mo:40);k.power=0,bn(),rl(a,null)}async function rl(t,e,stroke=null,feedback=null,tape=null,onLocal=null){let owner=k,requested=performance.now();k.busy=!0,k.msg="",k.placed=null,k.placing=!1;let o=k.mode!=="online"&&tape||ta(k.st,t,!0,k.mode==="online",stroke),r=ea(k.st,o);k.newIn=null;let a=o.events.filter(m=>m.t==="pocket").map(m=>k.st.balls[m.b].id).filter(m=>m>0);if(k.mode==="online"&&!e){try{e=await Gh(t,r);if(k!==owner||owner.closing)return;r.msg=e.m;}catch(err){if(k===owner){k.busy=!1;M(Wa(err));Yo(k.online.id).then(g=>{if(g&&k===owner&&!owner.closing)dp(g)}).catch(()=>{});}return;}}let i=()=>{
+function Oh(t){let e=t.currentTarget.getBoundingClientRect(),o=((t.clientX-e.left)/e.width-.5)*2,r=((t.clientY-e.top)/e.height-.5)*2,a=Math.hypot(o,r),i=a>.8?.8/a:1;k.side=Math.round(o*i*100)/100/.8,k.top=-Math.round(r*i*100)/100/.8,el()}function el(){let t=document.getElementById("bl-spin-big");t&&(t.setAttribute("cx",(k.side*43).toFixed(1)),t.setAttribute("cy",(-k.top*43).toFixed(1))),bo()}function Ph(t){let e=t.target.closest("[data-bl]");if(!e||!k)return;let o=e.dataset.bl;if(o==="close"){exitWorldBilliards();return}if(o==="sound"){Vi(),e.textContent=Wr();return}if(o.startsWith("zoom-")){blSetZoom(Number(o.slice(5)));blCloseViewMenu();return}if(o==="pan"){blCancelPower(),k.aiming=!1,k.dragPlace=!1,k.panPointer=null,k.panMode=!k.panMode,blZoomUI(),blCloseViewMenu();return}if(o==="aim-ball"||o==="aim-cue"){blCancelPower(),k.aimMode=o==="aim-ball"?"ball":"cue",g.blAimMode=k.aimMode,blAimUI(),bo();return}if(o==="left"||o==="right"){if(t.detail===0&&!t.pointerType)blFineAimStep(o==="left"?-1:1);return}if(o==="spin"){let r=document.getElementById("bl-spinpick");r.hidden=!r.hidden,el();return}if(o==="spin-center"){k.top=0,k.side=0,el();return}if(o==="spin-done"){document.getElementById("bl-spinpick").hidden=!0;return}o==="again"&&(k.mode==="online"?(mn(),xn(k.kind)):ep(k.kind,k.mode,{level:k.level,target:k.st.target,names:k.names}))}function Nh(t){blStopFineAim();let e=k.st,online=k.mode==="online",o=online?Mo+(Er-Mo)*Math.pow(t,1.25):blLocalSpeed(t),r=k.placed?{cx:Math.round(k.placed.x*10)/10,cy:Math.round(k.placed.y*10)/10}:{},a=Ke(k.aim.dx,k.aim.dy,o,k.top,k.side,r,online?Mo:40);k.power=0,bn(),rl(a,null)}async function rl(t,e,stroke=null,feedback=null,tape=null,onLocal=null){let owner=k,requested=performance.now();k.busy=!0,k.msg="",k.placed=null,k.placing=!1;let o=k.mode!=="online"&&tape||ta(k.st,t,!0,k.mode==="online",stroke),r=ea(k.st,o);k.newIn=null;let a=o.events.filter(m=>m.t==="pocket").map(m=>k.st.balls[m.b].id).filter(m=>m>0);if(k.mode==="online"&&!e){try{
+ e=await Gh(t);
+ if(k!==owner||owner.closing)return;
+ // Another device may have submitted a different shot for this seat.
+ // Animate the recorded input, never a rejected local prediction.
+ const actual=lp(e);
+ if(['dx','dy','v','top','side','cx','cy'].some(key=>actual[key]!==t[key])){
+  Vh(e);return
+ }
+ r.msg=e.m
+}catch(err){
+ if(k===owner&&!owner.closing){
+  k.busy=false;
+  // The final public record can beat a lost acknowledgement. Restore
+  // only the verified move skipped while this submission was pending.
+  if(k.online.end){
+   if(blApplyOnlineEnd()){al();bo();Jt()}
+   else if(k.online.end.pending){k.queue.unshift(k.online.end.pending);yn()}
+   return
+  }
+  M(Wa(err));Yo(k.online.id).then(g=>{if(g&&k===owner&&!owner.closing)Uh(g)}).catch(()=>{})
+ }
+ return;}}let i=()=>{
  if(onLocal&&k===owner&&k.mode!=='online'){
   try{onLocal(k.st,(r.st.over?.winner===k.st.turn||!!r.keep)&&!r.foul)}catch{}
  }
- blUpdateAiRun(k,r);k.anim=null,e?cp(r,e):k.st=r.st,k.msg=r.msg,k.busy=!1,k.moveCount+=k.mode==="online"?1:0,k.newIn=a,al(),bo(),Jt(),Ch(),setTimeout(()=>{k&&!k.busy&&k.msg===r.msg&&!k.st.over&&(k.msg="",bo())},2600),yn()};if(qt){
- // Keep one strike without playing a whole break at the same instant.
- feedback?.();owner.impact?.('cue',t.v,o.frames[0],ve(owner.st));
- k.anim={frames:[o.frames[o.frames.length-1]],i:0};i();return
-}
+ blUpdateAiRun(k,r);k.anim=null,e?cp(r,e):k.st=r.st,k.msg=r.msg,k.busy=!1,k.moveCount+=k.mode==="online"?1:0,blApplyOnlineEnd(),k.newIn=a,al(),bo(),Jt(),Ch(),setTimeout(()=>{k&&!k.busy&&k.msg===r.msg&&!k.st.over&&(k.msg="",bo())},2600),yn()};
 const won=r.st.over?.winner===k.st.turn;
- k.anim={won,lost:!!r.st.over&&!won,foul:!!r.foul,scored:(won||!!r.keep)&&!r.foul,frames:o.frames,events:o.events,i:0,strike:60,power:blCuePower(t.v,k.mode==='online'),angle:Math.atan2(t.dx,-t.dy),contact:[t.side||0,t.top||0,stroke?.angle||0]};let l=k.mode==="online"?performance.now():requested,s=o.events.filter(m=>m.s!==void 0),c=Math.min(1,(t.v-Mo)/(Er-Mo)),d=0,p=!1,f=m=>{if(k!==owner||owner.closing||!k.anim)return;let h=Math.max(0,m-l);const windup=k.mode==='online'?140:150;
- if(k.mode!=='online'&&!p&&h>=windup-8&&h<windup+34){l=m-windup;h=windup}
- if(h<windup){k.anim.strike=60*(1-h/windup),Jt(),k.raf=requestAnimationFrame(f);return}k.anim.strike=void 0,k.anim.position=(h-windup)/(1e3/60),k.mode!=='online'&&k.anim.localClock&&(k.anim.position=k.anim.localClock(k.anim.position)),k.anim.i=Math.floor(k.anim.position),p||(p=!0,feedback?.(),owner.impact?.("cue",t.v,o.frames[0],ve(owner.st)));let u=k.anim.i*an;for(;d<s.length&&s[d].s<=u;){let b=s[d++];
+const shot={won,lost:!!r.st.over&&!won,foul:!!r.foul,scored:(won||!!r.keep)&&!r.foul,frames:o.frames,events:o.events,i:0,strike:60,power:blCuePower(t.v,k.mode==='online'),angle:Math.atan2(t.dx,-t.dy),contact:[t.side||0,t.top||0,stroke?.angle||0]};
+if(qt){
+ // Preserve the original local tape for deliberate replay. Never start
+ // a live animation or play all the collisions at the same instant.
+ if(owner.mode!=='online')owner.instant?.(shot);
+ feedback?.();owner.impact?.('cue',t.v,o.frames[0],ve(owner.st),undefined,o.frames);
+ i();return
+}
+ k.anim=shot;let l=k.mode==="online"?performance.now():requested,s=o.events.filter(m=>m.s!==void 0),c=Math.min(1,(t.v-Mo)/(Er-Mo)),d=0,p=!1,f=m=>{if(k!==owner||owner.closing||!k.anim)return;let h=Math.max(0,m-l);const windup=k.mode==='online'?140:150;
+ // A local shot starts moving when its tip first lands on screen. A
+ // delayed first refresh must not play the cue and rack in one callback.
+ // Never rebase an online clock or a stroke already shown.
+ if(k.mode!=='online'&&!p&&h>=windup-8&&h<windup+1000){l=m-windup;h=windup}
+ if(h<windup){k.anim.strike=60*(1-h/windup),Jt(),k.raf=requestAnimationFrame(f);return}k.anim.strike=void 0,k.anim.position=(h-windup)/(1e3/60),k.mode!=='online'&&k.anim.localClock&&(k.anim.position=k.anim.localClock(k.anim.position)),k.anim.i=Math.floor(k.anim.position);
+ // An online shot keeps advancing off screen. Skip only the sounds and
+ // vibration that predate the return. A slow visible frame still plays
+ // all its contacts and the recorded tape stays intact.
+ const audibleFrom=k.anim.audibleFrom??-Infinity;
+ if(!p){
+  p=true;
+  if(l+windup>=audibleFrom){feedback?.();owner.impact?.("cue",t.v,o.frames[0],ve(owner.st))}
+ }
+ // Local impacts share the fractional frame already used by the
+ // visible contact and replay. Preserve the online delivery boundary.
+ const due=e=>e.bankTime!=null?k.anim.position+1e-9>=e.bankTime:
+  k.mode!=='online'?k.anim.position+1e-9>=(e.railTurn?.t??e.pocketTime??e.hitTime??e.s/an):
+  o.frames.bank?.slot===e.b&&e.t==="cush"&&e.s/an===o.frames.bank.t?
+   k.anim.position+1e-9>=o.frames.bank.t:k.anim.i*an>=e.s;
+ for(;d<s.length&&due(s[d]);){let b=s[d++];
+ if(l+windup+b.s*(1000/600)<audibleFrom)continue;
  const kind=b.t==='hit'?'hit':b.t==='land'?'land':b.t==='cush'?'rail':b.t==='pocket'?'pot':null;
  const sample=o.frames[Math.min(o.frames.length-1,Math.round(b.s/an))];
  if(kind)owner.impact?.(kind,b.v||(kind==='pot'?480:0),sample,b.b,b,o.frames);
@@ -1625,17 +2882,72 @@ const won=r.st.over?.winner===k.st.turn;
 function al(){let t=k.st;if(t.over){if(!k.online?.watching)void savePracticeStreak(k,t.over.winner);let e=t.over.winner,o=k.mode!=="local"?e===k.me:null;k.over=k.online?.watching||k.mode==="local"?`${k.names[e]} 승리! 🎉`:o?"이겼어요! 🎉":"졌어요",k.overSound=!0,k.msg=t.over.reason;let r=k.ov&&k.ov.querySelector(".bl-ctrl");r&&(r.innerHTML="");showWorldBilliardsResult();return}t.inHand&&go()&&(k.placing=!0,k.placePos=null),k.placing||gn()}function yn(){if(!(!k||k.st.over||k.busy)&&(k.mode==="ai"&&k.st.turn!==k.me&&Hh(),k.mode==="online"&&k.queue.length)){let t=k.queue.shift();Vh(t)}}function Hh(){k.busy=!0,k.msg="컴퓨터가 생각 중이에요…",bo(),Jt();let t=k;setTimeout(()=>{if(k!==t)return;let e=Ys(k.st,k.level,k.aiRun);if(e.cx!==void 0){let i=k.st.balls[ve(k.st)];i.x=e.cx,i.y=e.cy,i.on=!0}
  const pose=k.bridge?.(k.st,e,ve(k.st),blCuePower(e.v,false));
  if(pose){e={...e,side:pose.x,top:pose.y};k.cpuContact=[pose.x,pose.y,pose.e]}
- k.aim={dx:e.dx,dy:e.dy},k.aiAiming=!0,k.busy=!1,k.msg="",bo();let r=0,a=()=>{k===t&&(k.power=Math.min(.9,(e.v-Mo)/(Er-Mo))*Math.min(1,r/12),Jt(),r++<16?setTimeout(a,35):(k.power=0,k.aiAiming=!1,k.busy=!0,rl(e,null,pose?.stroke)))};k.busy=!0,a()},60)}var X0=t=>t==="s"?"solid":t==="t"?"stripe":null;async function Gh(t,e){const owner=k;owner.sentLast=!0;let {data,error}=await (owner.pendingAction=verifiedGameCall("game_shot",{p_id:k.online.id,p_ply:k.moveCount,p_move:{s:[t.dx,t.dy,t.v,t.top,t.side].concat(t.cx!==void 0?[t.cx,t.cy]:[])}}));if(error)throw error;if(!data?.move)throw new Error("game_unavailable");return data.move}var lp=t=>{let[e,o,r,a,i,l,s]=t.s;return Object.assign({dx:e,dy:o,v:r,top:a,side:i},l!==void 0?{cx:l,cy:s}:{})};function cp(t,e){let o=t.st;(e.f||[]).forEach(([r,a,i],l)=>{o.balls[l]&&(o.balls[l].x=r,o.balls[l].y=a,o.balls[l].on=!!i)}),o.turn=e.n,o.score={p1:e.sc[0],p2:e.sc[1]},o.groups={p1:X0(e.g[0]),p2:X0(e.g[1])},o.inHand=!!e.ih,e.o&&!o.over&&(o.over={winner:e.o,reason:e.m||""}),k.st=o}function Vh(t){k.sentLast=!1,rl(lp(t),t)}function Wh(t,e){let o=nn(t);for(let r of e){let a=ta(o,lp(r),!1,true),i=ea(o,a);k.st=o,cp(i,r),o=k.st}return o}function dp(t){
+ k.aim={dx:e.dx,dy:e.dy},k.aiAiming=!0,k.busy=!1,k.msg="",bo();let r=0,a=()=>{k===t&&(k.power=Math.min(.9,(e.v-Mo)/(Er-Mo))*Math.min(1,r/12),Jt(),r++<16?setTimeout(a,35):(k.power=0,k.aiAiming=!1,k.busy=!0,rl(e,null,pose?.stroke)))};k.busy=!0,a()},60)}var X0=t=>t==="s"?"solid":t==="t"?"stripe":null;async function Gh(t){
+ const owner=k,online=owner.online,ply=owner.moveCount;
+ owner.sentLast=true;
+ const input=[t.dx,t.dy,t.v,t.top,t.side].concat(t.cx!==void 0?[t.cx,t.cy]:[]);
+ // A committed row may reach the table before the request returns. Accept
+ // the server's move at this ply once, even if the reply never arrives.
+ let confirm;
+ const broadcast=new Promise(resolve=>{confirm=move=>resolve({data:{move}})});
+ const pending=online.submission={ply,confirm};
+ try{
+  const response=verifiedGameCall("game_shot",{p_id:online.id,p_ply:ply,p_move:{s:input}});
+  const {data,error}=await (owner.pendingAction=Promise.race([response,broadcast]));
+  if(error)throw error;
+  if(!data?.move)throw new Error("game_unavailable");
+  return data.move
+ }finally{
+  if(online.submission===pending)delete online.submission
+ }
+}
+var lp=t=>{let[e,o,r,a,i,l,s]=t.s;return Object.assign({dx:e,dy:o,v:r,top:a,side:i},l!==void 0?{cx:l,cy:s}:{})};function cp(t,e){let o=t.st;(e.f||[]).forEach(([r,a,i],l)=>{o.balls[l]&&(o.balls[l].x=r,o.balls[l].y=a,o.balls[l].on=!!i)}),o.turn=e.n,o.score={p1:e.sc[0],p2:e.sc[1]},o.groups={p1:X0(e.g[0]),p2:X0(e.g[1])},o.inHand=!!e.ih,e.o&&!o.over&&(o.over={winner:e.o,reason:e.m||""}),k.st=o}function Vh(t){k.sentLast=!1,rl(lp(t),t)}function Wh(t,e){let o=nn(t);for(let r of e){let a=ta(o,lp(r),!1,true),i=ea(o,a);k.st=o,cp(i,r),o=k.st}return o}
+// A resignation can arrive before the last shot acknowledgement, or
+// while a spectator still has several shots queued. Keep the result on
+// this match until its recorded moves have played, even without polling.
+function blApplyOnlineEnd(record){
+ if(k.mode!=='online'||k.st.over)return false;
+ const online=k.online;
+ if(record?.status==='done'&&!online.end){
+  online.end={
+   count:record.moves?.length||0,winner:record.result==='p2'?'p2':'p1',
+   reason:record.reason==='resign'?'기권':'',
+   pending:k.busy&&!k.anim?record.moves?.[k.moveCount]:null
+  }
+ }
+ const end=online.end;
+ if(!end||k.busy||k.queue.length||k.moveCount<end.count)return false;
+ // The embedded table observes state changes by identity.
+ k.st={...k.st,over:{winner:end.winner,reason:end.reason}};
+ return true
+}
+function dp(t){
  mn();
  const uid=D.user?.id;
  const seat=uid&&t.p1===uid?'p1':uid&&t.p2===uid?'p2':'observer';
- k=tp(t.kind,"online",{me:seat,names:{p1:worldComputerName(t,'p1'),p2:worldComputerName(t,'p2')},online:{id:t.id,watching:seat==='observer',computerSeats:t.computer_seats||[]}}),k.st=Wh(t.kind,t.moves||[]),k.moveCount=(t.moves||[]).length,t.status==="done"&&!k.st.over&&(k.st.over={winner:t.result==="p2"?"p2":"p1",reason:t.reason==="resign"?"기권":""}),dt(),ol(),gn(),k.st.inHand&&!k.st.breakShot&&go()&&(k.placing=!0),k.st.over&&al(),bo(),Jt(),cn(t.id,Uh,()=>!!document.getElementById("gov")&&k&&k.mode==="online"&&!k.st.over,t,k.online.watching)}function Uh(t){if(!k||k.mode!=="online"||k.online.id!==t.id)return;const changed=JSON.stringify(k.online.computerSeats||[])!==JSON.stringify(t.computer_seats||[]);k.online.computerSeats=t.computer_seats||[];k.names={p1:worldComputerName(t,'p1'),p2:worldComputerName(t,'p2')};if(changed)bo();let e=t.moves||[],o=k.moveCount+k.queue.length+(k.busy?1:0);for(let r of e.slice(o))k.queue.push(r);t.status==="done"&&!k.st.over&&!k.queue.length&&!k.busy&&(k.st.over={winner:t.result==="p2"?"p2":"p1",reason:t.reason==="resign"?"상대가 나갔어요":""},al(),bo(),Jt()),yn()}for(let t of Object.keys(Zo))Va(t,{name:`당구 ${Zo[t].name}`,emoji:Zo[t].emoji,open:dp});async function pp(entry={}){
+ k=tp(t.kind,"online",{me:seat,names:{p1:worldComputerName(t,'p1'),p2:worldComputerName(t,'p2')},online:{id:t.id,watching:seat==='observer',computerSeats:t.computer_seats||[]}}),k.st=Wh(t.kind,t.moves||[]),k.moveCount=(t.moves||[]).length,blApplyOnlineEnd(t),dt(),ol(),gn(),k.st.inHand&&!k.st.breakShot&&go()&&(k.placing=!0),k.st.over&&al(),bo(),Jt(),cn(t.id,Uh,()=>!!document.getElementById("gov")&&k&&k.mode==="online"&&!k.st.over,t,k.online.watching)}
+function Uh(t){
+ if(!k||k.mode!=="online"||k.online.id!==t.id||k.st.over||k.online.end)return;
+ const changed=JSON.stringify(k.online.computerSeats||[])!==JSON.stringify(t.computer_seats||[]);
+ k.online.computerSeats=t.computer_seats||[];
+ k.names={p1:worldComputerName(t,'p1'),p2:worldComputerName(t,'p2')};
+ if(changed)bo();
+ const pending=k.online.submission;
+ if(pending&&pending.ply===k.moveCount&&t.moves?.[pending.ply]){
+  pending.confirm(t.moves[pending.ply])
+ }
+ const known=k.moveCount+k.queue.length+(k.busy?1:0);
+ for(const move of (t.moves||[]).slice(known))k.queue.push(move);
+ if(blApplyOnlineEnd(t)){al();bo();Jt();return}
+ yn()
+}
+for(let t of Object.keys(Zo))Va(t,{name:`당구 ${Zo[t].name}`,emoji:Zo[t].emoji,open:dp});async function pp(entry={}){
  const t=g.blKind||'carom4',e=g.blLevel||'normal',o=g.blTarget||5,nine=t==='pool9';
  const kinds={carom4:'4구',carom3:'3쿠션',pool8:'8볼',pool9:'9볼'};
  const r=nine?{rules:'가장 낮은 번호의 공을 먼저 맞히고 9번 공을 넣으면 이겨요.'}:Zo[t];
  let opening;
  try{opening=localStorage.getItem('ojjuda.billiards.opening')}catch{}
- const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d125';
+ const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d242';
  return `<div class="game-entry ge-board-entry" data-entry-key="billiards"><button class="ge-close" data-act="close" aria-label="닫기">×</button><h3 class="ge-title">당구 종목 선택</h3>
  <div class="seg bd-seg bl-pick" role="group" aria-label="종목">${Object.entries(kinds).map(([l,name])=>`<button class="${t===l?'on':''}" data-act="bl-kind" data-v="${l}" aria-pressed="${t===l}">${name}</button>`).join('')}</div>
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" data-local-only="${nine}" aria-pressed="false">${nine?'둘이서 하기':'상대와 하기'}</button></div>
@@ -1643,8 +2955,8 @@ function al(){let t=k.st;if(t.over){if(!k.online?.watching)void savePracticeStre
  ${nine?`<a class="btn pri ge-primary" href="${nineLink({easy:1,normal:2,hard:3}[e]??2)}">9볼 시작하기</a>`:`<button class="btn pri ge-primary" data-act="bl-start" data-mode="ai">${kinds[t]} 시작하기</button>`}</section>
  <section data-entry-panel="opponent" hidden>${nine?`<a class="btn pri ge-primary" href="${nineLink(-1)}">한 기기에서 둘이 시작하기</a>`:`${await ln(Object.keys(Zo),t,t==='pool8'?'브레이크':'흰 공',entry)}<details class="ge-more"><summary>같은 기기에서 둘이 하기</summary><button class="btn ge-secondary" data-act="bl-start" data-mode="local">둘이서 시작하기</button></details>`}</section>
  <label class="bl-opening">오프닝<select data-bl-opening><option value="once">첫 경기만 보기</option><option value="1" ${opening==='1'?'selected':''}>매번 보기</option><option value="0" ${opening==='0'?'selected':''}>바로 시작</option></select></label>
- <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d125">9볼 투어 · 라이벌 5인 도전</a>
- <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d125">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d125">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
+ <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d242">9볼 투어 · 라이벌 5인 도전</a>
+ <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d242">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d242">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
  <details class="ge-more"><summary>게임 방법${t.startsWith('carom')?' · 목표 점수':''}</summary><p>${r.rules}</p>${t.startsWith('carom')?`<div class="seg bd-seg">${[3,5,10].map(l=>`<button class="${o===l?'on':''}" data-act="bl-target" data-v="${l}" aria-pressed="${o===l}">${l}점</button>`).join('')}</div>`:''}</details></div>`;
 }
 document.addEventListener('change',event=>{

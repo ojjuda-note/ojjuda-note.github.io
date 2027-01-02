@@ -1,8 +1,8 @@
 let lastFrame=null,intervals=[],summary="",interrupted=false;
 import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 import {awardSequence,awardNames,awardReel,shotSkill} from './awards.mjs?v=2';
-import {playAward} from './ribbons.mjs?v=3';
-import {highlightReactions,pocketedWhite,playSeats,scoringCuts,runLight} from './sideline.mjs?v=6';
+import {playAward} from './ribbons.mjs?v=4';
+import {highlightReactions,pocketedWhite,playSeats,scoringCuts,runLight} from './sideline.mjs?v=7';
 import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=5';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {sightLine} from './sight.mjs?v=1';
@@ -11,18 +11,20 @@ import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
-import {notebook,snapshot,rebuild} from './notebook.mjs?v=1';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=23';
+import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
+import {cameraTime} from './broadcast.mjs?v=4';
+import {tableEffects,decorate,cinema,closePass,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=44';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
-import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=30';
+import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=52';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d64';
+import {build,overhead} from './scene.mjs?v=3d89';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d43';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
+const {timeline,contactPoint}=tableEffects(cueTrack);
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -203,7 +205,35 @@ const lightView=$('lightView'),viewKey='ojjuda.billiards.light';
 const cueCaption=$('cueView').textContent,clubBrand=panel.querySelector('b').textContent;
 let table,mainTable,lightCanvas,lightTable,preferLight=false;
 try{preferLight=!!lightView&&localStorage.getItem(viewKey)==='1'}catch{}
+function viewNotice(text=''){
+ const note=$('viewNote');
+ if(note){note.hidden=!text;note.textContent=text}
+}
+function openTable3D(){
+ // Keep browser diagnostics local. Some drivers throw during creation
+ // instead of returning null. Neither case should restart the match.
+ let blocked=false;
+ const failed=e=>{if(/was blocked/i.test(e.statusMessage))blocked=true};
+ canvas.addEventListener('webglcontextcreationerror',failed);
+ let model;
+ try{model=build(canvas,caromTable,!!lightView)}
+ catch(error){
+  if(!lightView)throw error;
+  console.warn('3D table initialization failed',error)
+ }finally{canvas.removeEventListener('webglcontextcreationerror',failed)}
+ if(!model)viewNotice(blocked?
+  '브라우저가 3D 실행을 제한했어요. 2D로 계속 플레이하고 잠시 후 다시 시도해 주세요.':
+  '3D 화면을 열지 못했어요. 2D로 계속 플레이할 수 있어요.');
+ return model
+}
 function useTable(light){
+ // Keep the input canvas available for another WebGL request. A 2D
+ // context on that same canvas would prevent a retry until reload.
+ const requested3D=!light;
+ if(requested3D&&!mainTable)mainTable=openTable3D();
+ if(mainTable||!requested3D)viewNotice();
+ const unavailable=requested3D&&!mainTable;
+ if(unavailable)light=true;
  if(light&&!lightCanvas){
   lightCanvas=document.createElement('canvas');
   lightCanvas.style.pointerEvents='none';
@@ -211,7 +241,6 @@ function useTable(light){
   canvas.after(lightCanvas);
   lightTable=overhead(lightCanvas,caromTable)
  }
- if(!light&&!mainTable)mainTable=build(canvas,caromTable);
  table=light?lightTable:mainTable;
  if(lightCanvas)lightCanvas.hidden=!light;
  canvas.style.opacity=light?'0':'1';
@@ -219,20 +248,50 @@ function useTable(light){
  $('cueView').textContent=table.flat?'샷 방향':cueCaption;
  panel.querySelector('b').textContent=table.flat?'OJJUDA　/　2D':clubBrand;
  if(lightView){
-  lightView.hidden=!!mainTable?.flat;
-  lightView.textContent=light?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환'
+  lightView.hidden=false;
+  lightView.textContent=unavailable?'2D 사용 중 · 3D 다시 시도':light?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환'
  }
+ return !unavailable
 }
 useTable(preferLight);
 if(lightView)lightView.onclick=()=>{
  const light=table===mainTable;
  table.clearEffect();
- useTable(light);
- try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
+ if(useTable(light)){
+  try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
+ }else lightView.textContent='3D 사용 불가 · 다시 시도'
+ syncTableView();openMenu()
+};
+function syncTableView(){
  table.venue(venue.value);
  if(tour)table.finishCue?.(tour.record.cue);
- dirty=true;panMode=false;hudKey='';openMenu()
-};
+ dirty=true;panMode=false;hudKey='';updateViewMode()
+}
+// A lost context can outlive the current turn. Keep the game clock and
+// replay running on the light canvas without changing the saved choice.
+canvas.addEventListener('webglcontextlost',event=>{
+ if(!mainTable||mainTable.flat)return;
+ event.preventDefault();
+ if(table===mainTable){
+  if(drag||points.size)cancelGesture();
+  table.clearEffect();useTable(true);syncTableView()
+ }
+ if(lightView){
+  lightView.disabled=true;
+  lightView.textContent='2D 사용 중 · 3D 복구 대기';
+  viewNotice('3D 연결이 끊겨 2D로 전환했어요. 경기는 계속됩니다.')
+ }
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+ if(!mainTable||mainTable.flat||table!==lightTable)return;
+ // Let the player finish aiming before switching cameras.
+ if(lightView){
+  lightView.disabled=false;
+  lightView.textContent='3D 화면으로 돌아가기';
+  viewNotice('3D 화면이 복구됐어요. 원하는 때에 전환하세요.')
+ }
+ dirty=true
+});
 const venue=$('venue'),bell=windBell(),clicker=makeDetent(),sight=sightLine();
 let choseView=false;
 let chime=0;
@@ -265,7 +324,7 @@ function prepareSound(){
  if(!enabled||document.hidden)return;
  for(const name of ['strike','surface','texture'])library.warm(name)
 }
-const takePull=(fallback,p)=>library.get(audio,pick('pull',powerPercent(p)/100))??bufferFor(fallback);
+const takePull=(fallback,p)=>library.get(audio,library.choose(pick,'pull',powerPercent(p)/100))??bufferFor(fallback);
 const rolling=[null,null];
 let rollBus,lastRoll=-1,burstAt=-1,burst=0;
 const hits={cue:0,hit:0,rail:0,pot:0,land:0,reject:0,jump:0};
@@ -277,14 +336,14 @@ function endRoll(immediate=false){
  if(lastRoll>=0)restoreMix();
  lastRoll=-1
 }
-function roll(shot,at){
+function roll(shot,at,balls){
  if(!output||audio.state!=='running'||!enabled||document.hidden||!shot||!Number.isFinite(at)||at<0)return endRoll();
  const t=audio.currentTime;
  // Follow every displayed position, but skip duplicate Web Audio quanta.
  if(t===lastRoll)return;
  lastRoll=t;
  const i=Math.floor(at);
- const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i);
+ const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i,balls,shot.frames.bank,shot.frames.firstHit);
  mixes.forEach((mix,slot)=>{
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
@@ -298,6 +357,8 @@ function roll(shot,at){
   rolling[slot].update(mix,t)
  })
  const active=shot===clip?clip:last;
+ if(breakCue&&active?.frames===shot.frames)prepareBreak(active,at);
+ if(queuedRail?.target&&active?.events===queuedRail.events)prepareBank(active,at);
  const focus=showDirector(active)?directorMix(active.scene,at):0;
  rollBus?.gain.setTargetAtTime?.(1+(active?.scene?.kind==='gap'?0:focus*.54),t,.018);
  room?.send.gain.setTargetAtTime?.(1-focus*.85,t,.026)
@@ -319,7 +380,11 @@ function winding(p,brief=false){
  if(p)bell.stop();
  if(!arcade||reducedFX?.matches||document.hidden)p=0;
  if(p===1&&!maxLatched){feedback(0);fullAt=now()}
- if(p!==1)fullAt=null;
+ if(p!==1){
+  // Only cancel the short MAX detent while it can still be running.
+  if(maxLatched&&haptics&&fullAt!==null&&now()-fullAt<8)try{navigator.vibrate(0)}catch{}
+  fullAt=null
+ }
  maxLatched=p===1;
  primed=!!p&&(!brief||maxLatched);
  holdAt=now()+230;
@@ -327,11 +392,51 @@ function winding(p,brief=false){
  if(tense)try{pulse.update(audio,output,bufferFor,p)}catch{pressure(false,true)}
  try{pull.update(audio,output,takePull,enabled?p:0,brief,band(p))}catch{pull.stop()}
 }
-addEventListener('pagehide',()=>{winding(0);silence()});
+addEventListener('pagehide',()=>{cancelGesture();silence()});
+addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()});
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
-function silence(){
+// The return channel is below the table. Wait for the visible ball to
+// clear the lip, including a slow cut or a replay stall. Reserve no audio
+// nodes while waiting, and never transfer a sound to another camera cut.
+const pocketReturns=new Set();
+function queueReturn(shot,event,play){
+ const n=shot.world?shot.base.balls[event.b]?.n:event.n;
+ const pot=timeline(shot).pots.find(p=>p.n===n);
+ if(!pot)return false;
+ pocketReturns.add({frames:shot.frames,cut:shot.cut,pot,play});
+ return true
+}
+function playReturns(shot,t){
+ for(const item of pocketReturns){
+  if(!shot||shot.frames!==item.frames||shot.cut!==item.cut||shot.dismissed||
+     !enabled||document.hidden){
+   pocketReturns.delete(item);continue
+  }
+  // A paused replay has no audio graph. Keep only the future return
+  // belonging to this cut until its visible drop resumes.
+  if(shot.replay&&shot.paused!=null)continue;
+  if(shot.paused!=null||!output||audio.state!=='running'){
+   pocketReturns.delete(item);continue
+  }
+  const p=item.pot,fx=arcade&&!reducedFX?.matches;
+  const span=fx&&p.trick?p.length*(p.trick==='chick' ? .17 : 1):
+   reducedFX?.matches?8:p.duration*(fx&&p.burst ? .68 : 1);
+  const age=t-p.t-span;
+  if(age<0)continue;
+  pocketReturns.delete(item);
+  if(age<5&&contacts.admits('return'))try{item.play(audio.currentTime)}catch{}
+ }
+}
+let pendingCue,bankAttack,queuedRail,breakCue,replayRack;
+function silence(keepReturns=false){
+ bankAttack=null;queuedRail=null;breakCue=null;
+ if(keepReturns&&replayRack){
+  contacts.stop();holdRack()
+ }else replayRack=null;
+ breakVoices.clear();pendingCue?.();
+ if(!keepReturns)pocketReturns.clear();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -342,6 +447,66 @@ function silence(){
   volume.disconnect();output.disconnect();
   volume=output=null
  }
+}
+// Keep only timing and tape references across a pause. The old audio
+// graph is always stopped, including sources that haven't started yet.
+function watchHit(start){
+ if(!audio.createAnalyser||!start.source)return;
+ try{
+  const tap=audio.createAnalyser();tap.fftSize=4096;
+  start.source.connect(tap);
+  return tap
+ }catch{}
+}
+function holdRack(){
+ const rack=replayRack;
+ if(!rack||rack.held)return;
+ const now=audio.currentTime;
+ if(rack.items.every(item=>item.when<now-.05)){replayRack=null;return}
+ // currentTime can lag the render thread by a quantum. Inspect only
+ // the local break sources near that boundary, after disconnecting.
+ let samples;
+ for(const item of rack.items){
+  item.pending=breakVoices.has(item.hit);
+  item.left=item.when-now;
+  if(item.played)continue;
+  let played=item.left<-.5/audio.sampleRate;
+  if(item.tap&&Math.abs(item.left)<.016)try{
+   samples??=new Float32Array(item.tap.fftSize);
+   item.tap.getFloatTimeDomainData(samples);
+   played=samples.some(x=>Math.abs(x)>1e-6)
+  }catch{}
+  item.tap=null;
+  item.played=played
+ }
+ rack.held=true
+}
+function resumeRack(shot,t){
+ const rack=replayRack;
+ if(!rack)return;
+ if(rack.shot!==shot||rack.events!==shot.events||rack.cut!==shot.cut||t>rack.end+6){
+  replayRack=null;return
+ }
+ if(!rack.held)return;
+ if(!output||audio.state!=='running'||!enabled){replayRack=null;return}
+ // A hit can have sounded ahead of the display, or the cursor can
+ // have passed a hit while its source is still waiting to start.
+ const batch=[],items=[];
+ for(const item of rack.items){
+  if(item.pending)breakVoices.add(item.hit);
+  if(item.played)continue;
+  const hit=item.hit,point=contactPoint(shot.base,shot.frames,hit,false);
+  const index=batch.length;
+  sound('hit',hit.v,point,hit,shot.events,batch);
+  if(batch.length>index)items.push(item)
+ }
+ rack.held=false;
+ if(!items.length)return;
+ const clock=audio.currentTime+Math.max(0,Math.min(.012,512/audio.sampleRate)-items[0].left);
+ for(const [i,item] of items.entries())try{
+  item.when=clock+item.left;item.tap=watchHit(batch[i]);
+  batch[i](item.when,true)
+ }catch{}
 }
 function syncVolume(){
  if(!enabled||document.hidden)return silence();
@@ -400,7 +565,7 @@ let crowdSound=false;
 const crowdPlayer=crowdVoice(),birdPlayer=crowdVoice();
 function reactionSound(name,pan){
  if(!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!output)return;
- const buffer=library.get(audio,pick(name));if(!buffer)return;
+ const buffer=library.get(audio,library.choose(pick,name));if(!buffer)return;
  try{
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=buffer;gain.gain.value=name==='crow'?.108:.12;
@@ -429,34 +594,120 @@ function loadCrowd(){
 function cheer(name,intensity=.45){
  if(!crowdSound||!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!output)return;
  try{
-  const buffer=library.get(audio,pick(name,intensity));
+  const buffer=library.get(audio,library.choose(pick,name,intensity));
   if(!buffer)return;
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=buffer;gain.gain.value=(name==='sigh'?.075:.105)*(.72+.36*intensity);
   crowdPlayer.play(voice,gain,output)
  }catch{}
 }
+const listen=$('listen');
+function showListening(){
+ if(!host?.watching)return;
+ const playing=enabled&&audio?.state==='running';
+ listen.textContent=playing?'소리 끄기':'소리 켜기';
+ listen.setAttribute('aria-pressed',String(playing));
+ listen.setAttribute('aria-label','관전 소리')
+}
+// Some desktop audio drivers block the first pointer event on device
+// discovery. Prepare a disconnected context after the first paint, then
+// resume and attach the mixer only from the existing gesture path.
+let standbyAudio;
+function discardStandby(){
+ const ctx=standbyAudio;standbyAudio=null;
+ try{ctx?.close().catch(()=>{})}catch{}
+}
+addEventListener('pagehide',discardStandby);
+function prepareDesktopAudio(){
+ if(!window.requestIdleCallback||!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches)return;
+ const idle=()=>enabled&&!audio&&!standbyAudio&&!host?.online&&!host?.watching&&!document.hidden;
+ if(!idle())return;
+ requestAnimationFrame(()=>window.requestIdleCallback(()=>{
+  if(!idle()||curtain||clip||drag||host?.anim?.()||host?.ai?.())return;
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  try{
+   const ctx=new C({latencyHint:'interactive'});
+   standbyAudio=ctx;
+   if(ctx.state==='running')ctx.suspend().catch(()=>{})
+  }catch{}
+ }))
+}
 function unlock(){
  if(!enabled||document.hidden)return;
  prepareSound();
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{
-  audio??=new C({latencyHint:'interactive'});
+  const prepared=standbyAudio&&standbyAudio.state!=='closed';
+  if(!audio){
+   if(prepared)audio=standbyAudio;
+   standbyAudio=null;
+   audio??=new C({latencyHint:'interactive'});
+   if(host?.watching)audio.addEventListener?.('statechange',showListening)
+  }
   bufferFor??=impactBank(audio);
   syncVolume();
   loadCrowd();
-  if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+  // A press can arrive while the idle suspend is still pending.
+  if(prepared||audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})}catch{}
 }
-addEventListener('pointerdown',unlock);
-addEventListener('keydown',unlock);
-function sound(type,v,ball,event,events){
+// Let the button handle its own gesture. An early resume on pointerdown
+// could otherwise turn the following click into a mute.
+function unlockOnInput(e){if(e.target!==listen)unlock()}
+addEventListener('pointerdown',unlockOnInput);
+// A first touch can create a suspended context on press. Touch activation
+// arrives on release, before the power control commits the stroke.
+addEventListener('pointerup',e=>{
+ if(e.pointerType!=='mouse'&&audio&&audio.state!=='running')unlockOnInput(e)
+},true);
+addEventListener('keydown',unlockOnInput);
+function restoreAudio(){
+ host?.resumeImpacts?.();
+ joinAudio();syncVolume();showListening()
+}
+function joinAudio(){
+ if(host?.online&&navigator.userActivation?.hasBeenActive&&enabled&&
+    (!audio||audio.state!=='running'))unlock()
+}
+if(host?.watching){
+ for(const el of [power,$('spin'),$('minus'),$('plus')])el.hidden=true;
+ listen.hidden=false;
+ listen.onclick=()=>{
+  if(!enabled||audio?.state==='running')toggleSound();
+  else unlock();
+  showListening()
+ }
+}
+// Two opening impacts can reach the mixer in a single animation frame.
+// Anchor to the scheduled hit, not the time spent building its audio graph.
+// A seek or a late frame must never replay the elapsed part of the gap.
+function bankStart(event,events,now=audio.currentTime){
+ if(event.t==='hit'){
+  bankAttack={events,at:now,frame:event.bankTime};
+  return now
+ }
+ const hit=bankAttack;bankAttack=null;
+ if(!hit||hit.events!==events||event.t!=='cush')return now;
+ const shot=clip?.replay?clip:last;
+ const replay=!!shot?.replay;
+ const scene=shot?.scene&&showDirector(shot)?shot.scene:null;
+ const clock=t=>scene?cameraTime(t,scene,replay,true):t;
+ const gap=clock(event.bankTime)-clock(hit.frame);
+ const fps=replay?1000*replayRate(shot):60;
+ return Math.max(now,hit.at+gap/fps)
+}
+function sound(type,v,ball,event,events,batch){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
- if(!output||audio?.state!=='running')return false;
+ if(!output||audio?.state!=='running'){
+  if(type!=='cue'||!output||audio?.state!=='suspended'||host?.online||clip?.replay||clip?.demo)return false;
+  cueOnResume(()=>sound(type,v,ball,event,events));
+  return true
+ }
  if(type==='rail'&&ball?.reject)type='reject';
  // A slower replay can free a voice earlier than the live break. Remember
  // each layer independently, but never exceed the current voice limit.
  function admits(layer){
-  const free=contacts.admits(layer);
+  const free=contacts.admits(layer,batch?.length);
   return remember(event,layer+'Voice',()=>free)&&free
  }
  if(!admits(type))return true;
@@ -483,7 +734,7 @@ function sound(type,v,ball,event,events){
   mix.level*=distance.level;
   mix.cutoff*=distance.cutoff;
   src.buffer=take?library.get(audio,take):bufferFor(mix.key);
-  if(take&&(type==='cue'||type==='hit'))mix.level*=type==='cue'?.73:.57;
+  if(take&&type==='hit')mix.level*=.57;
   const filter=audio.createBiquadFilter();
   filter.type='lowpass';filter.Q.value=-2;
   filter.frequency.value=Math.min(audio.sampleRate*.46,mix.cutoff);
@@ -500,8 +751,22 @@ function sound(type,v,ball,event,events){
    gain.connect(pan).connect(output)
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
-  src.start(t+mix.delay);
-  contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
+  const start=(clock,exact=false)=>{
+   // A measured return into the cue already has a physical offset.
+   // Avoid adding the artificial spacing used for simultaneous hits.
+   const when=event?.bankTime!=null?bankStart(event,events,clock):exact?clock-mix.delay:(clock??t);
+   src.start(when+mix.delay);
+   // Audio may have advanced while building the cue's filter graph.
+   // A source requested in the past starts on the current render block.
+   if(type==='cue'&&event&&(events?.[0]?.t==='hit'||events?.[0]?.type==='hit')&&!host?.online&&!host?.watching)
+    breakCue={frames:event,at:Math.max(when+mix.delay,audio.currentTime)};
+   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()},when+mix.delay)
+   return pan?.pan
+  };
+  if(batch){
+   if(type==='hit'){start.hit=event;start.source=src;start.delay=mix.delay}
+   batch.push(start)
+  }else start();
   // Keep the last three voices available for actual drops even on a break.
   if(type==='pot'&&take&&admits('return')){
    // The ball continues below the cloth. The same pan and distance follow
@@ -509,13 +774,21 @@ function sound(type,v,ball,event,events){
    try{
     const tunnel=library.get(audio,remember(event,'return',()=>pick('return')));
     if(tunnel){
-     const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
-     run.buffer=tunnel;level.gain.value=.089*distance.level;
-     run.connect(level);
-     if(pos){pos.pan.value=position*.72;level.connect(pos).connect(output)}
-     else level.connect(output);
-     run.start(t+.178);
-     contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()})
+     const play=when=>{
+      const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
+      run.buffer=tunnel;level.gain.value=.089*distance.level;
+      run.connect(level);
+      if(pos){
+       const side=ball?table.audioPan(ball.x,ball.z):position;
+       pos.pan.value=side*.72;level.connect(pos).connect(output)
+      }else level.connect(output);
+      run.start(when);
+      contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()},when)
+     };
+     // Instant taps and network games keep their existing audio clock.
+     const shot=events&&(clip||last);
+     if(!shot||shot.events!==events||shot.base.online||host?.online||host?.watching||
+        !queueReturn(shot,event,play))play(t+.178);
     }
    }catch{}
   }
@@ -537,24 +810,51 @@ function sound(type,v,ball,event,events){
     if(pos){pos.pan.value=position;level.connect(pos).connect(output)}
     else level.connect(output);
     dust.start(t+tip.delay);
-    contacts.track(dust,()=>{dust.disconnect();level.disconnect();pos?.disconnect()})
+    contacts.track(dust,()=>{dust.disconnect();level.disconnect();pos?.disconnect()},t+tip.delay)
    }catch{}
   }
   return true
  }catch{return false}
 }
+function cueOnResume(play){
+ // Audio can still be starting at contact, even after a full wind-up.
+ // Keep only the current local strike, never a queue of missed impacts.
+ pendingCue?.();
+ const context=audio,deadline=now()+75,stroke=clip,anim=host?.anim();
+ function clear(){
+  clearTimeout(timer);context.removeEventListener('statechange',resume);
+  pendingCue=null
+ }
+ function resume(){
+  if(context.state!=='running')return;
+  clear();
+  if(now()<=deadline&&stroke===clip&&anim===host?.anim()&&(!host||host.sound()))play()
+ }
+ const timer=setTimeout(clear,75);
+ pendingCue=clear;context.addEventListener('statechange',resume)
+}
 // Use the impact frame, not the ball position at the next screen refresh.
 host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
+ pendingCue?.();
  if(!host.sound()||document.hidden)return true;
  if(!positions||!Number.isFinite(positions[id*3]))return false;
- if(kind==='hit'&&!audibleHit(host.anim()?.events,event))return true;
+ const anim=host.anim();
+ if(kind==='hit'&&!audibleHit(anim?.events,event))return true;
+ // The host still delivers each physical contact on its original tick.
+ // Group local opening contacts, paired banks and close cushion taps.
+ if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
+    (anim.contact?.[2]>0&&(kind==='land'||kind==='rail'||kind==='hit'&&event)||event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.run||event.railTurn?.inRun||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+     (event.s===anim.events[0]?.s||breakVoices.has(event)))){
+  return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
+ }
  const point=event&&frames&&contactPoint(s,frames,event,true);
  // A reduced-motion shot never creates an animation. Derive strength
  // directly from its transmitted velocity in both playback paths.
  const v=kind==='cue'&&host.cuePower?155*Math.max(.025,host.cuePower(speed)):
   kind==='pot'&&event?pocketSpeed(frames,event):speed/10;
- const sourceEvent=kind==='cue'?host.anim()?.frames:event;
- return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50},sourceEvent,host.anim()?.events)
+ const sourceEvent=kind==='cue'?(frames??host.anim()?.frames):event;
+ const ball=point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50};
+ return sound(kind,v,ball,sourceEvent,host.anim()?.events)
 });
 let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
@@ -645,7 +945,7 @@ function sync(){
  if(review)return;
  const st=host.read();if(st===source)return;source=st;
  const carom=st.mode!=='pool8';
- s={rule:8,carom,points:carom?[st.score?.p1,st.score?.p2]:null,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
+ s={rule:8,carom,bankV:!carom&&!host.online?1:0,points:carom?[st.score?.p1,st.score?.p2]:null,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
   shots:st.shots,hand:st.inHand,turn:+(st.turn==='p2'),cue:+(carom&&st.turn==='p2'),
   team:['p1','p2'].map(p=>({stripe:2,solid:1}[st.groups?.[p]]||0)),winner:st.over?.winner??null};
  if(s.hand&&cue().out){
@@ -923,7 +1223,9 @@ function start(retry=false){
  level=tour?tour.begin():mission?-1:matchup?.level??+$('level').value;
  document.body.classList.toggle('touring',!!(tour||matchup));
  if(tour||matchup)document.body.style.setProperty('--portrait',level*25+'%');
- s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
+ s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);
+ if(!mission)s.bankV=2;
+ clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
  if(special||custom){
   $('strength').disabled=!!lockedPower();
   $('strength').value=String(lockedPower()||30);
@@ -934,6 +1236,7 @@ $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
 if(!host&&!mission&&!tour&&['-1','0','1','2','3','4','adaptive'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
+joinAudio();showListening();
 function strokeCount(){return round.total+(missionWon?0:attempt)}
 function players(){
  if(review)return ['복기','연습'];
@@ -973,7 +1276,9 @@ function arrange(shot){
  const choice=timeline(shot);
  if(shot.base.carom&&!shot.won&&arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
  if(arcade&&!reducedFX?.matches&&!table.flat)shot.scene=chooseScene(shot,choice,shot.pass);
- quiet=choice.accent||followed?4:Math.max(0,quiet-1);
+ // Leave five complete shots between draws. Guaranteed scoring effects
+ // still use the actual result and never depend on the lottery.
+ quiet=choice.accent||followed?5:Math.max(0,quiet-1);
  return shot
 }
 function hit(p,requested=now()){
@@ -1012,7 +1317,7 @@ function hit(p,requested=now()){
   else {if(table.zoomLevel()>1.01)table.home()}}
  else {
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
-  const shot=preparation?.shot&&preparation.owner===s&&preparation.key===preparationKey(p)?preparation.shot:shoot(s,a,p,side,top,lift);
+  const shot=preparedShot(p)??shoot(s,a,p,side,top,lift);
   if(table.zoomLevel()>1.01&&!moving)table.home()
   clearLight();last=arrange({...shot,row,base:s,thinking,advised:followed,byPlayer:!s.turn||level<0,direction:angle,power:p,contact});clip={...last,start:requested+strokeMS,event:0,localStroke};
  }
@@ -1079,6 +1384,21 @@ function duration(shot){
  const end=timeline(shot).end;
  return showDirector(shot)?sceneEnd(end,shot.scene):end
 }
+// At the burst frame a normal ball has dropped almost half its height.
+// Use tape time even with a slow camera. Coalesce close pockets and do
+// not catch up old pulses after a tab switch or a missed animation.
+function pocketFeedback(shot,pots,t){
+ if(!haptics||!shot.byPlayer||shot.replay||shot.demo||shot.practice||shot.dismissed||
+    shot.paused!=null||shot.base.online||host?.online||host?.watching||document.hidden)return;
+ for(const p of pots){
+  if(p.trick==='void'||p.trick==='ufo')continue;
+  const drop=p.t+(p.trick?p.length*.17:p.duration*.68);
+  if(t<drop||t-drop>=5||drop<=(shot.lastPocketPulse??-Infinity)+8)continue;
+  shot.lastPocketPulse=drop;
+  feedback(.18);
+  break
+ }
+}
 function sceneSound(shot,t){
  if(shot.paused!=null||!showDirector(shot))return;
  const {kind,t:at}=shot.scene,age=t-at;
@@ -1089,8 +1409,7 @@ function sceneSound(shot,t){
  }
  if(!shot.landed&&age>=0&&age<5){
   shot.landed=true;
-  if(kind==='reject')crowdPlayer.stop();
-  if((kind==='curl'||kind==='winner')&&shot.byPlayer&&!shot.replay)feedback(.18)
+  if(kind==='reject')crowdPlayer.stop()
  }
  const delay=kind==='gap'?(shot.relaxed?4:2):kind==='hang'?(shot.relaxed?25:8):kind==='reject'?(shot.relaxed?12:5):0;
  if(delay&&!shot.gasp&&age>=delay&&age<delay+10){
@@ -1246,7 +1565,7 @@ function beginWalk(again=false){
  const before=s,prior=document.activeElement;
  function finish(){
   if(curtain!==finish)return;
-  curtain=welcome=null;
+  curtain=welcome=null;prepareDesktopAudio();
   title.end();jingle.stop();dirty=true;hudKey='';
   if(prior?.isConnected&&prior!==document.body&&!panel.open)prior.focus?.({preventScroll:true});
   if(openingMode!=='1')seenIntro=true;
@@ -1279,6 +1598,30 @@ function resetPlayback(){
  silence();syncVolume()
 }
 function replayRate(shot){return shot.reel?.jump ? .009 : .03}
+// A stalled display can jump past the cursor's six-frame audio window.
+// Keep a local full replay on its last visible frame through that gap.
+// Read elapsed tape time so pause and tab restoration are already excluded.
+function replayTime(shot,time){
+ const rate=replayRate(shot);
+ let raw=Math.max(shot.seekAt??0,((shot.paused??time)-shot.start)*rate);
+ if(shot.base?.online||host?.online||host?.watching||shot.reel||shot.demo)return raw;
+ // Start full local replays at contact even if closing the menu costs
+ // less than six frames. Later stalls still advance one visible sample.
+ const first=shot.replay&&shot.lastTape==null&&shot.seekAt==null;
+ const previous=shot.seekAt??shot.lastTape??0;
+ // A queued animation frame may predate the resume click. Only a seek
+ // is allowed to rewind the tape and reset the contact cursor.
+ if(shot.replay&&shot.seekAt==null)raw=Math.max(previous,raw);
+ if(raw-previous>=6||first&&raw>0){
+  const next=previous+(shot.lastTape==null||shot.seekAt!=null?0:1);
+  const lost=(raw-next)/rate;
+  shot.start+=lost;
+  if(breakCue?.frames===shot.frames)breakCue.at+=lost/1000;
+  raw=next
+ }
+ shot.lastTape=raw;
+ return raw
+}
 function replayPosition(reel,index,series){
  if(series){
   const cut=series.findIndex(part=>index<part.end);
@@ -1290,13 +1633,457 @@ function replayPosition(reel,index,series){
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
 }
-function replaySound(shot,t,ending=false){
+const breakVoices=new Set();
+// A 5 ms gap can straddle two refreshes. Schedule the paired cushion
+// on the audio clock as soon as the hit arrives. The replay cursor still
+// advances at visual time, so a seek between contacts hears the rail.
+function tableContact(shot,type,v,e,planned,through){
+ const {events,frames,base,world}=shot;
+ if(e&&queuedRail?.pending.delete(e))return true;
+ // A 30 Hz refresh can cross the second impact before the next
+ // lookahead. Keep only the short remainder on an advancing clock.
+ let cameraFloor=0;
+ if(queuedRail?.scene&&queuedRail.target===e){
+  const plan=queuedRail,now=audio.currentTime;
+  if(shot.scene===plan.scene&&showDirector(shot)&&shot.paused==null&&
+     plan.when-now<=.034&&now>plan.start)cameraFloor=plan.when;
+  queuedRail=null
+ }
+ // A stalled audio clock can leave the first cushion ahead of the
+ // cursor. A returning ball must not sound before that cushion.
+ const same=!!queuedRail&&queuedRail.events===events;
+ const bank=same&&!world&&base.bankV===2&&!base.online;
+ let floor=cameraFloor;
+ if(bank&&e&&(type==='hit'||type==='rail')){
+  const now=audio.currentTime;
+  if(queuedRail.target===e){
+   // While the device is starting, recover as much of the physical
+   // interval as we can, holding the rail at most 25 ms after its
+   // frame. Once the clock catches up, keep normal playback timing.
+   const cold=queuedRail.start<.04;
+   const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
+   floor=Math.min(queuedRail.when,limit)
+  }else if(queuedRail.until!=null)floor=queuedRail.until+.004
+ }else if(same&&(base.carom&&type==='rail'||e?.hitTime!=null||e?.railTurn?.returnRail||e?.railTurn?.inRun||e?.railTurn?.triple))floor=queuedRail.until||0;
+ // A reserved ball hit is consumed before the later cushion is due.
+ const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
+ if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
+ // The live path consumes its reservation in liveContacts. A replay
+ // reaches this same event through the cursor instead.
+ if(!world&&base.shots>0&&type==='hit'&&breakVoices.delete(e))return true;
+ if(world&&e?.railTurn?.normalSpeed)v=e.railTurn.normalSpeed/10;
+ const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
+ // A slower break spreads the selected hits over several solver ticks.
+ // Keep the physical intervals in addition to the mixer's attack spacing.
+ // Without a cue clock, start only after the first visible contact.
+ if(type==='hit'&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null&&
+    (world||!mission&&(base.rule===8||base.rule===9))){
+  if(breakVoices.delete(e))return true;
+  const late=!world&&planned==null&&through!=null&&base.bankV===2&&
+   !shot.demo&&!shot.reel&&!shot.practice&&!host?.online&&!host?.watching;
+  if(e===events[0]&&(world||planned!=null||late)){
+   breakVoices.clear();
+   // Embedded shots count 600 ticks per second. Both standalone racks store seconds.
+   const stamp=hit=>world?hit.s:hit.t;
+   const limit=planned==null&&!late?0:world?25:.042;
+   const group=[];
+   for(const hit of events){
+    if((world?hit.t:hit.type)!=='hit'||hit.bankTime!=null||!Number.isFinite(stamp(hit))||
+       stamp(hit)<stamp(e)||stamp(hit)-stamp(e)>limit)break;
+    if(audibleHit(events,hit))group.push(hit);
+    if(group.length===8)break
+   }
+   if(group.length===8){
+    // A refresh can split the rack a millisecond after its first hit.
+    // Reserve a short tail on the same clock. Leave slower spreads on
+    // the cursor, and never reserve a future hit without a free voice.
+    const tick=(world?1/600:1)*(shot.replay&&(planned!=null||late) ? .06/replayRate(shot) : 1);
+    if(late&&group[7].t>through/60&&(
+       shot.paused!=null||through+1e-9<e.t*60||(group[7].t-through/60)*tick>.012||
+       !contacts.admits('hit',7)))return sound(type,v,at,e,events);
+    // A camera slowdown can begin between the first and last contact.
+    const end=world?group[7].s/10:group[7].t*60;
+    if((planned!=null||late)&&shot.scene?.rate&&showDirector(shot)&&
+       cameraTime(end,shot.scene,!!shot.replay,true)!==end)
+     return late?sound(type,v,at,e,events):false;
+    const batch=[],offsets=[0];
+    const accepted=sound(type,v,at,e,events,batch);
+    if(!batch.length)return accepted;
+    for(const hit of group.slice(1)){
+     const point=contactPoint(base,frames,hit,world);
+     const index=batch.length;
+     if(sound(type,world?hit.v/10:hit.v,point,hit,events,batch))breakVoices.add(hit);
+     if(batch.length>index)offsets.push((stamp(hit)-stamp(e))*tick)
+    }
+    // Reserve four render blocks for the break only when
+    // multiple voices actually survived the limit.
+    const safe=audio.currentTime+(batch.length>1?Math.min(.012,512/audio.sampleRate):0);
+    const clock=Math.max(safe,planned??0);
+    if(shot.replay&&!world&&!shot.demo&&!shot.reel&&!shot.practice&&base.bankV===2&&
+       !host?.watching&&!host?.online){
+     const items=batch.map((start,i)=>({hit:start.hit,tap:watchHit(start),when:clock+offsets[i]+start.delay}));
+     replayRack={shot,events,items,cut:shot.cut,end}
+    }
+    if(planned!=null)breakVoices.add(e);
+    for(let i=0;i<batch.length;i++)try{batch[i](clock+offsets[i])}catch{}
+    return true
+   }
+  }
+ }
+ if(planned!=null)return false;
+ // A corner can return the cue into the adjacent cushion between two
+ // refreshes. Keep consecutive carom taps on one clock, including ties
+ // from different balls. Never look ahead across another kind of event.
+ let rails;
+ const shared=world&&!base.carom&&e?.railTurn&&frames?.[Math.floor(e.railTurn.t)]?.railBySlot;
+ const corner=world&&!base.carom&&e?.railTurn?.paired;
+ const run=world&&!base.carom&&e?.railTurn?.run;
+ const triple=world&&!base.carom&&e?.railTurn?.triple;
+ const follow=world&&!base.carom&&e?.railTurn?.followHit;
+ // Local jump tapes use 600 Hz ticks, except that a measured rail
+ // can sit between ticks. Use the same crossing as the host and replay.
+ if(world&&!base.online&&shot.contact?.[2]>0&&(type==='land'||type==='rail'||type==='hit')&&
+    !shot.reel&&!shot.demo&&shot.paused==null&&!host?.online&&!host?.watching){
+  const i=events.indexOf(e),next=events[i+1];
+  const stamp=v=>v.bankTime??v.railTurn?.t??v.pocketTime??v.hitTime??v.s/10;
+  const hit=type==='hit'?e:next?.t==='hit'?next:null;
+  // Only an isolated lead hit can share the cloth clock. Leave rack
+  // clusters and measured bank sequences on their dedicated clocks.
+  if(i>=0&&next?.v>0&&(type==='land'?next.t==='cush'||next.t==='hit':next.t==='land')&&
+     (!hit||hit.hitTime==null&&hitOrder(events,hit)===0)&&
+     e.bankTime==null&&next.bankTime==null&&stamp(next)<=frames.length&&
+     (!events[i-1]||stamp(e)-stamp(events[i-1])>=2.1)&&
+     (!events[i+2]||stamp(events[i+2])-stamp(next)>=2.1)){
+   const delta=stamp(next)-stamp(e);
+   if(delta>0&&delta<=1+1e-9&&contacts.admits(next.t==='cush'?'rail':next.t,1)){
+    const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+    const clock=v=>scene?cameraTime(stamp(v),scene,!!shot.replay,true):stamp(v);
+    const offset=(clock(next)-clock(e))/(shot.replay?1000*replayRate(shot):60);
+    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:true}];
+    else if(scene?.rate&&offset>.037&&offset<=.067&&!floor)
+     return deferContact(shot,type,v,at,e,next,scene,offset)
+   }
+  }
+ }
+ if(!rails&&world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow||triple||run)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+  const index=events.indexOf(e);
+  const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+  const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
+  const fps=shot.replay?1000*replayRate(shot):60;
+  for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
+   const next=events[i];
+   if(run){
+    // Only queue a whole run when it fits the local audio lead.
+    // At half speed keep the cursor in charge of longer sequences.
+    const end=events[index+run-1],after=events[index+run];
+    if(end&&!host?.online&&!host?.watching&&(!after||after.s-end.s>=20)){
+     const group=[];
+     for(const v of events.slice(index+1,index+run)){
+      const hit=v.t==='hit',t=hit?v.hitTime:v.railTurn?.t;
+      if(t==null||!hit&&!v.railTurn?.inRun||hit&&!audibleHit(events,v)||!(v.v>0))break;
+      const offset=(clock(t)-clock(e.railTurn.t))/fps;
+      if(!(offset>0&&offset<=.034&&offset>=(group.at(-1)?.offset??0)))break;
+      group.push({event:v,offset,returnHit:hit})
+     }
+     if(group.length===run-1)rails=group
+    }
+    break
+   }
+   if(triple){
+    const after=events[index+3];
+    if(triple===1&&next.railTurn?.triple===2&&events[index+2]?.railTurn?.triple===3&&
+       (!after||after.s-next.s>=20)&&!host?.online&&!host?.watching){
+     const offset=(clock(next.railTurn.t)-clock(e.railTurn.t))/fps;
+     if(offset>0&&offset<=.034)rails=[{event:next,offset},{event:events[index+2],offset}]
+    }
+    break
+   }
+   if(follow){
+    // Reserve a short measured rail-hit-rail run only if the whole
+    // phrase fits the audio lead and does not overlap a later event.
+    const after=events[i+1],back=after?.railTurn?.returnRail;
+    const final=back?after:next,later=back?events[i+2]:after;
+    if(next.t==='hit'&&next.hitTime!=null&&next.v>0&&(!later||later.s-final.s>=20)&&
+       audibleHit(events,next)&&!host?.online&&!host?.watching){
+     const offset=(clock(next.hitTime)-clock(e.railTurn.t))/fps;
+     const end=back?(clock(after.railTurn.t)-clock(e.railTurn.t))/fps:offset;
+     if(offset>0&&end<=.034&&(!back||end>offset&&after.v>0)){
+      rails=[{event:next,offset,returnHit:true}];
+      if(back)rails.push({event:after,offset:end})
+     }
+    }
+    break
+   }
+   const linked=corner&&next.railTurn?.left===e.railTurn.t;
+   if(next.t!=='cush'||!(next.v>0)||next.s<e.s||!linked&&next.s-e.s>10||next.s>frames.length*10)break;
+   // Pool can have several balls in motion after a break. Schedule
+   // only two measured rebounds from this frame, with room for the
+   // audio lead before any later hit, pot or third cushion.
+   if(corner){
+    const after=events[i+1];
+    if(i!==index+1||next.b!==e.b||!next.railTurn?.paired||after&&after.s-next.s<20)break
+   }else if(shared){
+    const after=events[i+1];
+    if(i!==index+1||next.b===e.b||!next.railTurn||shared[next.b]!==next.railTurn||
+       shared[e.b]!==e.railTurn||after&&after.s-next.s<20)break
+   }
+   const offset=(clock(next.railTurn?.t??next.s/10)-clock(e.railTurn?.t??e.s/10))/fps;
+   // A ten-tick corner can span slightly more than one frame after
+   // correcting both contact times. At half speed allow 2 ms of
+   // rounding margin for this isolated pair only.
+   const limit=(corner||base.carom&&rails?.length&&next.railTurn)&&shot.replay&&!scene&&!host?.online&&!host?.watching ? .036 : .034;
+   if(!(offset>=0&&offset<=limit))break;
+   (rails??=[]).push({event:next,offset})
+  }
+ }else if(type==='hit'&&world&&!base.online&&!base.carom&&e?.hitTime!=null&&
+          !shot.reel&&!shot.demo&&!host?.online&&!host?.watching){
+  // A return shot can be just over the audio lead. Reserve the first
+  // bank alone in that case. Its second impact still uses the cursor.
+  const i=events.indexOf(e),rail=events[i+1],back=events[i+2];
+  if(i>=0&&rail?.railTurn?.betweenHits&&back?.hitTime!=null){
+   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
+   const fps=shot.replay?1000*replayRate(shot):60;
+   const offset=(clock(rail.railTurn.t)-clock(e.hitTime))/fps;
+   const end=(clock(back.hitTime)-clock(e.hitTime))/fps;
+   if(offset>0&&offset<=.034&&end>offset){
+    if(end<=.034&&audibleHit(events,back))
+     rails=[{event:rail,offset},{event:back,offset:end,returnHit:true}];
+    else if(end-offset>=.012)rails=[{event:rail,offset}]
+   }
+  }
+ }else if(!world&&!base.online&&!base.carom&&!shot.demo&&!shot.reel&&shot.paused==null&&
+          (type==='rail'&&(e?.jaw||e?.railCentre)||(type==='hit'||type==='land')&&!frames.bank&&e?.type===type&&
+           (base.bankV===2||base.missionPocket))&&!host?.online&&!host?.watching){
+  // Reserve at most one measured neighbour. Preserve the dedicated
+  // opening cluster, direct bank and archived tape paths.
+  const i=events[shot.event-1]===e?shot.event-1:events.indexOf(e),next=events[i+1];
+  if(i>=0&&next?.v>0&&next.t>e.t&&next.t-e.t<=1/60+1e-9&&next.t*60<=frames.length&&
+     !(e.t-events[i-1]?.t<.035)&&!(events[i+2]?.t-next.t<.035)){
+   const cushion=next.type==='rail'&&(next.jaw||next.railCentre);
+   const hit=type==='hit'?e:next.type==='hit'?next:null;
+   const landing=type==='land'||next.type==='land';
+   const pair=cushion||type==='rail'&&(hit||landing)||hit&&landing;
+   // A landing is a separate cloth transient, even if the rail falls
+   // on the same refresh. Leave room for both voices before reserving.
+   if(pair&&(!hit&&!landing||!frames.bank&&(base.bankV===2||base.missionPocket)&&
+      (!hit||hitOrder(events,hit)===0)&&contacts.admits(next.type,1))){
+    const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+    const clock=t=>scene?cameraTime(t*60,scene,!!shot.replay,true):t*60;
+    const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
+    // Cover one 30 Hz refresh plus a render block during slow motion.
+    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit||landing}]
+    else if(scene?.rate&&offset>.037&&offset<=.067&&!floor)
+     return deferContact(shot,type,v,at,e,next,scene,offset)
+   }
+  }
+ }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
+          !shot.demo&&!shot.reel&&e===events[0]&&e?.from===0){
+  // A standalone bank uses seconds. Preserve the first hit-to-rubber
+  // interval across refresh boundaries, including half-speed replay.
+  const next=events[1],bank=frames.bank;
+  if(next?.type==='rail'&&next.n===e.n&&next.v>0&&next.t*60===bank.t&&
+     next.t>e.t&&next.t-e.t<=1/60){
+   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
+   const offset=(clock(bank.t)-clock(e.t*60))/(shot.replay?1000*replayRate(shot):60);
+   if(offset>0&&offset<=.034){
+    const back=events[2];
+    if(!back||back.t-next.t>=.02)rails=[{event:next,offset}];
+    else if(back.type==='hit'&&back.from===0&&back.n===e.n&&back.v>0&&
+            back.t>next.t&&back.t-e.t<=1/60&&!(events[3]?.t-back.t<.02)){
+     const last=(clock(back.t*60)-clock(e.t*60))/(shot.replay?1000*replayRate(shot):60);
+     if(last>offset&&last<=.034)rails=[{event:next,offset},{event:back,offset:last,returnHit:true}]
+    }
+   }
+  }
+ }else if(type==='hit'&&world&&!base.online&&e===events[0]&&e?.bankTime!=null){
+  const next=events[1];
+  if(next?.t==='cush'&&next.b===e.b&&next.v>0&&next.bankTime>e.bankTime&&
+     next.bankTime<=(shot.reel?.finish??frames.length))rails=[{event:next,offset:0}]
+ }
+ if(!rails&&!(floor&&floor>audio.currentTime)){
+  const next=type==='hit'&&e&&e===events[0]&&directBank(shot);
+  if(next){
+   const batch=[],accepted=sound(type,v,at,e,events,batch);
+   if(batch.length)try{
+    const start=audio.currentTime;
+    batch[0](start);
+    followBank(shot,start,next)
+   }catch{}
+   return accepted
+  }
+  return sound(type,v,at,e??frames,events)
+ }
+ // Read one clock after building the graphs. Stop at the first refusal
+ // so a dropped voice cannot shift the offsets of later contacts.
+ const batch=[];
+ const accepted=sound(type,v,at,e,events,batch);
+ if(!batch.length)return accepted;
+ for(const {event,returnHit} of rails||[]){
+  const point=contactPoint(base,frames,event,world),count=batch.length;
+  const kind=returnHit?'hit':(world?event.t:event.type)==='land'?'land':'rail';
+  sound(kind,Math.max(.01,world?(event.railTurn?.normalSpeed??event.v)/10:event.v),point,event,events,batch);
+  if(batch.length===count)break
+ }
+ // A mixed pair needs less lead so its first voice can retire
+ // before a following rack scatter fills all eight slots.
+ const lead=batch.length>1?Math.min(.012,(rails?.[0]?.mixed?128:512)/audio.sampleRate):0;
+ const clock=Math.max(floor,audio.currentTime+lead);
+ try{
+  batch[0](clock);
+  queuedRail={events,pending:new Set(),until:clock};
+  for(let i=1;i<batch.length;i++){
+   const {event,offset,returnHit}=rails[i-1];
+   batch[i](clock+offset,returnHit);
+   queuedRail.pending.add(event);queuedRail.until=clock+offset
+  }
+ }catch{bankAttack=null}
+ return true
+}
+// A local bank can reach the rail while a just-resumed audio clock
+// is still on the first block. Keep the order even on that cold start.
+// Reserve a voice only near contact so seeking never plays a stale rail.
+function directBank(shot){
+ const {events,frames,world,base}=shot,[first,next,third]=events;
+ if(world||base.online||base.carom||base.bankV!==2||!base.shots||shot.scene||shot.practice||shot.demo||shot.reel||
+    first?.type!=='hit'||first.from!==0||next?.type!=='rail'||next.n!==first.n||!(next.v>0)||!frames.bank||
+    next.t*60!==frames.bank.t)return;
+ // Include quick returns only when we can order the next voice too.
+ if(third&&third.t-next.t<.03&&third.type!=='hit'&&third.type!=='rail')return;
+ const gap=next.t-first.t;
+ if(!(gap>1/60&&gap<=.12))return;
+ return next
+}
+function followBank(shot,start,next){
+ const {events}=shot,gap=next.t-events[0].t;
+ const fps=shot.replay?1000*replayRate(shot):60;
+ queuedRail={events,pending:new Set(),target:next,start,when:start+gap*60/fps,fps}
+}
+// A camera ramp can spread adjacent contacts beyond the short
+// reservation window. Wait for a later frame to arm the second.
+function deferContact(shot,type,v,at,e,next,scene,offset){
+ const {events}=shot,batch=[],accepted=sound(type,v,at,e,events,batch);
+ if(batch.length)try{
+  const start=audio.currentTime;
+  batch[0](start);
+  queuedRail={events,pending:new Set(),target:next,scene,start,when:start+offset}
+ }catch{}
+ return accepted
+}
+function prepareBank(shot,at){
+ const plan=queuedRail,rail=plan?.target;
+ if(!rail||plan.events!==shot.events)return;
+ if(plan.scene){
+  if(shot.scene!==plan.scene||!showDirector(shot)||shot.paused!=null||document.hidden||
+     !enabled||!output||audio.state!=='running'||host?.online||host?.watching){
+   queuedRail=null;return
+  }
+  const left=plan.when-audio.currentTime;
+  if(left>.034)return;
+  const kind=shot.world?(rail.t==='cush'?'rail':rail.t):rail.type;
+  const due=shot.world?(rail.railTurn?.t??rail.s/10):rail.t*60;
+  if(left<.003||due<=at||!contacts.admits(kind)){queuedRail=null;return}
+  const batch=[],point=contactPoint(shot.base,shot.frames,rail,shot.world);
+  const speed=shot.world?(rail.railTurn?.normalSpeed??rail.v)/10:rail.v;
+  sound(kind,Math.max(.01,speed),point,rail,shot.events,batch);
+  queuedRail=null;
+  if(batch.length)try{
+   batch[0](plan.when);
+   queuedRail={events:shot.events,pending:new Set([rail]),until:plan.when}
+  }catch{}
+  return
+ }
+ const ahead=(rail.t*60-at)/plan.fps;
+ if(ahead>.048||ahead<=0||shot.paused!=null||document.hidden||
+    !enabled||!output||audio.state!=='running')return;
+ const now=audio.currentTime,remaining=plan.when-now;
+ if(remaining<.008||Math.abs(remaining-ahead)>.018)return;
+ const batch=[],point=contactPoint(shot.base,shot.frames,rail);
+ sound('rail',Math.max(.01,rail.v),point,rail,shot.events,batch);
+ if(batch.length)try{
+  // The contact first appears on a refresh after the crossing.
+  const when=now+Math.max(ahead+.006,Math.min(ahead+.011,remaining));
+  batch[0](when);
+  queuedRail={events:shot.events,pending:new Set([rail]),until:when}
+ }catch{}
+}
+// Keep the first impact on the same clock as the cue when possible.
+function prepareBreak(shot,at){
+ const cue=breakCue;
+ if(!cue||cue.frames!==shot.frames)return;
+ // The cue camera can still be easing out when the hit is scheduled.
+ // Follow its projection through contact without starting another sound.
+ if(cue.pan){
+  const now=audio.currentTime;
+  if(now<=cue.at+.025)cue.pan.setValueAtTime(table.audioPan(cue.point.x,cue.point.z),now);
+  if(now>=cue.at||at>=cue.target)breakCue=null;
+  return
+ }
+ const first=shot.events?.[0];
+ const target=shot.world?first?.s/10:first?.t*60;
+ // Require a measured cue-to-object impact. Leave clusters, airborne hits and
+ // camera changes on their normal event path.
+ const direct=!shot.world&&shot.base.shots>0&&first?.type==='hit'&&first.from===0&&
+  shot.frames.firstHit?.t===target&&!shot.scene&&!shot.practice&&
+  (!shot.events[1]||shot.events[1].t-first.t>.042);
+ if((!shot.world&&(mission||shot.base.rule!==8&&shot.base.rule!==9))||shot.base.online||shot.base.carom||
+    (!direct&&shot.base.shots!==0)||shot.paused!=null||shot.reel||shot.demo||host?.watching||host?.online||
+    (shot.world?first?.t:first?.type)!=='hit'||first.bankTime!=null||!(first.v>0)||!(target>at)){
+  breakCue=null;return
+ }
+ const fps=shot.replay?1000*replayRate(shot):60;
+ const ahead=(target-at)/fps;
+ // Leave room for a missed refresh on the local table. Keep
+ // replay, embedded clocks and changing camera rates on the short window.
+ const early=ahead>.045;
+ if(early&&(ahead>.085||shot.world||shot.replay||shot.scene?.rate))return;
+ const now=audio.currentTime;
+ let when=cue.at+target/fps,remaining=when-now;
+ // The replay may start drawing before the audio graph is ready. If
+ // the cue clock has drifted, use the displayed tape's remaining time.
+ // A scene with a variable playback rate must keep its own mapping.
+ if(shot.replay&&!shot.scene?.rate&&ahead>=.012&&
+    (remaining<.012||remaining>.055||Math.abs(remaining-ahead)>.022)){
+  when=now+ahead;remaining=ahead
+ }
+ const inSync=remaining>=.012&&remaining<=(early ? .095 : .055)&&Math.abs(remaining-ahead)<=.022;
+ // The cue may still occupy a voice on the earlier frame. Let the next
+ // refresh retry while the original cue clock is still valid.
+ const ready=inSync&&contacts.admits('hit',direct?0:7);
+ if(early&&!ready)return;
+ breakCue=null;
+ if(!ready||!enabled||document.hidden||audio.state!=='running'||!output||
+    (host&&!host.sound()))return;
+ if(direct){
+  // On Android an AudioContext can report running while its clock is
+  // still stationary. Leave the hit on the visible event until it advances.
+  const next=directBank(shot);
+  if(next){
+   if(now<.04)return;
+   when=now+ahead+.007
+  }
+  const batch=[],point=contactPoint(shot.base,shot.frames,first);
+  if(!point)return;
+  sound('hit',first.v,point,first,shot.events,batch);
+  if(batch.length)try{
+   const pan=batch[0](when);
+   if(next)followBank(shot,when,next);
+   if(pan)breakCue={frames:shot.frames,at:when,target,pan,point};
+   breakVoices.add(first)
+  }catch{}
+  return
+ }
+ tableContact(shot,'hit',shot.world?first.v/10:first.v,first,when)
+}
+function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
  const start=!shot.cursor||shot.audioCut!==shot.cut;
  // Only consecutive automatic highlights share the fading contact sounds.
  // A seek, restart or new tape must still discard the previous mix.
  const nextAngle=shot.reel&&shot.cursor&&shot.seekAt==null&&shot.cut===shot.audioCut+1;
  if(start){
+  queuedRail=null;replayRack=null;breakVoices.clear();
   // Prime at the selected instant, not at the next animation callback.
   // A contact between those two instants still belongs to this replay.
   const seek=replayPosition(shot.reel,shot.seekAt??0,shot.series);
@@ -1307,17 +2094,21 @@ function replaySound(shot,t,ending=false){
  }
  // Muting advances the tape silently. A pause retires the audio nodes
  // but leaves the next contact intact, even without a pointer unlock.
+ if(start&&shot.lastTape===0&&t===0&&!shot.reel&&!shot.demo&&
+    !shot.base?.online&&!host?.online&&!host?.watching){
+  // The first render itself can be slow. Anchor before starting the
+  // cue sound, without changing a seek, a pause, or subsequent frames.
+  shot.start=Math.max(shot.start,now())
+ }
  if(!enabled||!audio)return shot.cursor(shot,t,()=>{});
  if(start&&!nextAngle)resetPlayback();
  else{
   if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
- shot.cursor(shot,t,(type,v,e)=>{
-  const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
-  sound(type,v,at,e??shot.frames,shot.events)
- });
- if(!ending)roll(shot,t)
+ if(replayRack)resumeRack(shot,t);
+ shot.cursor(shot,t,(type,v,e)=>tableContact(shot,type,v,e,undefined,t));
+ if(!ending)roll(shot,t,balls)
 }
 function finishReplay(shot){
  // The final refresh can cross an impact. Flush only the current shot
@@ -1329,32 +2120,42 @@ function finishReplay(shot){
  // A manual stop, mute, seek or restart still tears down the whole mix.
  endRoll(true)
 }
-function liveContacts(shot,t){
+function liveContacts(shot,t,balls){
  if(shot.world){
   if(!shot.struck)return;
-  while(shot.event<shot.events.length&&(t>=shot.frames.length||shot.events[shot.event].s<=t*10)){
+  while(shot.event<shot.events.length&&(t>=shot.frames.length||(shot.events[shot.event].bankTime??shot.events[shot.event].railTurn?.t??shot.events[shot.event].pocketTime??shot.events[shot.event].hitTime??shot.events[shot.event].s/10)<=t+1e-9)){
+   pendingCue?.();
    const e=shot.events[shot.event++],kind=e.t==='cush'?'rail':e.t==='pocket'?'pot':e.t;
    if(kind==='off'||kind==='hit'&&!audibleHit(shot.events,e))continue;
    const v=kind==='pot'?pocketSpeed(shot.frames,e):e.v/10;
-   if(v>0||kind==='pot')sound(kind,Math.max(.01,v||0),contactPoint(shot.base,shot.frames,e,true),e,shot.events)
+   if(v>0||kind==='pot')tableContact(shot,kind,Math.max(.01,v||0),e)
   }
-  roll(shot,t);return
+  roll(shot,t,balls);return
  }
  // A slow frame can cross both the pocket event and the end of the shot.
  // Sample at contact time so the sound stays at the impact, even on a skip.
  while(shot.event<shot.events.length&&
    (t>=shot.frames.length||shot.events[shot.event].t<=t/60)){
+  pendingCue?.();
   const e=shot.events[shot.event++];
-  if(e.type==='hit'&&!audibleHit(shot.events,e))continue;
+  if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
-   if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
+   const other=e.type==='hit'?'land':'hit';
+   const adjacent=(e.type==='hit'||e.type==='land')&&(shot.base?.bankV===2||shot.base?.missionPocket)&&
+    (shot.events[shot.event]?.type==='rail'||shot.events[shot.event-2]?.type==='rail'||
+     shot.events[shot.event]?.type===other||shot.events[shot.event-2]?.type===other);
+   if(!shot.base?.online&&(adjacent||e.type==='rail'&&(e.jaw||e.railCentre))||
+      shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||
+      shot.base.shots===0&&e.type==='hit'&&e===shot.events[0]&&!shot.base.online))
+    tableContact(shot,e.type,Math.max(.01,e.v),e,undefined,t);
+   else if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
   }
  }
- if(shot.struck)roll(shot,t);
+ if(shot.struck)roll(shot,t,balls);
 }
 function playback(shot,t){
  const data=timeline(shot);
- const state=decorate(frame(shot.base,shot.frames,t,shot.world),data,t,arcade&&!shot.dismissed,reducedFX?.matches,
+ const state=decorate(frame(shot.base,shot.frames,t,shot.world,data.marks),data,t,arcade&&!shot.dismissed,reducedFX?.matches,
   // Let the two-dimensional celebration finish after the turn. Replays
   // keep the 3D particle sequence locked to the sampled frame instead.
   !shot.replay&&!shot.demo&&!mission&&!shot.base.online);
@@ -1365,12 +2166,13 @@ function playback(shot,t){
  if(arcade&&!reducedFX?.matches&&!moving&&!shot.reel){
   if(t>=0&&t<17&&(!shot.world||shot.replay||host?.anim()?.strike==null)&&(shot.world||shot.replay||shot.struck)){
    const origin=shot.base.balls[shot.base.cue||0];
-   state.chalk={origin,angle:shot.direction,power:shot.power??.55,contact:shot.contact||[0,0],age:t/17};
+   state.chalk={origin,angle:shot.direction,power:shot.power??.55,contact:shot.contact||[0,0],embedded:!!shot.base.embedded,age:t/17};
    const impact=t*1000/60;
    state.follow=followThrough(state.chalk,state.balls[shot.base.cue||0]);
    state.kick=recoil(impact,state.chalk.power)
   }
-  if(t>0)readImpulse(state,shot,timeline(shot).impulse,t);
+  if(data.pots.length)pocketFeedback(shot,data.pots,t);
+  if(t>0)readImpulse(state,shot,data.impulse,t,cueTrack,data.marks);
   if(showDirector(shot)){
    contactPose(shot.scene,state,shot,t);
    state.gapView=shotView(shot.scene,state,t);
@@ -1380,14 +2182,197 @@ function playback(shot,t){
  }
  return state
 }
-function frame(base,frames,t,world){
+function frame(base,frames,t,world,marks){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
- return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>{
+ return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>
+  ballPose(base,frames,t,world,marks,j,i,a,b,ball))}
+}
+// Sample only the cue for the fading streak. Use the same path as the
+// painted ball, including a landing or two cushions in a single frame.
+function cueTrack(shot,t,marks){
+ const {base,frames,world}=shot,j=base.cue||0,i=Math.floor(t),a=frames[i];
+ if(!a)return;
+ const p=ballPose(base,frames,t,world,marks,j,i,a,frames[i+1]||a);
+ if(!p.out)return {x:p.x,z:p.z,y:1.12+p.height}
+}
+function ballPose(base,frames,t,world,marks,j,i,a,b,ball){
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
-  const out=world?!a[idx+2]:!!a[idx+2];
+  const entry=world&&!base.online&&frames.pocketEntries?.[j];
+  // On a whole-frame drop the stored ball is already off the table.
+  // Keep the exact rim sample visible until the pocket animation takes it.
+  const out=world?!a[idx+2]&&entry?.t!==t:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
-  return {...ball,x,z,out,height:j!==(base.cue||0)?0:(a.height||0)+((b.height||0)-(a.height||0))*(t-i)}
- })}
+  const path=world&&!base.online&&a.railPath;
+  if(path&&!out){
+   const u=(t-i)*10,step=Math.floor(u),stride=base.balls.length*2;
+   const point=(n,axis)=>n?path[(n-1)*stride+2*j+axis]:a[idx+axis];
+   const sample=axis=>point(step,axis)+(point(step+1,axis)-point(step,axis))*(u-step);
+   x=sample(0)/10-25;z=sample(1)/10-50
+  }
+  let bend=world&&!base.online&&(a.railBySlot?a.railBySlot[j]:a.railTurn);
+  if(bend?.slot===j&&!out){
+   if(bend.second?.second&&t>=bend.second.t)bend=bend.second;
+   const n=path&&!bend.sharedTime?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
+   const second=bend.second;
+   if(second&&t>=bend.t&&t<second.t&&(!path||bend.normalSpeed)){
+    const u=(t-bend.t)/(second.t-bend.t);
+    x=(bend.x+(second.x-bend.x)*u)/10-25;
+    z=(bend.z+(second.z-bend.z)*u)/10-50
+   }else{
+    const face=second&&(path&&!bend.normalSpeed?(second.t-i)*n<=step+1:t>=second.t)?second:bend;
+    const at=(face.t-i)*n;
+    if(at>=step&&at<=step+1){
+     const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;
+     const point=axis=>!k?a[idx+axis]:n===10?path[idx2+axis]:b[idx+axis];
+     const mix=k===at?0:(u-at)/(k-at);
+     x=(face.x+(point(0)-face.x)*mix)/10-25;
+     z=(face.z+(point(1)-face.z)*mix)/10-50
+    }
+   }
+  }
+  // A straight chord between the two 60 Hz samples misses the rubber.
+  // Split it at the solver's bank centre. The embedded table records
+  // the initial rack before tick zero. Allow one extra outbound sample.
+  const bank=frames.bank;
+  // In a short direct bank the cue and object must meet before the
+  // object touches the rail. Both centres come from the same impact.
+  const hit=world&&bank?.launch;
+  if(j===0&&hit?.direct&&!out&&!base.online){
+   const edge=t<hit.t?0:Math.floor(hit.t)+2,f=frames[edge];
+   if(f&&f[2]&&t<=edge){
+    const u=(t-hit.t)/(edge-hit.t);
+    x=(hit.centres[0]+(f[0]-hit.centres[0])*u)/10-25;
+    z=(hit.centres[1]+(f[1]-hit.centres[1])*u)/10-50
+   }
+  }
+  if(bank?.slot===j&&!out&&!base.online){
+   const low=Math.ceil(bank.t)-1,high=Math.floor(bank.t)+1+(world?1:0);
+   if(world&&bank.launch&&t<bank.t){
+    // Frame 0 holds the rack, frame 1 holds tick 0. Read the approach
+    // on the event clock, bounded by the actual hit and cushion centres.
+    const start=bank.launch;
+    if(t<=start.t){x=start.x;z=start.z}
+    else{
+     // The collision solver rewinds both events inside their ticks.
+     // Spread those fractions across the run, not its two shortest spans.
+     const first=start.t-start.offset,last=bank.t-bank.offset;
+     const time=first+(last-first)*(t-start.t)/(bank.t-start.t);
+     const k=Math.floor(time),left=Math.max(first,k),right=Math.min(last,k+1);
+     const u=right>left?(time-left)/(right-left):0;
+     const f=frames[k+1],g=frames[k+2];
+     const px=left===first?start.x:f[idx]/10-25,pz=left===first?start.z:f[idx+1]/10-50;
+     x=px+((right===last?bank.x:g[idx]/10-25)-px)*u;
+     z=pz+((right===last?bank.z:g[idx+1]/10-50)-pz)*u
+    }
+   }else if(t>low&&t<high){
+    const edge=t<bank.t?low:high,f=frames[edge];
+    if(f&&(world?f[idx+2]:!f[idx+2])){
+     const weight=(t-bank.t)/(edge-bank.t);
+     x=bank.x+((world?f[idx]/10-25:f[idx])-bank.x)*weight;
+     z=bank.z+((world?f[idx+1]/10-50:f[idx+1])-bank.z)*weight
+    }
+   }
+  }
+  // Several rails or jaws can be hit in one frame. Keep each bend.
+  if(!world&&!out&&a.turns){
+   let from=i,to=i+1,ax=a[idx],az=a[idx+1],bx=b[idx],bz=b[idx+1];
+   if(bank?.slot===j&&bank.t>i&&bank.t<i+1){
+    if(bank.t<=t){from=bank.t;ax=bank.x;az=bank.z}
+    else{to=bank.t;bx=bank.x;bz=bank.z}
+   }
+   for(const m of a.turns){
+    if(m.slot!==j)continue;
+    if(m.t<from||m.t>to)continue;
+    if(m.t<=t+1e-9){from=m.t;ax=m.x;az=m.z}
+    else{to=m.t;bx=m.x;bz=m.z;break}
+   }
+   if(from!==i||to!==i+1){
+    const q=to>from?Math.max(0,(t-from)/(to-from)):0;
+    x=ax+(bx-ax)*q;z=az+(bz-az)*q
+   }
+  }
+  // A full break can strike several balls between two frames. Hold
+  // every object still until the first hit and split the cue path there.
+  const first=!world&&!base.online&&frames.firstHit;
+  if(first&&!out&&first.t>=i&&first.t<i+1){
+   const cx=j===0?first.ax:a[idx],cz=j===0?first.az:a[idx+1];
+   if(t<=first.t){
+    const u=first.t>i?(t-i)/(first.t-i):1;
+    x=a[idx]+(cx-a[idx])*u;z=a[idx+1]+(cz-a[idx+1])*u
+   }else{
+    // Preserve a bank or jaw already reached in this interval.
+    const turn=a.turns?.find(m=>m.slot===j);
+    const rail=bank?.slot===j&&bank.t<i+1?bank:null;
+    const edge=rail&&(!turn||rail.t<turn.t)?rail:turn;
+    if(!edge||t<edge.t){
+     const u=(t-first.t)/((edge?.t??i+1)-first.t);
+     x=cx+((edge?.x??b[idx])-cx)*u;z=cz+((edge?.z??b[idx+1])-cz)*u
+    }
+   }
+  }
+  // Later rows in a rack can be struck within the same saved frame.
+  // Use only that ball's contact times, including on a backward seek.
+  const knots=first?.paths?.[j];
+  if(knots?.length&&!out&&i<=knots.at(-1).t){
+   if(j&&t<=knots[0].t){x=base.balls[j].x;z=base.balls[j].z}
+   else{
+    let left=i,right=i+1,ax=a[idx],az=a[idx+1],bx=b[idx],bz=b[idx+1];
+    for(const k of knots){
+     if(k.t<i)continue;
+     if(k.t<=t){left=k.t;ax=k.x;az=k.z}
+     else{if(k.t<=right){right=k.t;bx=k.x;bz=k.z}break}
+    }
+    const u=right>left?(t-left)/(right-left):0;
+    x=ax+(bx-ax)*u;z=az+(bz-az)*u
+   }
+  }
+  const pass=world&&!base.online&&a.jawPass;
+  if(pass?.slot===j&&!out&&t>=pass.left){
+   const before=t<pass.t;
+   const phase=(t-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   const u=!before&&pass.fraction?pass.fraction(phase):phase;
+   x=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;
+   z=(pass.z+((before?pass.az:pass.bz)-pass.z)*u)/10-50
+  }
+  // Reach the mouth on the audio event without moving before the hit.
+  if(entry&&!out&&t>=entry.start){
+   const u=entry.t>entry.start?Math.min(1,(t-entry.start)/(entry.t-entry.start)):1;
+   x=(entry.ax+(entry.x-entry.ax)*u)/10-25;
+   z=(entry.az+(entry.z-entry.az)*u)/10-50
+  }
+  const height=j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks,!world&&!base.online&&a.airPath);
+  return ball?{...ball,x,z,out,height}:{x,z,out,height}
+}
+// The solver can touch the cloth and rebound between two stored heights.
+// Split only that interval at the same instant used by dust and audio.
+// A landing exactly on an integer sample also anchors its two neighbours.
+function cueHeight(a,b,i,t,marks,path){
+ const y0=a.height||0,y1=b.height||0;
+ if(path){
+  // Track both sides of a mid-air hit without smoothing across it.
+  // Split a landing inside a physics tick, even on a silent bounce.
+  const u=(t-i)*6,k=Math.min(5,Math.floor(u));
+  let left=k,right=k+1,from=k?path[k-1]:y0,to=k<5?path[k]:y1;
+  if(path.land)for(const at of path.land){
+   if(Math.abs(at-u)<6e-9)return 0;
+   if(at<=left||at>=right)continue;
+   if(at<u){left=at;from=0}
+   else{right=at;to=0;break}
+  }
+  return from+(to-from)*(u-left)/(right-left)
+ }
+ if(!y0&&!y1)return 0;
+ const u=t-i;
+ let left=0,right=1,from=y0,to=y1;
+ if(marks)for(const m of marks){
+  if(m.t>i+1)break;
+  if(m.kind!=='land'||m.t<i)continue;
+  const at=m.t-i;
+  if(Math.abs(at-u)<1e-9)return 0;
+  if(at<u){left=at;from=0}
+  else{right=at;to=0;break}
+ }
+ return from+(to-from)*(u-left)/(right-left)
 }
 // Frame intervals are kept on this device for the last uninterrupted shot.
 let playerStroke=false,priorAnim,backgroundAt=null;
@@ -1397,11 +2382,28 @@ const samples=[],timings=[];
 let inputAt=null,previewAt=-5000,featherFrame=-1;
 function trackInput(e){
  if(document.hidden||panel.open||!e.isTrusted)return;
+ // A captured drag can generate many moves between draws. Keep the first
+ // active input in each frame, without turning hover into continuous redraw.
+ if(e.type==='pointermove'){
+  const id=e.pointerId;
+  const active=e.target===canvas&&points.has(id)||drag?.pointerId===id||
+   e.target.id==='disc'&&(e.buttons&1)&&e.target.hasPointerCapture(id);
+  if(active)inputAt??=now();
+  return
+ }
  if(e.target===canvas||e.target===power||e.target.closest?.('#controls,#views,#precision,#english')){
   inputAt??=now();if(e.target===canvas||e.type==='keydown')previewAt=now()
  }
 }
-for(const type of ['pointerdown','pointerup','input','keydown'])addEventListener(type,trackInput,true);
+for(const type of ['pointerdown','pointerup','pointermove','input','keydown'])addEventListener(type,trackInput,{capture:true,passive:true});
+function finishInputFrame(drawn){
+ if(inputAt===null)return;
+ if(drawn){
+  timings.push(Math.max(0,now()-inputAt));
+  if(timings.length>100)timings.shift()
+ }
+ inputAt=null
+}
 function percentile(values){
  const sorted=values.slice().sort((a,b)=>a-b);
  return sorted[Math.ceil(sorted.length*.95)-1]
@@ -1415,7 +2417,7 @@ function displayStats(){
   const slow=samples.reduce((v,x)=>v+x.slow,0);
   data.push('최근 '+samples.length+'샷 · 큐 동작부터 평균 '+(n*1000/ms).toFixed(1)+' FPS · 50ms 초과 '+slow+'/'+n+' 프레임')
  }
- if(timings.length)data.push('입력 처리 시작부터 그리기 요청까지 · '+timings.length+'회 중 95%가 '+percentile(timings).toFixed(1)+'ms 이내');
+ if(timings.length)data.push('입력 처리 시작부터 그리기 요청까지 · 최근 '+timings.length+'프레임 중 95%가 '+percentile(timings).toFixed(1)+'ms 이내');
  $('perfText').textContent=data.join('\n')
 }
 
@@ -1445,20 +2447,36 @@ function measureShot(time,active){
 }
 // Suspend local playback only. The host owns the online match clock.
 document.addEventListener('visibilitychange',()=>{
- syncVolume();
  if(document.hidden){
   clearLight();clearReaction();aimSince=null;inputAt=null; backgroundAt??=now();
   if(lastFrame!==null||clip&&!clip.replay||host?.anim()){interrupted=true;summary=''}
-  lastFrame=null;intervals=[];drag=null;charge(0);points.clear();pinch=0;eyeDrag=null;
+  lastFrame=null;intervals=[];cancelGesture();silence();
   return
  }
+ restoreAudio();
  if(backgroundAt===null)return;
  const elapsed=now()-backgroundAt;
  if(clip&&clip.paused==null)clip.start+=elapsed;
  if(!host&&aiAt)aiAt+=elapsed;
  backgroundAt=null;dirty=true;hudKey='';
 });
-function liveTime(t,shot){return onTape(shot,t,showDirector(shot))}
+function liveTime(t,shot){
+ // During a stalled local break, crossing the entire rack in one draw
+ // compresses the following cushion into the eight simultaneous voices.
+ // Resume at first contact once, only if it hasn't already been scheduled.
+ const first=shot.events?.[0];
+ if(shot.struck&&shot.event===0&&shot.base.shots===0&&first?.type==='hit'&&
+    !mission&&!host&&!shot.world&&!shot.practice&&!shot.demo&&!shot.replay&&!shot.base.online&&
+    (shot.base.rule===8||shot.base.rule===9)&&first.bankTime==null&&!breakVoices.has(first)){
+  const at=first.t*60;
+  if(t-at>1&&t-at<60&&t-shot.position>=4&&shot.position<at&&
+     (!shot.scene?.rate||shot.scene.from>=at)&&!shot.clockOff?.shift){
+   shot.start+=(t-at)/.06;
+   return at
+  }
+ }
+ return onTape(shot,t,showDirector(shot))
+}
 function tick(time){
  // A media change can be observed during a pull before the change event
  // has invalidated the last drawn frame.
@@ -1471,9 +2489,12 @@ function tick(time){
  const anim=host?.anim(),ai=host?.ai();
  if(!anim&&!ai&&!panel.open&&!curtain&&!advice.open&&ready())aimSince??=time;
  else aimSince=null;
- if(!anim&&priorAnim){priorAnim=null;reactToShot(last)}
+ if(!anim&&priorAnim){
+  if(pocketReturns.size)playReturns(last,timeline(last).end);
+  priorAnim=null;reactToShot(last)
+ }
  if(anim&&clip?.replay){resetPlayback();restoreResult(clip);clip=null}
- if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time);
+ if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time,true);
  const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
  const worldRolling=anim&&anim.strike==null;
  if(!worldRolling&&(!clip||(clip.replay?clip.paused!=null:time<clip.start)))endRoll();
@@ -1485,7 +2506,7 @@ function tick(time){
  let wind=0;
  const cueTravel=progress=>{wind=progress;return strokeGap(progress,lastStriker,reducedFX?.matches)};
  if(anim){
-  if(priorAnim!==anim){clearLight();if(playerStroke||host.online)clearReaction();last=arrange({thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
+  if(priorAnim!==anim){clearLight();if(playerStroke||host.online)clearReaction();last=arrange(hostShot(anim));
    playerStroke=false;
    // The authoritative multiplayer timer always consumes the native length.
    if(!host.online){
@@ -1498,10 +2519,10 @@ function tick(time){
   if(anim.strike!=null){a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker;stroke=cueTravel(1-anim.strike/60)}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
-  const t=clip.replay?onTape(clip,Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*replayRate(clip)),showDirector(clip)):liveFrame;
+  const t=clip.replay?onTape(clip,replayTime(clip,time),showDirector(clip)):liveFrame;
   clip.position=t;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
-  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
+  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames,clip.events);if(clip.localStroke)feedback(lastStriker)}
   if(t>=duration(clip)){
    if(!clip.replay){liveContacts(clip,t);measureShot(time,false)}else finishReplay(clip);
    if(!clip.replay){
@@ -1527,6 +2548,7 @@ function tick(time){
      if(s.winner===null)aim();else openMenu()
     }
    }
+   if(pocketReturns.size)playReturns(clip,clip.reel?.finish??t);
    if(!review)reactToShot(clip);
    const demo=!restoreResult(clip)&&(clip.demo||clip.reel),replaying=clip.replay;
    clip=null;draw=s;show=ready();
@@ -1547,7 +2569,7 @@ function tick(time){
     if(!moving&&!reducedFX?.matches){
      if(clip.reel.jump){
       draw.shotView=clip.reel.jump;draw.flightReplay=true
-     }else cinema(draw,clip,sample,clip.cut%3,arcade)
+     }else cinema(draw,clip,sample,clip.cut%3,arcade,timeline)
     }
    }else draw=playback(clip,t);
    if(clip.focus&&clip.held)draw.focus=clip.focus;
@@ -1645,24 +2667,24 @@ function tick(time){
   show&&!clip&&!anim&&!ai&&!moving&&!points.size&&!p;
  const breeze=ambient&&venue.value==='hanok'&&!drag&&!placing&&ready()&&!deciding()&&!blocked;
  if(!breeze||!enabled)bell.stop();
- if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,breeze?ringAt:undefined);
+ const drawTable=!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty);
+ if(drawTable)table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,breeze?ringAt:undefined);
+ finishInputFrame(drawTable);
  // Project contacts through this frame's lens, including the first frame
  // of each highlight cut. The live cue and haptics stay at stroke onset.
- if(worldRolling)roll(anim,draw.rollTime);
+ if(worldRolling)roll(anim,draw.rollTime,draw.balls);
  else if(clip&&draw.rollFrames===clip.frames){
-  if(clip.replay)replaySound(clip,draw.rollTime);
-  else liveContacts(clip,draw.rollTime)
+  if(clip.replay)replaySound(clip,draw.rollTime,false,draw.balls);
+  else liveContacts(clip,draw.rollTime,draw.balls)
  }
- if(inputAt!==null){
-  timings.push(Math.max(0,now()-inputAt));inputAt=null;
-  if(timings.length>100)timings.shift()
- }
+ if(pocketReturns.size)playReturns(worldRolling?last:clip,draw.rollTime);
  dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
+prepareDesktopAudio();
 function pauseReplay(hold){
  if(!clip?.replay)return;
- if(hold){clip.paused??=now();silence()}
+ if(hold){clip.paused??=now();silence(true)}
  else if(clip.paused!=null){clip.start+=now()-clip.paused;delete clip.paused}
  dirty=true
 }
@@ -1681,15 +2703,20 @@ $('seek').oninput=e=>{
  const index=Number(e.target.value)/1000*(duration(clip)-1);
  clip.start=(clip.paused??now())-index/replayRate(clip);
  Object.assign(clip,{anchor:index,clockOff:null,clockStarted:false,gasp:false,hush:false,landed:false});
- if(output)silence();clip.cursor=null;clip.seekAt=index;
+ if(output||pocketReturns.size||replayRack)silence();
+ clip.cursor=null;clip.seekAt=index;
  dirty=true
 };
 const points=new Map();
 let pulled=false,dragState=null;
-let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag;
+let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag,tapCandidate;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+function trackTap(e){
+ if(tapCandidate?.id===e.pointerId&&Math.hypot(e.x-tapCandidate.x,e.y-tapCandidate.y)>5)tapCandidate=null
+}
 function move(e){
  if(!points.has(e.pointerId))return;
+ trackTap(e);
  points.set(e.pointerId,e);
  if(points.size===2){
   choseView=true;eyeDrag=null;
@@ -1711,7 +2738,7 @@ function move(e){
  if(eyeDrag&&eyeDrag.id===e.pointerId){
   const dx=e.x-eyeDrag.x,dy=e.y-eyeDrag.y;
   if(eyeDrag.dragged||Math.hypot(dx,dy)>5){
-   eyeDrag.dragged=true;lastTap=0;angle=eyeDrag.angle+dx*.95/(innerWidth*Math.max(1,table.zoomLevel()));dirty=true
+   eyeDrag.dragged=true;angle=eyeDrag.angle+dx*.95/(innerWidth*Math.max(1,table.zoomLevel()));dirty=true
   }
   return
  }
@@ -1731,14 +2758,17 @@ canvas.onpointerdown=e=>{
  if(moving){orbitOrigin=null;move(e);return}
  if(points.size===1){
   beforePinch={angle,state:s,position:{x:cue().x,z:cue().z}};
-  if(e.timeStamp-lastTap<285&&lastTap&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
+  if(lastTap&&lastPoint.state===s&&lastPoint.type===e.pointerType&&e.timeStamp>=lastTap&&
+     e.timeStamp-lastTap<285&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
    if(table.zoomLevel()>1.01)table.home();
    else table.zoom(3,e.x,e.y,0,0);
    lastTap=0;
    if(lastPoint.state===s&&ready()){angle=lastPoint.angle;Object.assign(cue(),lastPoint.position)}
    pinch=-1;dirty=true;return
-  }else {lastTap=e.timeStamp;lastPoint={...beforePinch,x:e.x,y:e.y}}
- }else lastTap=0;
+  }
+  lastTap=0;
+  tapCandidate={...beforePinch,id:e.pointerId,type:e.pointerType,x:e.x,y:e.y,time:e.timeStamp}
+ }else {lastTap=0;tapCandidate=null}
  const q=table.point(e.clientX,e.clientY);
  placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);
  if(points.size===1&&table.eye()&&ready()&&!placing){eyeDrag={id:e.pointerId,x:e.x,y:e.y,angle,dragged:false};return}
@@ -1746,6 +2776,10 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=move;
 canvas.onpointerup=e=>{
+ trackTap(e);
+ if(tapCandidate?.id===e.pointerId){
+  lastTap=tapCandidate.time;lastPoint=tapCandidate;tapCandidate=null
+ }
  if(eyeDrag?.id===e.pointerId&&!eyeDrag.dragged&&!pinch&&ready()&&beforePinch?.state===s){
   const q=table.point(e.clientX,e.clientY),c=cue();
   if(q&&Math.abs(q.x)<=25&&Math.abs(q.z)<=50&&Math.hypot(q.x-c.x,q.z-c.z)>2){
@@ -1753,7 +2787,8 @@ canvas.onpointerup=e=>{
   }
  }
 };
-canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
+canvas.onpointercancel=e=>{if(tapCandidate?.id===e.pointerId)tapCandidate=null};
+canvas.onlostpointercapture=e=>{if(tapCandidate?.id===e.pointerId)tapCandidate=null;points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 let pullHint='';
 function powerLabel(p=0){
  const label=power.querySelector('span'),fixed=lockedPower();
@@ -1764,6 +2799,12 @@ function charge(p,release=false){
  if(lockedPower())p=p>.045?lockedPower()/100:0;
  const block=p>0&&ready()?bridgeAt(p):null;
  if(!release)winding(block?0:p);
+ // The solver can run while a pull is held. A release still uses the
+ // last pointer coordinates, even if the last move was coalesced.
+ if(!release){
+  if(drag&&!s.online&&!mission&&!review&&p!==force&&p>.045&&!block)schedulePreparation(p,drag);
+  else if(preparation?.gesture&&(!drag||p<=.045||block))cancelPreparation()
+ }
  power.classList.toggle('charging',p>0);
  power.style.setProperty('--charge-ink',cssTint(p));
  const path=!block&&p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top,lift],p):null;
@@ -1800,18 +2841,22 @@ let preparation,prepareTimer;
 function cancelPreparation(){
  clearTimeout(prepareTimer);preparation=null;host?.cancelPreparation?.()
 }
-function preparationKey(p){
- return JSON.stringify([s.rule,s.turn,s.shots,s.hand,s.team,s.balls,angle,p,side,top,lift])
+function preparedShot(p){
+ if(preparation?.shot&&preparation.owner===s&&preparation.key===preparationKey(p))return preparation.shot
 }
-function schedulePreparation(){
+function preparationKey(p){
+ return JSON.stringify([s.rule,s.turn,s.shots,s.hand,s.team,s.balls,s.bankV,angle,p,side,top,lift])
+}
+function schedulePreparation(p=Number($('strength').value)/100,gesture=null){
  cancelPreparation();
  if(review||mission||s.online||document.hidden||host&&!host.prepare)return;
- const owner=s,p=Number($('strength').value)/100;
  if(!Number.isFinite(p)||p<.05||p>1||bridgeAt(p))return;
- const entry=preparation={owner,key:preparationKey(p)};
- const valid=()=>entry===preparation&&precision.open&&precisionState===owner&&owner===s&&ready()&&!moving&&!document.hidden;
+ const owner=s,entry=preparation={owner,gesture,key:preparationKey(p)};
+ const valid=()=>entry===preparation&&owner===s&&ready()&&!moving&&!document.hidden&&
+  (gesture?drag===gesture&&dragState===owner&&force===p&&!panel.open&&!precision.open:
+   precision.open&&precisionState===owner);
  prepareTimer=setTimeout(()=>{
-  if(!valid())return;
+  if(!valid()||entry.key!==preparationKey(p))return;
   const iterator=host?null:prepareShot(s,angle,p,side,top,lift);
   const advance=host?host.prepare(angle,p,side,top,cue().x,cue().z,canLift?tableStroke(p,side,top,lift):null):()=>{
    const part=iterator.next();
@@ -1921,14 +2966,24 @@ power.onpointerup=e=>{
  if(p>.045&&Number.isFinite(e.x)&&Number.isFinite(e.y)){
   p=dragPower(Math.hypot(e.x-drag.x,e.y-drag.y),innerWidth)
  }
- drag=null;
- const valid=dragState===s&&!moving&&!panel.open&&!precision.open;
- charge(0,valid&&ready()&&p>.045);
+ const valid=dragState===s&&!moving&&!panel.open&&!precision.open&&!document.hidden;
+ drag=null;dragState=null;
+ const shooting=valid&&ready()&&p>.045;
+ // A release can be the only sample below MAX. Going straight to the
+ // final power cuts the MAX voice and starts the same band as a move.
+ if(shooting&&!lockedPower()&&p!==force)winding(bridgeAt(p)?0:p);
+ charge(0,shooting);
  if(!valid)return;
- if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision(true)
+ if(shooting){hit(p);if(preparation?.gesture)cancelPreparation()}
+ else if(ready()&&!pulled)openPrecision(true)
  else if(ready())toast('샷을 취소했어요')
 };
-addEventListener('blur',()=>{drag=null;charge(0);pulse.stop(true);pull.stop(true);points.clear();pinch=0;eyeDrag=null});
+function cancelGesture(){
+ drag=null;dragState=null;pulled=false;
+ charge(0);pulse.stop(true);pull.stop(true);
+ points.clear();pinch=0;eyeDrag=null;orbitOrigin=null;beforePinch=null;tapCandidate=null;lastTap=0
+}
+addEventListener('blur',cancelGesture);
 power.onpointercancel=power.onlostpointercapture=e=>{if(drag?.pointerId!==e.pointerId)return;drag=null;dragState=null;charge(0)};
 function canAdjust(){
  return !advice.open&&ready()&&!document.hidden&&!moving&&!drag&&!points.size&&!precision.open&&!panel.open&&!$('english').open
@@ -2016,7 +3071,7 @@ function listMoments(){
   contactList.push({label:text,ids:[number(last.base.cue||0)]})
  }
  for(const e of last.events){
-  const t=last.world?e.s/600:e.t;
+  const t=last.world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.hitTime??e.s/10)/60:e.t;
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?number(e.b):e.n;
   const label=type==='hit'?name(last.world?number(e.a):e.from)+' → '+name(b):
@@ -2036,10 +3091,10 @@ function listMoments(){
   const t=now();
   const record=contactList[moment.selectedIndex-1];
   if(!record)return;
-  const at=frame(last.base,last.frames,index,last.world);
+  const at=frame(last.base,last.frames,index,last.world,peak?timeline(last).marks:null);
   const markers=record.ids.map(id=>at.balls.find(b=>b.n===id)).filter(Boolean);
   clip={...last,replay:true,anchor:index,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,seekAt:index,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
-  panel.close();dirty=true;hudKey=''
+  beginReplay();dirty=true;hudKey=''
  }
 }
 function showAchievements(){
@@ -2069,7 +3124,7 @@ $('jumpReplay').onclick=()=>{
  if(!last||clip||!arcade||reducedFX?.matches||!ready()&&s.winner===null)return;
  const jump=timeline(last).jump;if(!jump)return;
  if(moving)cameraMode(false);
- panel.close();clip={...last,reel:{begin:jump.begin,finish:jump.finish,jump},cut:0,replay:true,start:now()};
+ beginReplay();clip={...last,reel:{begin:jump.begin,finish:jump.finish,jump},cut:0,replay:true,start:now()};
  dirty=true;hudKey=''
 };
 function returnToResult(){
@@ -2107,10 +3162,15 @@ function deciderName(award){
  return award?.perfect?awardNames.perfect:award?.tier===10?'10연속 결정구':
   award?.skill?.kind==='jump'?'점프 샷':award?.final?'결정구':'명장면'
 }
+// Keyboard and pointer input normally retire the previous cutaway.
+// A direct button activation can arrive without either input event.
+function beginReplay(){
+ clearReaction();clearLight();panel.close()
+}
 function startReel(shot,award){
  const reel=awardReel(shot,timeline(shot).reel,award);
  if(!reel)return false;
- panel.close();clip={...shot,reel,cut:0,replay:true,start:now()};dirty=true;hudKey='';
+ beginReplay();clip={...shot,reel,cut:0,replay:true,start:now()};dirty=true;hudKey='';
  return true
 }
 $('highlights').onclick=()=>{
@@ -2163,6 +3223,18 @@ function shotArchive(){
  }
  return archive
 }
+function hostShot(anim){
+ return {thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,
+  base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact}
+}
+host?.registerInstant?.(shot=>{
+ if(host.online||review)return;
+ // Capture the pre-shot layout before the host switches turns. Do not
+ // trigger automatic replays or reactions for reduced-motion players.
+ sync();
+ last=hostShot(shot);last.lottery=1;lastAward=null;
+ playerStroke=false;hudKey='';dirty=true
+});
 host?.registerLocal?.((state,scored)=>{
  const pending=pendingLocal;pendingLocal=null;
  if(pending&&pending.state===state&&!review)shotArchive()?.record(pending.row,scored)
@@ -2420,13 +3492,15 @@ $('new').onclick=()=>{if(review){if(!clip)resetPosition();return}if(round&&clip)
   if(showTrail)toast('점선은 직전 샷의 경로예요');
  }
  }};
-$('sound').onclick=()=>{enabled=host?host.toggle():!enabled;
+function toggleSound(){
+ enabled=host?host.toggle():!enabled;
  if(!host){
   try{localStorage.setItem(muteKey,enabled?'0':'1')}catch{}
  }
  if(enabled)unlock();
- syncVolume();
- openMenu()};
+ syncVolume();showListening()
+}
+$('sound').onclick=()=>{toggleSound();openMenu()};
 $('setupTrick').onclick=()=>{
  if(!mission||!training||clip||missionWon)return;
  const [direction,power,y=0,x=0,elevation=0]=examples[missionIndex];
@@ -2457,7 +3531,7 @@ $('demo').onclick=()=>{
  clip={base,frames,events,direction,power:power/100,contact:[spinX,spinY,elevation],demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
-$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=!restoreResult(clip)&&(clip.demo||clip.reel);clip=null;panel.close();hudKey='';dirty=true;hud();if(demo&&!returnToResult())openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
+$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=!restoreResult(clip)&&(clip.demo||clip.reel);clip=null;panel.close();hudKey='';dirty=true;hud();if(demo&&!returnToResult())openMenu();return}if(!last||(!ready()&&s.winner===null))return;beginReplay();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&(clip?.series||clip?.reel?.jump||reviewingResult)&&!panel.open){e.preventDefault();$('replay').click();return}
  if(advice.open)return;

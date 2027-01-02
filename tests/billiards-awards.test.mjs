@@ -112,7 +112,11 @@ test('skipping, hiding or reducing motion never leaves a full-screen award behin
  for(const view of [{},{document:{hidden:true}},{document:{hidden:false},matchMedia:()=>({matches:true})}]){
   playAward({CanvasRenderingContext2D:class{},document:{hidden:true},...view},{kind:'gold'})()
  }
- const listeners=new Map(),canvas={style:{},dataset:{},setAttribute(){},getContext:()=>({scale(){}}),remove(){this.isConnected=false}};
+ const listeners=new Map(),canvas={style:{},dataset:{},setAttribute(){},getContext:(kind,options)=>{
+  assert.equal(kind,'2d');
+  assert.equal(options?.willReadFrequently,true);
+  return {scale(){}}
+ },remove(){this.isConnected=false}};
  const view={CanvasRenderingContext2D:class{},innerWidth:411,innerHeight:726,performance:{now:()=>0},
   document:{getElementById:()=>null,createElement:()=>canvas,body:{append(){canvas.isConnected=true}}},
   addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k),

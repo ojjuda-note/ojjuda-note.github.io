@@ -16,6 +16,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   const fixtureRoute=route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});};
   await context.route('**/*',fixtureRoute);
   await require('./billiards-lobby-ui.cjs')(context);
+  await require('./billiards-online-ui.cjs')(browser,world,fixtureRoute);
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    if(window===window.top)return;
@@ -70,6 +71,10 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    if(reduced){
     const state=()=>page.evaluate(()=>JSON.stringify(window.billiardTest.state().st));
     const before=await state();
+    await f.locator('#menu').click();
+    await f.locator('#replay:enabled').click({timeout:3500});
+    await f.locator('#stopReplay').click({timeout:3500});
+    assert.equal(await state(),before,kind+' manual replay changed the completed shot');
     await f.locator('#menu').click();
     const checkMenu=()=>f.locator('#panel').evaluate(el=>{
      const parent=el.getBoundingClientRect();
@@ -235,6 +240,23 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',timestamp:tapTime+offset+.04,touchPoints:[]});
   }
   await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 1×');
+  // Only completed taps count. Dragging back to the start or cancelling
+  // must not turn a quick follow-up aim into a zoom.
+  const touchStep=(type,timestamp,x=170)=>cdp.send('Input.dispatchTouchEvent',{
+   type,timestamp,touchPoints:type==='touchCancel'||type==='touchEnd'?[]:[{x,y:265,id:1}]
+  });
+  for(const gesture of ['drag','return','cancel']){
+   const start=Date.now()/1000;
+   await touchStep('touchStart',start);
+   if(gesture!=='cancel')await touchStep('touchMove',start+.04,112);
+   if(gesture==='return')await touchStep('touchMove',start+.08);
+   await touchStep(gesture==='cancel'?'touchCancel':'touchEnd',start+.10);
+   await touchStep('touchStart',start+.16,173);
+   await touchStep('touchEnd',start+.19);
+   await page.waitForTimeout(360);
+   assert.equal(await page.locator('#zoom').textContent(),'확대 1×',gesture+' must not trigger double tap')
+  }
+  console.log('quick re-aim after drag, return and cancel stays at 1x');
   await page.locator('#cam').click();
   await pinch([{x:120,y:245,id:1}]);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:205,y:170,id:1}]});
@@ -270,7 +292,26 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-95,{steps:4});await page.mouse.up();
   await page.waitForFunction(()=>document.querySelector('#view').getAttribute('aria-label')==='3D 당구대');
   console.log(await page.locator('#msg').textContent(),errors);await page.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:18000});
-  await page.locator('#menu').click();await page.locator('#replay').click();
+  await page.locator('#menu').click();
+  const currentLevel=await page.locator('#level').inputValue();
+  for(const level of ['adaptive',currentLevel]){
+   await page.locator('#level').selectOption(level);
+   if(level==='adaptive')assert(await page.locator('#matchup').isVisible());
+   for(const [width,height] of [[520,300],[568,320],[640,360],[667,375],[390,844],[844,390]]){
+    await page.setViewportSize({width,height});
+    const menu=await page.locator('#panel').evaluate(panel=>{
+     const r=panel.getBoundingClientRect();
+     const clipped=['menuClose','resume','new','replay'].filter(id=>{
+      const el=document.getElementById(id),b=el.getBoundingClientRect();
+      return b.height<44||b.left<r.left||b.top<r.top||b.right>r.right||b.bottom>r.bottom||
+       !el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+     });
+     return {clipped,overflow:panel.scrollWidth-panel.clientWidth,top:panel.scrollTop}
+    });
+    assert.deepEqual(menu,{clipped:[],overflow:0,top:0},JSON.stringify({width,height,level,menu}))
+   }
+  }
+  await page.locator('#replay').click();
   await page.getByText('슬로 모션').waitFor({timeout:3000});await page.locator('#cam').click();
   await page.locator('#cueView').click();await page.waitForTimeout(420);
   await page.locator('#doneView').click();await page.getByText('슬로 모션').waitFor({timeout:2000});
@@ -295,7 +336,15 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
   assert.match(await page.locator('#left').textContent(),/1\/10/);
   const m=await page.locator('#power').boundingBox();
-  await page.mouse.move(m.x+20,m.y+20);await page.mouse.down();await page.mouse.move(m.x+20,m.y+20-39,{steps:5});await page.mouse.up();
+  await page.mouse.move(m.x+20,m.y+20);await page.mouse.down();await page.mouse.move(m.x+20,m.y+20-39,{steps:5});
+  const fill=await page.locator('#power i').evaluate(bar=>{
+   const style=getComputedStyle(bar);
+   return {opacity:style.opacity,paint:style.backgroundImage,width:bar.getBoundingClientRect().width/bar.offsetWidth}
+  });
+  assert.equal(fill.opacity,'1');
+  assert.match(fill.paint,/linear-gradient/);
+  assert(Math.abs(fill.width-.25)<.01);
+  await page.mouse.up();
   await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:7500});
   await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('성공 1'));
   const stats=await page.locator('#perfText').textContent();
@@ -445,13 +494,33 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.addInitScript(()=>{
    const original=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(type,...args){
-    return type.includes('webgl')?null:original.call(this,type,...args)
+    if(this.id==='view'&&type.includes('webgl')&&!window.restoreWebGL){
+     if(window.failure==='throw')throw new DOMException('driver unavailable','InvalidStateError');
+     if(window.failure==='lost')return {isContextLost:()=>true};
+     this.dispatchEvent(new WebGLContextEvent('webglcontextcreationerror',{statusMessage:'Web page caused context loss and was blocked'}));
+     return null
+    }
+    return original.call(this,type,...args)
    }
   });
   await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await flat.locator('#power:enabled').waitFor({timeout:27000});
   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
   await flat.locator('#menu').click();
+  const retry3D=flat.locator('#lightView');
+  assert.match(await retry3D.textContent(),/3D 다시 시도/);
+  const notice=flat.locator('#viewNote');
+  assert.match(await notice.textContent(),/브라우저가 3D 실행을 제한/);
+  for(const failure of ['throw','lost']){
+   await flat.evaluate(v=>window.failure=v,failure);
+   await retry3D.click();
+   assert.match(await notice.textContent(),/2D로 계속/);
+   assert.doesNotMatch(await notice.textContent(),/브라우저가/);
+   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대')
+  }
+  await retry3D.click();
+  assert.match(await retry3D.textContent(),/사용 불가/);
+  assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
   assert.equal(await flat.locator('#sound').textContent(),'소리 꺼짐');
   await flat.selectOption('#level','-1');
   await flat.locator('#new').click();
@@ -495,21 +564,39 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   // Compare the rolling bed with a fresh draw, without changing the live match.
   await flat.evaluate(async()=>{
    const {overhead}=await import('/games/billiards/scene.mjs');
-   const canvas=document.createElement('canvas'),table=overhead(canvas,false);
+   const canvas=document.createElement('canvas');
+   // Set the readback mode before the first draw. Switching raster paths
+   // during repeated getImageData calls can change antialiasing mid-pair.
+   canvas.getContext('2d',{willReadFrequently:true});
+   const table=overhead(canvas,false);
    const state={balls:[{n:3,x:0,z:7}],missionPocket:[-25,-50]};
    const ctx=canvas.getContext('2d'),rect=ctx.roundRect.bind(ctx);
    let beds=0;
    ctx.roundRect=(...args)=>{beds++;return rect(...args)};
+   // Compare the bare table as well as the final composite. Read both
+   // paths at the same boundary before the first ball shadow is drawn.
+   const gradient=ctx.createRadialGradient.bind(ctx);
+   const pixels=()=>ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   let surface;
+   ctx.createRadialGradient=(...args)=>{
+    if(args[5]===2.2&&!surface)surface=pixels();
+    return gradient(...args)
+   };
    function frame(rolling){
+    surface=null;
     table.draw({...state,rollFrames:rolling?[]:null},0,0,false,true,null);
-    return ctx.getImageData(0,0,canvas.width,canvas.height).data
+    if(!surface)throw Error('missing 2D table before shadow');
+    return [surface,pixels()]
    }
    function compare(label){
     const plain=frame(false),first=frame(true),count=beds;
     // A canvas copy may round a blended 8-bit channel by one step.
-    for(const pixels of [first,frame(true)]){
-     for(let i=0;i<plain.length;i++){
-      if(Math.abs(plain[i]-pixels[i])>1)throw Error('2D bed mismatch '+label+' byte '+i+' '+plain[i]+' vs '+pixels[i])
+    for(const pair of [first,frame(true)]){
+     for(const [layer,actual] of pair.entries()){
+      const expected=plain[layer];
+      for(let i=0;i<expected.length;i++){
+       if(Math.abs(expected[i]-actual[i])>1)throw Error('2D bed mismatch '+label+' layer '+layer+' byte '+i+' '+expected[i]+' vs '+actual[i])
+      }
      }
     }
     if(count!==beds)throw Error('2D bed redrawn '+label)
@@ -527,6 +614,49 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    if(beds!==count+2)throw Error('moving camera reused a fixed bed')
   });
   console.log('2D rolling bed matches direct pixels and follows camera and targets');
+  const savedView=await flat.locator('#venue').inputValue();
+  const priorState=await flat.evaluate(()=>JSON.stringify(localStorage));
+  await flat.evaluate(()=>window.restoreWebGL=true);
+  await retry3D.click();
+  assert.match(await flat.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await notice.isVisible(),false);
+  assert.equal(await notice.textContent(),'');
+  assert.equal(await flat.locator('#venue').inputValue(),savedView);
+  assert.equal(await flat.evaluate(()=>JSON.stringify(localStorage)),priorState);
+  await flat.locator('#resume').click();
+  await flat.locator('#power:enabled').waitFor({timeout:7000});
+  await flat.locator('#view').click({position:{x:142,y:201}});
+  assert.deepEqual(errors,[]);
+  console.log('transient WebGL failure recovers in place with venue, records and aiming intact');
+  // Lose only the fixture canvas. A user must still be able to play
+  // while the renderer is offline and choose when to resume 3D.
+  const viewLabel=()=>flat.locator('#view').getAttribute('aria-label');
+  await flat.evaluate(()=>{
+   const canvas=document.getElementById('view');
+   window.loss=(canvas.getContext('webgl2')||canvas.getContext('webgl')).getExtension('WEBGL_lose_context');
+   window.loss.loseContext()
+  });
+  await flat.waitForFunction(()=>document.getElementById('lightView').disabled,null,{timeout:5000});
+  assert.equal(await viewLabel(),'2D 당구대');
+  assert.match(await notice.textContent(),/경기는 계속/);
+  await flat.setViewportSize({width:568,height:320});
+  await flat.locator('#zoom').click();
+  await flat.waitForFunction(()=>document.getElementById('zoom').textContent.includes('2×'));
+  await flat.evaluate(()=>window.loss.restoreContext());
+  await flat.waitForFunction(()=>!document.getElementById('lightView').disabled,null,{timeout:6000});
+  assert.equal(await viewLabel(),'2D 당구대');
+  assert.match(await notice.textContent(),/복구됐어요/);
+  assert.equal(await flat.evaluate(()=>JSON.stringify(localStorage)),priorState);
+  await flat.locator('#menu').click();
+  await retry3D.click();
+  assert.match(await viewLabel(),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await notice.isVisible(),false);
+  assert.equal(await notice.textContent(),'');
+  assert.equal(await flat.locator('#venue').inputValue(),savedView);
+  await flat.locator('#resume').click();
+  await flat.locator('#power:enabled').waitFor({timeout:7000});
+  assert.deepEqual(errors,[]);
+  console.log('lost WebGL switches to 2D, keeps zoom, and restores 3D on request');
   // Test the film preference in a separate tab, including keyboard skip,
   // a repeated visit without a movie request and the existing explicit on/off values.
   const entry=await context.newPage();

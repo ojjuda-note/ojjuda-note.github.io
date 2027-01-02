@@ -86,11 +86,16 @@ test('near-pass scene displays seconds and returns to its interpolated frame',()
  const frames=Array.from({length:40},(_,i)=>[250+10*(i-18.1),524,1,40,90,1,250,500,1]);
  const last={world:true,frames,events:[],base};last.pass=closePass(last);
  const moment={options:[],replaceChildren(){},add(option){this.options.push(option)}};
- const show=Function('last','moment','Option','ready','frame','panel','now',`
+ const begin=src.slice(src.indexOf('function beginReplay()'),src.indexOf('function startReel('));
+ const retired=[];
+ const show=Function('last','moment','Option','ready','frame','panel','now','clearReaction','clearLight',`
+  ${begin}
   let clip=null,dirty=false,hudKey='';
   ${list}
   listMoments();moment.selectedIndex=1;moment.value=moment.options[1].value;moment.onchange();return clip`);
- const clip=show(last,moment,function(label,value){Object.assign(this,{label,value})},()=>true,()=>base,{close(){}},()=>10000);
+ const clip=show(last,moment,function(label,value){Object.assign(this,{label,value})},()=>true,()=>base,
+  {close:()=>retired.push('menu')},()=>10000,()=>retired.push('reaction'),()=>retired.push('light'));
+ assert.deepEqual(retired,['reaction','light','menu']);
  assert(clip.focus.label.startsWith('0.30초'));
  assert(Math.abs((clip.paused-clip.start)*.03-last.pass.t)<1e-8)
 });

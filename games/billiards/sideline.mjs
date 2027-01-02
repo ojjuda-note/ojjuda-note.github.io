@@ -295,7 +295,9 @@ export function playSeats(view,scene,avoid=[],relaxed=true,light=false){
  const d=Math.min(view.devicePixelRatio||1,light?1.25:2);
  el.width=Math.round(lane.w*d);el.height=Math.round(lane.h*d);
  el.style.cssText='position:fixed;inset:auto;left:'+lane.x+'px;top:'+lane.y+'px;margin:0;padding:0;border:none;width:'+lane.w+'px;height:'+lane.h+'px;pointer-events:none;background:transparent;z-index:5';
- const g=el.getContext('2d');if(!g)return stopNothing;
+ // Keep this short-lived illustration off the table's GPU queue.
+ // Chromium can stall the next shot while preparing the first 2D paths.
+ const g=el.getContext('2d',{willReadFrequently:true});if(!g)return stopNothing;
  const scale=el.height/96,width=el.width/scale;
  g.scale(scale,scale);
  if(scene.final&&el.showPopover)el.popover='manual';

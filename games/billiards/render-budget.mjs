@@ -23,6 +23,18 @@ export function motionBudget(){
  }
 }
 
+// Switching shadowMap.enabled mid-shot compiles new shader variants. Skip
+// the pass instead, and hide the cached shadows until the map updates again.
+export function motionShadows(map,objects){
+ if(!map.enabled)return ()=>{};
+ const receivers=objects.filter(o=>o.receiveShadow);
+ return scale=>{
+  const active=scale>.85;
+  map.autoUpdate=active;
+  for(const object of receivers)object.receiveShadow=active
+ }
+}
+
 // MSAA is fixed when the visible context is created. Probe once on a private
 // 1px surface, release it immediately and retain only the local yes/no result.
 export function softwareRasterizer(create=()=>new OffscreenCanvas(1,1)){

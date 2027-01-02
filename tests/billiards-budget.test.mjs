@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {motionBudget,softwareRasterizer} from '../games/billiards/render-budget.mjs';
+import {motionBudget,motionShadows,softwareRasterizer} from '../games/billiards/render-budget.mjs';
 test('motion budget backs off on persistent stalls and restores detail for aim',()=>{
  const update=motionBudget();let t=0;
  const frames=(n,dt)=>{let s;while(n--)s=update(t+=dt,true);return s};
@@ -33,6 +33,23 @@ test('isolated dropped frames and background gaps do not reduce resolution',()=>
  assert.equal(update(t+=1000,true),1);
  assert.equal(update(t+=33,true),1);
  assert.equal(update(t,false),1);
+});
+test('motion pauses shadow rendering and sampling without changing shader variants',()=>{
+ const map={enabled:true,autoUpdate:true},cloth={receiveShadow:true},rail={receiveShadow:true},ball={receiveShadow:false};
+ const update=motionShadows(map,[cloth,rail,ball]);
+ for(const scale of [1,.85,.7,.58,.85,1,.7,1]){
+  update(scale);
+  const on=scale===1;
+  assert.deepEqual(map,{enabled:true,autoUpdate:on});
+  assert.deepEqual([cloth.receiveShadow,rail.receiveShadow,ball.receiveShadow],[on,on,false])
+ }
+});
+test('devices without shadows keep the original render settings',()=>{
+ const map={enabled:false,autoUpdate:true},table={receiveShadow:false};
+ const update=motionShadows(map,[table]);
+ update(.7);update(1);
+ assert.deepEqual(map,{enabled:false,autoUpdate:true});
+ assert.equal(table.receiveShadow,false)
 });
 test('software rendering is opt-in and the private probe is always released',()=>{
  for(const [name,expected] of [['ANGLE (Google, Vulkan SwiftShader Device (Subzero))',true],

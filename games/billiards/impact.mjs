@@ -1,3 +1,4 @@
+import {rollPath} from './tape-roll.mjs?v=15';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -103,7 +104,13 @@ export function jumpStrength(frames,speed){
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0,studio=false){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
- if(type==='cue')return cueMix(energy,index);
+ if(type==='cue'){
+  const mix=cueMix(energy,index);
+  // The 15 studio strikes have quieter attacks than the fallback bank.
+  // Keep tip noise, room sends and collision levels independently scaled.
+  if(studio)mix.level*=1.35;
+  return mix
+ }
  // If the landing reel fails, the short filtered wood transient remains available.
  if(type==='land')return {
   key:index%2?'rail2':'rail',cutoff:540+1100*strength,rate:.78+.13*strength,
@@ -170,20 +177,33 @@ export function roomBus(ctx,output){
 
 // Keep a cue slot and three pocket slots free even at the break.
 export function contactVoices(){
- const live=new Set();
+ const live=new Map();
  return {
-  admits(type){
-   return live.size<(type==='pot'?12:type==='cue'?9:8)
+  admits(type,reserved=0){
+   const limit=type==='pot'?12:type==='cue'?9:8;
+   if(live.size+reserved<limit)return true;
+   // A busy main thread can dispatch ended after the next contact.
+   // Retire only completed, fixed-rate one-shots on their own audio clock.
+   for(const [src,voice] of live){
+    if(voice.end!=null&&src.context.currentTime>=voice.end)voice.done()
+   }
+   return live.size+reserved<limit
   },
-  track(src,release){
-   live.add(src);
-   src.onended=()=>{if(live.delete(src))release()}
+  track(src,release,when){
+   const done=()=>{if(live.delete(src))release()};
+   const ctx=src.context,rate=src.playbackRate?.value,duration=src.buffer?.duration;
+   let end=null;
+   if(ctx&&Number.isFinite(when)&&!src.loop&&rate>0&&duration>0&&ctx.sampleRate>0){
+    // Include a late start and leave two render quanta for the final samples.
+    end=Math.max(when,ctx.currentTime)+duration/rate+256/ctx.sampleRate
+   }
+   live.set(src,{end,done});
+   src.onended=done
   },
   stop(){
-   for(const src of [...live]){
-    const done=src.onended;
+   for(const [src,{done}] of [...live]){
     try{src.stop()}catch{}
-    done();
+    done()
    }
   }
  }
@@ -235,7 +255,9 @@ export function pullVoice(){
   if(!current)return;
   const {ctx,gain,src}=current,t=ctx.currentTime;
   current=null;
-  gain.gain.cancelScheduledValues(t);
+  // A final pointer sample and finish can share one audio quantum.
+  // Keep its attack and level automation through the held part.
+  gain.gain.cancelScheduledValues(t+hold);
   if(immediate)gain.disconnect();else{fading.add(gain);gain.gain.setTargetAtTime(0,t+hold,.004)}
   try{src.stop(t+hold+.025)}catch{}
  }
@@ -283,23 +305,95 @@ export function rollKey(stroke,slot){
 
 // Separate the cue from the object balls so they can roll away from each
 // other. Share one energy budget and use only two voices even at the break.
-export function rollMix(a,b,world,cue,table,frameIndex,phase=0){
+export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstHit){
  const groups=[null,null];
  if(!a||!b)return groups;
  // World records the starting pose, one 1/600 s step, then every ten
  // steps. The independent table starts with a full 1/60 s interval.
  const speedScale=world&&frameIndex!==0?6:60;
+ const approach=!world&&firstHit&&firstHit.t>=frameIndex&&firstHit.t<frameIndex+1&&frameIndex+phase<firstHit.t;
  let total=0;
  for(let j=0;j<a.length;j+=3){
   const slot=j===cue*3?0:1;
   if(!slot&&(a.height||b.height))continue;
-  if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
-  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  const pass=world&&a.jawPass?.slot===j/3?a.jawPass:null;
+  if(world?(!a[j+2]||!b[j+2]&&!pass?.right):(a[j+2]||b[j+2]))continue;
+  if(pass?.right&&frameIndex+phase>=pass.right)continue;
+  if(approach&&slot)continue;
+  const start=!world&&slot&&firstHit?.paths?.[j/3]?.[0];
+  if(start&&frameIndex+phase<start.t)continue;
+  let v=approach?firstHit.speed:Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  // The local carom renderer samples the ten solver steps in a rail
+  // interval. A chord across the whole frame can mute a fast reversal.
+  if(world&&a.railPath){
+   const path=a.railPath,stride=a.length/3*2;
+   const step=Math.min(9,Math.max(0,Math.floor(phase*10)));
+   const idx=step*stride+j/3*2;
+   const dx=path[idx]-(step?path[idx-stride]:a[j]);
+   const dz=path[idx+1]-(step?path[idx+1-stride]:a[j+1]);
+   v=Math.hypot(dx,dz)*60
+  }
+  let bend=world&&(a.railBySlot?a.railBySlot[j/3]:a.railTurn);
+  if(bend?.slot===j/3){
+   if(bend.second?.second&&frameIndex+phase>=bend.second.t)bend=bend.second;
+   const path=!bend.sharedTime&&a.railPath,n=path?10:1,step=Math.min(n-1,Math.floor(phase*n));
+   const second=bend.second,time=frameIndex+phase;
+   if(second&&time>=bend.t&&time<second.t&&(!path||bend.normalSpeed)){
+    v=Math.hypot(second.x-bend.x,second.z-bend.z)*6/(second.t-bend.t)
+   }else{
+    const face=second&&(path&&!bend.normalSpeed?(second.t-frameIndex)*n<=step+1:time>=second.t)?second:bend;
+    const at=(face.t-frameIndex)*n;
+    if(at>step&&at<step+1){
+     const k=phase*n<at?step:step+1,idx=(k-1)*a.length/3*2+j/3*2;
+     const x=!k?a[j]:path?path[idx]:b[j],z=!k?a[j+1]:path?path[idx+1]:b[j+1];
+     v=Math.hypot(face.x-x,face.z-z)*6*n/Math.abs(at-k)
+    }
+   }
+  }
+  if(!world&&!approach&&Number.isFinite(frameIndex)){
+   const path=rollPath(a,b,j,frameIndex,firstHit,bank);
+   if(path){
+    let t=frameIndex,x=a[j],z=a[j+1];
+    for(const p of path){
+     if(p.t>frameIndex+phase){
+      // The solver clamps an overshoot to the rubber. In the final
+      // tick the travelled chord can be arbitrarily short even at speed.
+      v=p.incoming??Math.hypot(p.x-x,p.z-z)*60/(p.t-t);
+      // Rack separation corrections can be concentrated in a tiny
+      // fraction of a frame. They must not amplify the recorded shot.
+      if(firstHit?.paths&&firstHit.speed>0)v=Math.min(v,firstHit.speed);
+      break
+     }
+     t=p.t;x=p.x;z=p.z
+    }
+   }
+  }
+  // The recorded chord can be almost stationary while a fast ball turns.
+  // Use the two solver speeds over the same span as the drawn bank.
+  if(bank?.slot===j/3){
+   const at=frameIndex+phase;
+   if(world&&bank.launch&&at<bank.t){
+    // The first recorded frame can still show a stationary ball after
+    // the hit. Follow the two measured speeds on the event clock.
+    const start=bank.launch;
+    if(at<start.t)continue;
+    v=start.speed+(bank.incoming-start.speed)*(at-start.t)/(bank.t-start.t)
+   }else if(at>=Math.ceil(bank.t)-1&&at<Math.floor(bank.t)+1+(world?1:0)){
+    v=(at<bank.t?bank.incoming:bank.outgoing)??v
+   }
+  }
+  if(pass&&frameIndex+phase>=pass.left){
+   const t=frameIndex+phase;
+   v=pass.speed??(t<pass.t?pass.incoming:pass.speedAt?pass.speedAt((t-pass.t)/(pass.right-pass.t)):pass.outgoing)
+  }
   if(!Number.isFinite(v)||v<1.2)continue;
   // Project each ball before combining. Perspective and screen-edge
   // clamping can place the world-space average on the wrong side.
   let x=a[j]+(b[j]-a[j])*phase,z=a[j+1]+(b[j+1]-a[j+1])*phase;
   if(world){x=x/10-25;z=z/10-50}
+  // The renderer already resolved bank centres and subframe contacts.
+  const ball=balls?.[j/3];
+  if(ball){x=ball.x;z=ball.z}
   const distance=distanceMix(table.audioDepth?.(x,z));
   const w=v*v,energy=w*distance.level**2;
   const group=groups[slot]??={pan:0,cutoff:0,energy:0,peak:0};

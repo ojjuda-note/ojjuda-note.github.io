@@ -51,7 +51,7 @@ export function variations(random=Math.random){
   while(group<boundaries.length&&energy+1e-8>=boundaries[group])group++;
   const key=kind+'/'+group,n=count/(1+boundaries.length);
   let bag=bags.get(key);
-  if(!bag){bag={values:[],last:-1};bags.set(key,bag)}
+  if(!bag){bag={values:[],recent:[]};bags.set(key,bag)}
   if(!bag.values.length){
    const a=bag.values;
    for(let i=0;i<n;i++)a.push(n*group+i);
@@ -59,10 +59,17 @@ export function variations(random=Math.random){
     const j=Math.floor(random()*(i+1));
     [a[i],a[j]]=[a[j],a[i]]
    }
-   if(a.at(-1)===bag.last&&n>1)[a[0],a[n-1]]=[a[n-1],a[0]]
   }
-  bag.last=bag.values.pop();
-  return kind+':'+bag.last
+  // Carry half a band across the shuffle boundary. Within the current
+  // cycle each take is already unique, so a fresh one is always available.
+  const {values,recent}=bag;
+  let i=values.length-1;
+  while(i>0&&recent.includes(values[i]))i--;
+  const take=values[i];
+  values[i]=values.at(-1);values.pop();
+  recent.push(take);
+  if(recent.length>Math.floor(n/2))recent.shift();
+  return kind+':'+take
  }
 }
 
@@ -121,6 +128,7 @@ export function audibleHit(events,event){
 // Older world pocket events omit velocity. Both the live bridge and
 // replay use the last moving segment, in local table units per second.
 export function pocketSpeed(frames,e){
+ if(e?.entrySpeed>0&&Number.isFinite(e.entrySpeed))return e.entrySpeed/10;
  if(e?.v>0&&Number.isFinite(e.v))return e.v/10;
  const end=Math.ceil(e?.s/10),k=e?.b*3;
  const a=frames?.[end-1],b=frames?.[end];
@@ -132,22 +140,25 @@ export function pocketSpeed(frames,e){
 // Replays may wrap from one camera to the next, pause, or seek. The cursor
 // belongs to this viewing only. Skipping ahead must not play past contacts.
 export function replayCursor(seek=false){
+ // The moment menu converts ticks to seconds and back to frames.
+ // Treat round-off at a boundary as the same instant, including on seek.
+ const epsilon=1e-9;
  let previous=-1,cut=-1,next=0,tape;
  return (shot,t,emit)=>{
   const {world,events,frames}=shot;
   const take=shot.cut??0;
   const start=shot.reel?.begin??0;
-  const when=e=>world?e.s/10:e.t*60;
-  if(tape!==frames||cut!==take||t<previous){
+  const when=e=>world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.hitTime??e.s/10):e.t*60;
+  if(tape!==frames||cut!==take||t+epsilon<previous){
    previous=seek?t:start-.001;cut=take;next=0;seek=false;tape=frames
   }
   const from=Math.max(previous,t-6);
   if(from<0&&t>=0)emit('cue',Math.max(.025,shot.power??.55)*155);
   while(next<events.length){
    const e=events[next],at=when(e);
-   if(at>t&&t<frames.length)break;
+   if(at>t+epsilon&&t<frames.length)break;
    next++;
-   if(!(at>from))continue;
+   if(!(at>from+epsilon))continue;
    const raw=world?e.t:e.type;
    const type=raw==='pocket'?'pot':raw==='cush'?'rail':raw;
    if(!['rail','pot','hit','land'].includes(type))continue;

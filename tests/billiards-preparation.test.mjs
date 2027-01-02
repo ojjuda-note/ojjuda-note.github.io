@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepareShot,rack,shoot,tableStroke} from '../games/billiards/physics.mjs';
+import {prepareShot,rack,shoot,tableStroke,holes,D,shotSpeed,clothDeceleration} from '../games/billiards/physics.mjs';
 
 const world=readFileSync(new URL('../world.html',import.meta.url),'utf8');
 const engine=Function(world.slice(world.indexOf('var uh=500'),world.indexOf('var H0={}'))+
@@ -19,6 +19,73 @@ test('standalone sliced and synchronous shots agree on events, tape, lift and ve
   if(!h)assert(n>1);
   assert.deepEqual(result,shoot(s,a,p,.25,.4,h));
   assert.deepEqual(s,before)
+ }
+});
+
+import {dragPower} from '../games/billiards/energy.mjs';
+test('held pulls reuse only a finished local shot for the exact release',()=>{
+ const source=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const part=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
+ const setup=Function('s','prepareShot','dragPower',`
+  let drag,dragState,pulled,force=0,angle=0,side=0,top=0,lift=0,moving=false,mission=false,review=null;
+  let next,shot,powerUsed,hudKey,pullHint,maxLatched=false;
+  const noop=()=>{},panel={},precision={},document={},host=null,ready=()=>true,now=()=>0;
+  const power={setPointerCapture:noop,classList:{toggle:noop},style:{setProperty:noop},querySelector:()=>({style:{}})};
+  const points=new Set(),innerWidth=500,arcade=false,addEventListener=noop;
+  const winding=noop,lockedPower=noop,bridgeAt=noop,guideSegments=noop,cssTint=noop,powerLabel=noop;
+  const setTimeout=f=>next=f,clearTimeout=()=>{next=null};
+  function hit(p){powerUsed=p;shot=preparedShot(p)}
+  ${part('function charge(p,','function flightHint(')}
+  ${part('let preparation,prepareTimer;', "addEventListener('pagehide',cancelPreparation)")}
+  ${part('power.onpointerdown=', 'function canAdjust(')}
+  return {power,run(){if(next){const f=next;next=null;f()}},turn(){angle+=.01},
+   read:()=>({prepared:preparation?.shot,shot,powerUsed}),pending:()=>!!next}
+ `);
+ const event=d=>({button:0,pointerId:7,x:0,y:200-d});
+ for(const mode of ['exact','changed','aim','layout','cancel','unfinished','online']){
+  const s=rack(9);if(mode==='online')s.online=true;
+  const h=setup(s,prepareShot,dragPower),power=h.power;
+  power.onpointerdown(event(0));power.onpointermove(event(170));
+  if(mode==='online'){assert(!h.pending());continue}
+  assert(h.pending());
+  if(mode!=='unfinished')h.run();
+  const tape=h.read().prepared;
+  if(mode!=='unfinished')assert.deepEqual(tape,shoot(s,0,1));
+  power.onpointermove(event(183));
+  assert.equal(h.read().prepared,tape);
+  if(mode==='cancel')power.onpointercancel(event(183));
+  if(mode==='aim')h.turn();
+  if(mode==='layout')s.balls[0].z+=.25;
+  power.onpointerup(event(mode==='changed'?85:170));
+  assert.equal(h.read().shot,mode==='exact'?tape:undefined);
+  assert.equal(h.read().powerUsed,mode==='cancel'?undefined:mode==='changed'?.5:1);
+  assert(!h.pending()&&!h.read().prepared)
+ }
+});
+
+test('the first step agrees with all six pocket circles on both sides of each lip',()=>{
+ const speed=shotSpeed(.01),step=(speed-clothDeceleration(speed)/360)/360;
+ for(const [x,z] of holes)for(const delta of [-.000001,.000001]){
+  const radius=(z?2.6:2.27)+delta;
+  const s=rack(8);s.shots=1;
+  const angle=Math.atan2(Math.sign(x),-Math.sign(z));
+  const dx=Math.sin(angle),dz=-Math.cos(angle);
+  Object.assign(s.balls[0],{x:x-dx*(radius+step),z:z-dz*(radius+step)});
+  const first=shoot(s,angle,.01).events[0];
+  assert.equal(first?.type==='pot'&&first.t===1/360,delta<0)
+ }
+});
+test('a full-speed grazing contact between steps survives the axis checks',()=>{
+ const speed=shotSpeed(1),step=(speed-clothDeceleration(speed)/360)/360;
+ for(const side of [-1,1])for(const end of [-1,1])for(const swap of [false,true]){
+  const s=rack(9);s.shots=1;
+  Object.assign(s.balls[0],{x:0,z:0});
+  const x=side*(D-.001),z=end*step/2;
+  Object.assign(s.balls[1],swap?{x:z,z:x}:{x,z});
+  const a=swap?end*Math.PI/2:end>0?Math.PI:0;
+  const e=shoot(s,a,1).events[0];
+  assert.equal(e.type,'hit');assert.equal(e.n,1);
+  assert(e.t>0&&e.t<1/360)
  }
 });
 

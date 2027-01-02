@@ -65,13 +65,14 @@ test('2D lighting stays still while a stripe spins into the pocket and cue eleva
  assert.equal(stack.length,0)
 });
 
-import {flatStrike,strikeCloud,tipPoint} from '../games/billiards/cue-fx.mjs';
+import {chalkPoint} from '../games/billiards/energy.mjs';
+import {flatStrike,strikeCloud} from '../games/billiards/cue-fx.mjs';
 test('chalk begins after 15 ms and its glint is local to the actual tip',()=>{
  const shot={origin:{x:3,z:1},angle:1.5,contact:[.5,-.6,45],power:1};
  const at=ms=>strikeCloud({...shot,age:ms*.06/17});
  assert.equal(at(14),null);assert(at(16).opacity>0);assert.equal(at(29).flash,0);
  assert(at(62).flash>.55&&at(62).waveOpacity>0);assert.equal(at(120).flash,0);
- assert.equal(at(284),null);assert.deepEqual(at(62).tip,tipPoint(shot.origin,shot.angle,shot.contact));
+ assert.equal(at(284),null);assert.deepEqual(at(62).tip,chalkPoint(shot.origin,shot.angle,shot.contact));
  assert.equal(strikeCloud({...shot,age:.3,power:.3}).waveOpacity,0)
 });
 test('flat chalk uses bounded deterministic particles, cleans up and leaves the shot intact',()=>{
@@ -87,6 +88,43 @@ test('flat chalk uses bounded deterministic particles, cleans up and leaves the 
  assert(strong.length>soft.length&&strong.length<=16);
  assert.deepEqual(render({...shot,age:1}),[]);assert.deepEqual(render(shot),strong);
  assert.equal(JSON.stringify(shot),before)
+});
+
+import {flatCushion} from '../games/billiards/cushion.mjs';
+test('the overhead rail draws only inside the moving dent, in cloth coordinates',()=>{
+ const cloth={},stack=[],calls=[];
+ let angle=0;
+ const g={
+  save(){stack.push(angle)},restore(){angle=stack.pop()},
+  translate(){},rotate(a){angle+=a},beginPath(){},moveTo(){},
+  bezierCurveTo(x){assert.ok(x<0);calls.push('dent')},
+  clip(){assert.equal(angle,0);calls.push('clip')},
+  fillRect(x,z,w,h){
+   assert.equal(this.fillStyle,cloth);assert.equal(angle,0);
+   assert.ok(Math.abs(x+w/2+25)<1e-9&&Math.abs(z+h/2-15)<1e-9);
+   assert.ok(w>4.3&&h>4.3&&w<5&&h<5);calls.push('paint')
+  }
+ };
+ const mark={x:-25,z:15,angle:Math.PI,kind:'rail',q:.17,energy:1};
+ flatCushion(g,[{...mark,q:0},mark,{...mark,q:.7},{...mark,kind:'hit'}],cloth);
+ assert.deepEqual(calls,['dent','clip','paint']);assert.deepEqual(stack,[])
+});
+test('overhead flashes retain the tip, colour and peak opacity without a second alpha',()=>{
+ for(const power of [.15,.5,1])for(const age of [.12,.22,.36]){
+  const shot={origin:{x:1,z:-5},angle:.72,contact:[.2,.6,8],age,power};
+  const cloud=strikeCloud(shot),stops=[];
+  let painted=0;
+  const grad={addColorStop:(at,c)=>stops.push([at,c])};
+  const g={save(){},restore(){},arc(){},beginPath(){},stroke(){},
+   createRadialGradient(x,y,r,a,b,R){
+    assert.deepEqual([x,y,r,a,b],[cloud.tip.x,cloud.tip.z,0,x,y]);assert.ok(R>0);return grad
+   },
+   fill(){if(this.fillStyle===grad){assert.equal(this.globalAlpha,1);painted++}}
+  };
+  flatStrike(g,shot,0);
+  assert.equal(painted,1);
+  assert.deepEqual(stops,[[0,(power===1?'rgba(226,255,255,':'rgba(255,247,221,')+cloud.flash+')'],[1,'#fffbe700']])
+ }
 });
 
 import {halls,hallName,atmosphere,horizon} from '../games/billiards/panorama.mjs';

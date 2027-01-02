@@ -5,6 +5,8 @@ export function snapshot(s,kind,angle,power,contact,source){
  if(s.online||s.winner!=null||s.missionPocket)return;
  const row={turn:s.turn,shots:s.shots,team:s.team.slice(),points:s.points?.slice()??null,
   balls:s.balls.map(({n,x,z,out})=>[n,x,z,!!out]),angle,power,contact:contact.slice(),scored:false};
+ // Untagged shots predate sliding banks. Rebuild them with the old rails.
+ if(s.bankV===1||s.bankV===2)row.bankV=s.bankV;
  // Preserve the engine's unrounded coordinates, even after many rebounds.
  if(s.embedded&&source){
   row.raw=source.balls.map(b=>[b.x,b.y]);
@@ -47,12 +49,12 @@ export function rebuild(r,kind,simulate){
  if(!valid(r,kind))return;
  const carom=kind==='carom3'||kind==='carom4',embedded=carom||kind==='pool8';
  const base={rule:kind==='nine'?9:8,turn:r.turn,cue:carom?r.turn:0,team:r.team.slice(),points:r.points?.slice(),
-  raw:r.raw,breakShot:r.breakShot,hand:false,shots:r.shots,winner:null,carom,embedded,online:false,
+  bankV:!embedded&&r.bankV===2?2:r.bankV===1?1:0,raw:r.raw,breakShot:r.breakShot,hand:false,shots:r.shots,winner:null,carom,embedded,online:false,
   balls:r.balls.map(([n,x,z,out])=>({n,x,z,out}))};
  if(embedded)base.preview=(a,p,x,y,_cx,_cz,stroke)=>simulate(base,a,p,x,y,stroke,true);
  return base
 }
-const identity=r=>JSON.stringify([r.balls,r.turn,r.team,r.points,r.shots,r.angle,r.power,r.contact]);
+const identity=r=>JSON.stringify([r.balls,r.turn,r.team,r.points,r.shots,r.angle,r.power,r.contact,r.bankV===2?2:r.bankV===1]);
 export function notebook(kind,storage){
  const prefix='ojjuda.billiards.notebook.v1.'+kind+'.';
  const memory=new Map();

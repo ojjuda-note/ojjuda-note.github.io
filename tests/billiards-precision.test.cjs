@@ -15,7 +15,13 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.impacts=[];w.rollStarts=[];
  Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
- w.eval(read('club.mjs').replace('function sound(type,v,ball,event,events){','function sound(type,v,ball,event,events){window.impacts.push(type);').replace('function roll(shot,at){','function roll(shot,at){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
+ const pulls=[],makePull=w.pullVoice;
+ w.pullVoice=()=>{
+  const voice=makePull(),update=voice.update;
+  voice.update=(...args)=>{pulls.push(args[3]);return update(...args)};
+  return voice
+ };
+ w.eval(read('club.mjs').replace('function sound(type,v,ball,event,events,batch){','function sound(type,v,ball,event,events,batch){window.impacts.push(type);').replace('function roll(shot,at,balls){','function roll(shot,at,balls){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
  el('spin').click();assert(el('english').open);
@@ -139,7 +145,36 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  // A pull at MAX released halfway uses the final power for the actual stroke.
  el('new').click();step(time+20);
  const full=Math.min(170,w.innerWidth*.4);
+ for(const reason of ['pagehide','blur','pointercancel','lostpointercapture','Escape','hidden']){
+  vibes.length=0;
+  power.onpointerdown(event(200));power.onpointermove(event(200-full));
+  assert(power.classList.contains('maximum'));
+  if(reason==='hidden'){visibility(true);visibility(false)}
+  else if(reason==='Escape')key('Escape','Escape');
+  else if(reason.startsWith('pointer')||reason==='lostpointercapture')power['on'+reason](event(200));
+  else w.dispatchEvent(new w.Event(reason));
+  assert.deepEqual(vibes,[8,0],reason);
+  assert(!power.classList.contains('maximum'));
+  assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
+  // Some browsers deliver the release after restoring the page.
+  power.onpointerup(event(200-full/2));step(time+20);
+  assert(!power.disabled&&!el('precision').open,reason)
+ }
+ vibes.length=0;
  power.onpointerdown(event(200));power.onpointermove(event(200-full));power.onpointerup(event(200-full/2));
+ assert.deepEqual(vibes,[8,0]);
  step(time+150);assert.equal(shown.chalk.power,.5);
+ // Final pointer coordinates can cross several intensity bands in one
+ // refresh. The held sound and the recorded shot must agree.
+ for(const [from,to] of [[.99,.1],[.1,.99],[.1,1],[1,1],[1,.99],[1,.68],[1,.23],[1,.09]]){
+  step(time+25000);el('new').click();step(time+20);
+  pulls.length=0;vibes.length=0;
+  power.onpointerdown(event(200));
+  power.onpointermove(event(200-full*from));
+  power.onpointerup(event(200-full*to));
+  assert(Math.abs(pulls.at(-1)-to)<1e-9);
+  assert.deepEqual(vibes,to===1?[8]:from===1?[8,0]:[]);
+  step(time+150);assert(Math.abs(shown.chalk.power-to)<1e-9)
+ }
  w.close();
 });

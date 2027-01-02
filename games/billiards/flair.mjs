@@ -1,10 +1,19 @@
-import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
-import {pocketOutcomes,jumpPass} from './broadcast.mjs?v=3';
-export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=3';
+import {impulsePlan,readImpulse} from './impulse.mjs?v=2';
+import {pocketOutcomes,jumpPass} from './broadcast.mjs?v=4';
+export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=4';
 export {readImpulse};
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const cache=new WeakMap();
+// Share the renderer's cue path with both sound and landing dust.
+// Keep raw tape queries separate so they cannot prime the render cache.
+export function tableEffects(track){
+ const drawn=new WeakMap();
+ return {
+  timeline:shot=>timeline(shot,track,drawn),
+  contactPoint:(base,frames,e,world)=>contactPoint(base,frames,e,world,track)
+ }
+}
 // Evaluate the recorded exit from the mouth. A ball that sinks, hangs or
 // passes over a pocket in the air did not rebound from the leather.
 export function jawExit(frames,idx,t,world,x,z){
@@ -15,7 +24,17 @@ export function jawExit(frames,idx,t,world,x,z){
  for(let i=Math.max(0,Math.floor(t));i<frames.length&&i<=t+36;i++){
   const f=frames[i];
   if(world?!f[k+2]:f[k+2])return;
-  const px=world?f[k]/10-25:f[k],pz=world?f[k+1]/10-50:f[k+1];
+  let px=world?f[k]/10-25:f[k],pz=world?f[k+1]/10-50:f[k+1];
+  // Check the visible exit, not a hidden sample behind the jaw.
+  const pass=world&&f.jawPass;
+  if(pass?.slot===idx&&pass.jaw){
+   if(i<t)continue;
+   const before=i<pass.t;
+   const phase=(i-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   const u=!before&&pass.fraction?pass.fraction(phase):phase;
+   px=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;
+   pz=(pass.z+((before?pass.az:pass.bz)-pass.z)*u)/10-50
+  }
   const d=Math.hypot(px-cx,pz-cz);
   closest=Math.min(closest,d);
   if(i>t&&d>=4.12&&d>closest+1.14)return {cx,cz,exit:i}
@@ -38,20 +57,31 @@ function worldRail(frames,b,e,x,z){
 }
 // Interpolate adjacent frames and use the pre-impact velocity. Embedded events address slots
 // and 600 Hz ticks. Standalone events address painted numbers and seconds.
-export function contactPoint(base,frames,e,world=false){
- const t=world?e.s/10:e.t*60,raw=world?e.t:e.type;
+export function contactPoint(base,frames,e,world=false,track){
+ const t=world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.hitTime??e.s/10):e.t*60,raw=world?e.t:e.type;
  const kind=raw==='cush'?'rail':raw==='pocket'?'pot':raw;
  const slot=n=>world?n:base.balls.findIndex(b=>b.n===n);
  const b=slot(world?e.b:e.n),a=kind==='hit'?slot(world?e.a:e.from):b;
  if(!Number.isFinite(t)||t<0||!(a>=0&&b>=0)||!frames.length)return;
  const i=Math.min(frames.length-1,Math.floor(t)),f=frames[i],g=frames[i+1]||f;
  const sample=j=>(f[j]+(g[j]-f[j])*(t-i))*(world?.1:1);
- const centers=world&&kind==='hit'&&e.centres;
- const ax=centers?centers[0]/10:sample(3*a),az=centers?centers[1]/10:sample(3*a+1);
- const bx=centers?centers[2]/10:sample(3*b),bz=centers?centers[3]/10:sample(3*b+1);
+ const centers=world&&kind==='hit'&&(e.bankCentres??e.centres);
+ const first=!world&&!base.online&&kind==='hit'&&a===0&&frames.firstHit;
+ const pair=!world&&!base.online&&kind==='hit'&&e.contact;
+ const direct=pair||(first&&first.slot===b&&first.t===t?first:null);
+ const ax=direct?direct.ax:centers?centers[0]/10:sample(3*a),az=direct?direct.az:centers?centers[1]/10:sample(3*a+1);
+ const bx=direct?direct.bx:centers?centers[2]/10:sample(3*b),bz=direct?direct.bz:centers?centers[3]/10:sample(3*b+1);
  if(!Number.isFinite(ax+az+bx+bz))return;
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
- const speed=e.v/(world?10:1),energy=clamp((speed||0)/160);
+ if(kind==='land'&&track&&!base.online&&b===(base.cue||0)){
+  // A rail can split the interval on either side of the landing.
+  // Reading just the endpoint chord puts the impact inside the bend.
+  const p=track({base,frames,world},t);
+  if(p){x=p.x;z=p.z}
+ }
+ const entry=kind==='pot'&&world&&!base.online&&frames.pocketEntries?.[b];
+ if(entry){x=entry.x/10-25;z=entry.z/10-50}
+ const speed=world?(e.railTurn?.normalSpeed??e.v)/10:e.v,energy=clamp((speed||0)/160);
  let angle=0,cut=0,reject;
  if(kind==='hit'){
   angle=Math.atan2(bz-az,bx-ax);
@@ -59,14 +89,24 @@ export function contactPoint(base,frames,e,world=false){
   const end=Math.max(0,Math.ceil(t)-1),prev=frames[Math.max(0,end-1)],last=frames[end];
   const dx=last?prev[3*b]-prev[3*a]-last[3*b]+last[3*a]:0;
   const dz=last?prev[3*b+1]-prev[3*a+1]-last[3*b+1]+last[3*a+1]:0;
-  cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
+  cut=pair?pair.cut:(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
-  if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
-  const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
-  const mouth=vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
+  const bank=frames.bank;
+  const turn=!world&&(e.jaw||!base.online&&e.railCentre);
+  const bend=world&&!base.online&&e.railTurn;
+  if(bend){x=bend.x/10-25;z=bend.z/10-50}
+  else if(turn){x=turn.x;z=turn.z}
+  else if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
+  else if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
+  const vertical=bend?bend.vertical:e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
+  // Use the recorded end of the actual cushion near a pocket.
+  const mouth=bend?.jaw?true:!world&&e.jaw!==undefined?!!e.jaw:vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
   if(mouth&&!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
   // Project onto the actual rubber, including the short jaws of pool pockets.
-  if(vertical){
+  if(bend?.jaw){
+   const px=bend.jaw.x/10-25,pz=bend.jaw.z/10-50;
+   angle=Math.atan2(z-pz,x-px);x=px;z=pz
+  }else if(vertical){
    x=Math.sign(x)*25;angle=x>0?Math.PI:0;
    if(!base.carom)z=Math.sign(z||1)*Math.max(2.6,Math.min(47.4,Math.abs(z)))
   }else{
@@ -80,12 +120,41 @@ export function contactPoint(base,frames,e,world=false){
 // Keep the newest contacts on screen without extending the shot clock.
 export function visibleContacts(marks,t){
  const out=[];
- for(let i=marks.length-1;i>=0&&out.length<4;i--){
-  const mark=marks[i],age=t-mark.t;
-  if(age<0)continue;
+ for(let i=marks.length-1;i>=0;i--){
+  const mark=marks[i];
+  // Seeking via seconds can round the exact contact one ulp earlier.
+  if(t+1e-9<mark.t)continue;
+  const age=Math.max(0,t-mark.t);
   if(age>=38)break;
   const q=age/mark.life;
-  if(q<1)out.push({...mark,q})
+  if(q>=1)continue;
+  // Keep the newest contact first. Reserve the other low-power slot
+  // until the cue's third cushion has finished fading, even on a seek.
+  if(mark.third&&out.length>=2){
+   out.splice(1,0,{...mark,q});
+   if(out.length>4)out.pop();
+   if(out.length===4)break;
+   continue
+  }
+  if(out.length===4)continue;
+  // At a break, several rows can be hit between two display frames.
+  // Fill the remaining slots from the same opening burst as the sound.
+  // Keep later rails and landings ahead of a fading burst.
+  if(mark.rackPriority!=null){
+   const start=out.length;
+   for(;i>=0&&marks[i].rackPriority!=null;i--){
+    const hit=marks[i],progress=Math.max(0,t-hit.t)/hit.life;
+    if(progress>=1)break;
+    let at=start;
+    while(at<out.length&&out[at].rackPriority>hit.rackPriority)at++;
+    if(at<4){
+     out.splice(at,0,{...hit,q:progress});
+     if(out.length>4)out.pop()
+    }
+   }
+   break
+  }
+  out.push({...mark,q})
  }
  return out
 }
@@ -114,7 +183,7 @@ function scoringPath(shot,pot,contacts,rails,at,impulse){
  const hit=contacts.find(h=>h.t<pot.t&&(h.a===n||h.n===n));
  if(!hit)return;
  const direct=(hit.a===cue||hit.n===cue)&&hit===contacts[0];
- const start=Math.floor(hit.t),end=Math.min(pot.t,frames.length-1);
+ const start=Math.floor(hit.t),end=Math.min(Math.ceil(pot.t),frames.length-1);
  if(start<0||end<=start)return;
  const [x,z]=at(cue,0),[a,b]=at(cue,start);
  const [u,v]=at(n,start),[r,s]=at(n,end);
@@ -176,9 +245,9 @@ function lightPath(state,path,q){
  }
 }
 // All time values here are 60 Hz playback frames. Never modify the solver tape.
-export function timeline(shot){
+export function timeline(shot,track,store=cache){
  const {frames,base,events=[],world}=shot;
- if(cache.has(frames))return cache.get(frames);
+ if(store.has(frames))return store.get(frames);
  // The embedded engine reports rack indices, not the painted ball numbers.
  const number=i=>base.balls[i]?.n;
  const contacts=[],pots=[],sparks=[],rails=new Set(),cushionsHit=[],struck=new Set();
@@ -194,12 +263,12 @@ export function timeline(shot){
  const pace=relaxed?1.8:1;
  let end=frames.length,previous=-10;
  for(const e of events){
-  const t=world?e.s/10:e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
+  const t=world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.hitTime??e.s/10):e.t*60,kind=world?e.t:e.type,n=world?number(e.b):e.n;
   if(!Number.isFinite(t))continue;
   if(kind==='rail'||kind==='cush')rails.add(n);
   let mark;
   if(kind==='rail'||kind==='cush'||kind==='hit'||kind==='land'){
-   mark=contactPoint(base,frames,e,world);
+   mark=contactPoint(base,frames,e,world,track);
    if(mark){
     const rail=mark.kind==='rail';
     if(rail&&!base.carom)cushionsHit.push({...mark,n});
@@ -213,7 +282,7 @@ export function timeline(shot){
      else if(object!==firstObject)decided=true
     }
     const third=!!(three&&!decided&&rail&&slot===cue&&++cushions===3);
-    if(mark.energy>.04||mark.reject||kind==='hit'&&mark.energy>0||third)marks.push({...mark,slot,from,third,...e.centres&&{centres:e.centres},life:third?(relaxed?36:24):rail?(relaxed?24:16):kind==='land'?(relaxed?19:13):(relaxed?15:9)})
+    if(mark.energy>.04||mark.reject||kind==='hit'&&mark.energy>0||third)marks.push({...mark,slot,from,third,...e.hitTime==null&&e.centres&&{centres:e.centres},life:third?(relaxed?36:24):rail?(relaxed?24:16):kind==='land'?(relaxed?19:13):(relaxed?15:9)})
    }
   }
   if(kind==='hit'){
@@ -226,7 +295,9 @@ export function timeline(shot){
    }
   }
   if(kind!=='pot'&&kind!=='pocket')continue;
-  const i=Math.ceil(t),[x,z]=at(n,i),[u,w]=at(n,i-2);
+  const entry=world&&!base.online&&frames.pocketEntries?.[e.b];
+  const i=entry?t:Math.ceil(t),[u,w]=at(n,Math.ceil(t)-2);
+  const [x,z]=entry?[entry.x/10-25,entry.z/10-50]:at(n,i);
   const hole=holes.find(([a,b])=>Math.hypot(x-a,z-b)<5);
   if(!hole)continue;
   const [cx,cz]=hole,dx=x-cx,dz=z-cz,r=Math.hypot(dx,dz);
@@ -239,6 +310,19 @@ export function timeline(shot){
   const clean=direct&&contacts.length===1;
   pots.push({clean,length:0,n,t:i,cx,cz,r,angle:Math.atan2(dz,dx),bank:cushionsHit.some(m=>m.n===n&&scoringRail(m,{cx,cz})),turn:Math.sign(tangent)*bend*4.6,duration});
   end=Math.max(end,Math.ceil(i+duration))
+ }
+ // Rank only a continuous opening chain. Never change the solver order.
+ // Use unclamped speeds so two bright contacts can still be compared.
+ if(!base.carom&&base.shots===0&&(base.rule===8||base.rule===9)&&
+    marks[0]?.from===cue&&marks[0].kind==='hit'){
+  const start=marks[0].t;
+  let count=0;
+  while(count<marks.length&&marks[count].kind==='hit'&&marks[count].t-start<=.042*60+1e-9)count++;
+  if(count>2){
+   marks[0].rackPriority=Number.MAX_VALUE;
+   const hits=contacts.filter(hit=>hit.mark?.energy>0);
+   for(let i=1;i<count;i++)marks[i].rackPriority=hits[i].v
+  }
  }
  const targets=new Set();
  const scoreHit=base.carom&&shot.scored&&contacts.find(h=>{
@@ -257,10 +341,14 @@ export function timeline(shot){
  const path=count===1&&!base.online&&!shot.demo?scoringPath(shot,pot,contacts,cushionsHit,at,impulse):null;
  let reel=null,accent='';
  const roll=shot.lottery??1;
+ // One rare slot per eligible shot, even on a clean long bank.
+ const rare=roll<.04;
  if(hit||pot){
   const t=pot?.t??hit.t,n=scoreHit?cue:pot?.n??hit.n;
   const begin=Math.max(0,Math.floor(t)-62);
-  const [x,z]=at(n,Math.floor(t)),[u,w]=at(n,Math.max(0,Math.floor(t)-10));
+  const entry=pot&&world&&!base.online&&frames.pocketEntries?.[base.balls.findIndex(b=>b.n===n)];
+  const [x,z]=entry?[entry.x/10-25,entry.z/10-50]:at(n,Math.floor(t));
+  const [u,w]=at(n,Math.max(0,Math.floor(t)-10));
   const start=hit&&at(n,Math.floor(hit.t));
   const long=pot&&start&&Math.hypot(x-start[0],z-start[1])>35;
   const combo=pot&&hit&&hit.a!==0&&hit.n!==0;
@@ -280,7 +368,7 @@ export function timeline(shot){
    // Leave the deciding ball unobstructed even if a second ball drops later.
    accent=''
   }else if(pot&&!n){
-   if(roll<.28)accent='void'
+   if(rare)accent='void'
   }else if(shot.scored===false||shot.foul||shot.lost||pot&&shot.scored&&!count){
    // Keep the replay camera and pocket motion on a turnover or foul.
    // Never present a potted ball as a success solely because it sank.
@@ -292,8 +380,8 @@ export function timeline(shot){
   }else if(path){
    accent=path.kind;
   }else if(pot){
-   if((combo||lucky||long||bank)&&roll<.13)accent='ufo';
-   else if(pot.clean&&roll<.09)accent='chick';
+   if(rare&&(combo||lucky||long||bank))accent='ufo';
+   else if(rare&&pot.clean)accent='chick';
    else if(title&&roll<.21)accent='meteor';
    else if(title&&roll<.38)accent='crowd';
    else if(pot.clean&&roll<.155)accent='ripple';
@@ -325,7 +413,7 @@ export function timeline(shot){
  }
  const data={finish,pace,multi,credited,path,jump:jumpPass(shot),impulse,marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
  data.pockets=pocketOutcomes(shot,data);
- cache.set(frames,data);return data
+ store.set(frames,data);return data
 }
 export function decorate(state,data,t,arcade,reduced,deferAward=false){
  const particles=[],flares=[],pace=data.pace||1;
@@ -459,8 +547,8 @@ function spray(out,x,z,q,n,energy){
 }
 
 // Replay uses a separate camera. Never replace the player's aim, zoom or orbit.
-export function cinema(state,shot,t,cut,fire){
- const r=shot.reel?.flight?shot.reel:timeline(shot).reel;
+export function cinema(state,shot,t,cut,fire,read=timeline){
+ const r=shot.reel?.flight?shot.reel:read(shot).reel;
  if(r.flight){
   const u=clamp((t-r.begin)/Math.max(1,r.finish-r.begin));
   const p=r.flight,ball=state.balls[shot.base.cue||0];
@@ -486,12 +574,12 @@ export function cinema(state,shot,t,cut,fire){
  }
  x=total?x/total:ball.x;z=total?z/total:ball.z;
  const lock=clamp((t-r.t+9)/9);
- if(timeline(shot).pots.some(p=>p.n===r.n)){
+ if(read(shot).pots.some(p=>p.n===r.n)){
   x+=(r.x-x)*lock;z+=(r.z-z)*lock
  }
  const follow=cut===1?.55*(1-lock):1;
  state.shotView={x:r.x+(x-r.x)*follow,z:r.z+(z-r.z)*follow,bearing:r.bearing+(ease-.5)*(cut===1?-.48:cut===2?.64:.25),cut,phase:ease};
- if(!fire||cut!==0||ball.out||ball.drop||timeline(shot).accent||shot.base.carom&&!shot.scored)return;
+ if(!fire||cut!==0||ball.out||ball.drop||read(shot).accent||shot.base.carom&&!shot.scored)return;
  trail(state,shot,t,ball,j/3,false,1)
 }
 function trail(state,shot,t,ball,index,bolt,scale){

@@ -1,4 +1,4 @@
-import {potential,chargeColor} from './energy.mjs?v=2';
+import {potential,chargeColor,chalkPoint} from './energy.mjs?v=5';
 export {chargeColor};
 export function envelope(force){
  const p=Math.min(1,Math.max(0,force||0));
@@ -39,12 +39,16 @@ export function strands(level,time,lead,compression,emit,spin=time*level.speed){
  if(!winding&&!current&&!spark)return;
  const twopi=2*Math.PI,gate=1-.46*compression;
  if(winding){
-  const turns=phase===4?2.65:2,arms=phase===4?2:1;
+  // Keep the leading spiral attached when the second strand appears.
+  // Use the current pull directly so releasing it reverses the change.
+  const turns=2+.65*Math.max(0,Math.min(1,(p-.4)/.4)),arms=phase===4?2:1;
   for(let j=0;j<arms;j++){
+   const fade=Math.max(0,Math.min(1,j?(p-.6)/.10:(p-.4)/.05));
+   const width=fade*fade*(3-2*fade);
    for(let i=0;i<=36;i++){
     const u=i/36,r=(.34+(.4+p*.66)*Math.sin(u*Math.PI))*gate;
     const a=spin+u*turns*twopi+j*Math.PI;
-    emit(i===0,Math.sin(a)*r,.24+u*(7+11*p),Math.cos(a)*r,.019+Math.sin(u*Math.PI)*.032,j?0xe1adff:light)
+    emit(i===0,Math.sin(a)*r,.24+u*(7+11*p),Math.cos(a)*r,width*(.019+Math.sin(u*Math.PI)*.032),j?0xe1adff:light)
    }
   }
  }else if(spark){
@@ -183,7 +187,7 @@ export function cueFX(T,scene,stick,texture){
    }
    dust.visible=true;dust.material.opacity=opacity;
    pose.quaternion.copy(camera.quaternion);
-   grains(cloud,1,(i,x,y,z,size)=>{
+   grains(cloud,n,(i,x,y,z,size)=>{
     pose.position.set(x,y,z);
     pose.scale.setScalar(size);
     set(dust,i,i%4===0?0x689cde:max?0xc6f6ff:0xb1daff)
@@ -195,25 +199,77 @@ export function cueFX(T,scene,stick,texture){
 
 // Both views use the shot clock, including paused and scrubbed replays.
 // At 60 Hz the powder starts at 15 ms and the brief glint at 30 ms.
-export function strikeCloud({origin,angle,power,contact,age}){
+export function strikeCloud({origin,angle,power,contact,age,embedded}){
  const {dust:n,p,max}=envelope(power),fan=plume(contact,age,p);
  const {t,u}=fan;
  if(!n||!t||t>=1)return null;
  const phase=(age*17-1.8)/5.1;
  const flash=phase>0&&phase<1?(.12+.58*p)*Math.sin(Math.PI*phase)**2:0;
  const waveOpacity=p>.38&&phase>=0&&age<.72?p*p*(1-age/.72)**2:0;
- return {origin,angle,age,tip:tipPoint(origin,angle,contact),p,max,n,fan,flash,
+ return {origin,angle,age,tip:chalkPoint(origin,angle,contact,embedded),p,max,n,fan,flash,
   waveRadius:1.14+(max?9:6)*p*u,waveOpacity,opacity:(.34+.65*p)*(1-t)**1.45}
 }
-function grains({age,angle,tip,p,n,fan},stride,emit){
+function grains({age,angle,tip,p,fan},count,emit){
  const {x,h,z}=tip,{u,t,sweep,width,rise,span}=fan,sn=Math.sin(angle),cs=Math.cos(angle);
- for(let i=0;i<n;i+=stride){
+ for(let i=0;i<count;i++){
   const a=i*2.39996,r=span*(.25+(i*17%29)/34);
   const left=(Math.sin(a)*width+sweep)*r,back=(.25+Math.cos(a)*.68)*r;
   const height=h+u*((.4+p*2.6)*((i*37%53)/53)+rise)-t*t*1.3;
   const size=(i%4?.26:1.08)*(.55+p)*(1+age*.95);
   emit(i,x+cs*left-sn*back,Math.max(.1,height),z+sn*left+cs*back,size)
  }
+}
+
+// Share the 3D pull clock and strand geometry. Batch each strand into a
+// single canvas stroke and let the shaft and balls occlude it afterwards.
+export function flatCharge(g,x,z,tip,s,motion){
+ if(!motion)return;
+ const {level,spin,flow}=motion;
+ const {p,phase,light,max,particles}=level;
+ const ink='#'+light.toString(16).padStart(6,'0');
+ const tight=Math.min(1,(s.wind||0)*1.55);
+ const surge=max?Math.max(0,1-(s.fullAge??1)/.29)**2:0;
+ const flat=Math.hypot(tip.dx,tip.dz);
+ if(!flat)return;
+ g.save();g.translate(x,z);
+ // +Y runs from the tip to the grip. Foreshorten length, not width.
+ g.rotate(Math.atan2(-tip.dx,tip.dz));
+ g.fillStyle=ink;g.globalAlpha=.58;
+ g.beginPath();g.arc(0,0,.29+p*.68+.3*surge,0,2*Math.PI);g.fill();
+ if(particles){
+  const count=Math.min(10,particles);
+  g.globalAlpha=.48+.48*p;g.beginPath();
+  for(let i=0;i<count;i++){
+   const u=1-((i*.618034+flow)%1);
+   const a=i*2.4+spin+u*(level.winding?11:4);
+   const dx=Math.sin(a)*(.25+u*(phase===2?1.7:1.25+p))*(1-.55*tight);
+   const y=(.18+u*(phase===2?3.4:level.reach)*(1-.43*tight))*flat;
+   const r=(.084+.064*p)*(1.26-u*.6);
+   g.moveTo(dx+r,y);g.arc(dx,y,r,0,2*Math.PI)
+  }
+  g.fill()
+ }
+ if(level.winding||level.spark||level.current){
+  let color=null,arm=0;
+  g.globalAlpha=max?1:.94;
+  strands(level,s.pulse,0,tight,(start,dx,along,_depth,_width,hue)=>{
+   // MAX travels 51 units in 3D. The overhead cue ends at 30.
+   const y=Math.max(0,along)*flat*(max?30/51:1);
+   if(level.spark)hue=0xffcc64;
+   if(color!==hue){
+    if(color!==null)g.stroke();
+    if(level.winding){
+     const fade=Math.min(1,Math.max(0,arm++?(p-.6)/.10:(p-.4)/.05));
+     g.globalAlpha=.74*fade*fade*(3-2*fade)
+    }
+    color=hue;g.strokeStyle='#'+hue.toString(16).padStart(6,'0');
+    g.lineWidth=max?.16:level.spark?.18:.126;g.beginPath()
+   }
+   if(start)g.moveTo(dx,y);else g.lineTo(dx,y)
+  },spin);
+  if(color!==null)g.stroke()
+ }
+ g.restore()
 }
 
 // The flat table samples at most fourteen grains, with no extra canvas or timer.
@@ -230,13 +286,18 @@ export function flatStrike(g,chalk,rotation){
  if(flash){
   const r=.68+1.28*p;
   const f=g.createRadialGradient(tip.x,tip.z,0,tip.x,tip.z,r);
-  f.addColorStop(0,max?'#e2ffff':'#fff7dd');f.addColorStop(1,'#fffbe700');
-  g.globalAlpha=flash;g.fillStyle=f;
+  // Bake the flash into the stops. A translucent gradient combined
+  // with a second canvas alpha can stall the first accelerated shot.
+  f.addColorStop(0,(max?'rgba(226,255,255,':'rgba(255,247,221,')+flash+')');
+  f.addColorStop(1,'#fffbe700');
+  g.globalAlpha=1;g.fillStyle=f;
   g.beginPath();g.arc(tip.x,tip.z,r,0,2*Math.PI);g.fill()
  }
  g.globalAlpha=opacity;
  const sn=Math.sin(rotation),cs=Math.cos(rotation);
- grains(cloud,Math.ceil(n/14),(i,x,y,z,size)=>{
+ // Keep existing grains when the player adds power. Changing the stride
+ // at 15, 29 and 43 grains used to drop nearly half the visible cloud.
+ grains(cloud,Math.min(n,Math.ceil(4+10*p)),(i,x,y,z,size)=>{
   const height=(y-tip.h)*.26;
   g.fillStyle=i%3===0?'#88b6e9':max?'#d7ffff':'#cce4ff';
   g.beginPath();g.arc(x-sn*height,z-cs*height,.06+.09*size,0,2*Math.PI);g.fill()

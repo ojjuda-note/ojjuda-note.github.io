@@ -20,6 +20,57 @@ const shotAt=i=>{
  const [a,p,y]=examples[i],base=missionRack(i);
  return {base,lottery:.18,...shoot(base,a,p/100,0,y)}
 };
+test('frame diagnostics count active drag updates once and discard skipped draws',()=>{
+ const canvas={},power={},points=new Map([[4,{}]]),drag={pointerId:5},disc={id:'disc',hasPointerCapture:id=>id===6};
+ let time=0;
+ const run=Function('points','drag','canvas','power','now',
+  "const panel={},document={},addEventListener=()=>{};"+
+  club.slice(club.indexOf('const samples=[],timings=[];'),club.indexOf('function displayStats('))+
+  ';return {trackInput,finishInputFrame,timings,percentile}')(points,drag,canvas,power,()=>time);
+ const move=(target,id,buttons=1,isTrusted=true)=>run.trackInput({type:'pointermove',target,pointerId:id,buttons,isTrusted});
+ move(canvas,3);move(power,4);move(disc,6,0);move(disc,3);move(canvas,4,1,false);
+ run.finishInputFrame(true);assert.deepEqual(run.timings,[]);
+ move(canvas,4);time=10;move(canvas,4);time=15;run.finishInputFrame(true);
+ move(power,5);time=21;run.finishInputFrame(true);
+ move(disc,6);time=24;run.finishInputFrame(true);
+ move(power,5);time=60;run.finishInputFrame(false);time=90;run.finishInputFrame(true);
+ assert.deepEqual(run.timings,[15,6,3]);
+ for(let i=1;i<=100;i++){move(canvas,4);time+=i;run.finishInputFrame(true)}
+ assert.equal(run.timings.length,100);assert.equal(run.percentile(run.timings),95)
+});
+test('pocket feedback follows the drop once without camera, replay or score side effects',()=>{
+ const host={},document={},calls=[];
+ const pulse=Function('host','document','feedback','haptics',
+  club.slice(club.indexOf('function pocketFeedback('),club.indexOf('function sceneSound('))+';return pocketFeedback');
+ const play=pulse(host,document,p=>calls.push(p),true);
+ const shot={...shotAt(0),byPlayer:true},data=timeline(shot),pot=data.pots[0];
+ const drop=pot.t+pot.duration*.68;
+ const before=JSON.stringify([shot.base,shot.events,shot.frames]);
+ play(shot,data.pots,drop-.01);assert.deepEqual(calls,[]);
+ for(const t of [drop,drop+.1,drop+3,drop+6,drop])play(shot,data.pots,t);
+ assert.deepEqual(calls,[.18]);
+ assert.equal(JSON.stringify([shot.base,shot.events,shot.frames]),before);
+ const pair=[{...pot,t:pot.t+3},{...pot,t:pot.t+15}];
+ play(shot,pair,drop+3);play(shot,pair,drop+15);assert.deepEqual(calls,[.18,.18]);
+ const fresh=()=>({base:{},byPlayer:true});
+ for(const flags of [{replay:true},{byPlayer:false},{demo:true},{practice:true},{paused:0},{dismissed:true},{base:{online:true}}]){
+  play({...fresh(),...flags},data.pots,drop)
+ }
+ for(const flag of ['online','watching']){
+  host[flag]=true;play(fresh(),data.pots,drop);host[flag]=false
+ }
+ document.hidden=true;play(fresh(),data.pots,drop);document.hidden=false;
+ pulse(host,document,p=>calls.push(p),false)(fresh(),data.pots,drop);
+ play(fresh(),data.pots,drop+6);
+ for(const trick of ['void','ufo'])play(fresh(),[{...pot,trick,length:100}],pot.t+17);
+ assert.deepEqual(calls,[.18,.18]);
+ for(const kind of ['curl','winner']){
+  const scene={...fresh(),scene:{kind}};
+  play(scene,data.pots,drop+1);play(scene,data.pots,drop+2)
+ }
+ assert.deepEqual(calls,[.18,.18,.18,.18]);
+ assert.doesNotMatch(club.slice(club.indexOf('function sceneSound('),club.indexOf("const fx=$('flair')")),/feedback\(/)
+});
 test('the last ball finishes sinking before the result and rewind reproduces debris',()=>{
  const shot=shotAt(0),data=timeline(shot),p=data.pots[0];
  assert(data.end>shot.frames.length&&p.burst&&Math.abs(p.turn)<.01);
@@ -54,7 +105,7 @@ test('embedded 8-ball resolves the painted number and the matching pocket on the
  assert(s.balls[e.b].drop>0)
 });
 test('rare gags, blackout on reduced motion, final frames and scoring independent of effects',()=>{
- for(const [stage,lottery,expected] of [[0,.04,'chick'],[0,.13,'ripple'],[4,.06,'ufo'],[4,.3,'crowd'],[4,.8,''],[-1,.1,'void']]){
+ for(const [stage,lottery,expected] of [[0,.03,'chick'],[0,.13,'ripple'],[4,.02,'ufo'],[4,.3,'crowd'],[4,.8,''],[-1,.01,'void']]){
   const shot=stage<0?{base:missionRack(0),...shoot(missionRack(0),5*Math.PI/180,.9)}:shotAt(stage);
   const before=JSON.stringify([shot.next,shot.events]);
   const d=timeline({...shot,lottery}),p=d.pots[0];
@@ -70,6 +121,36 @@ test('rare gags, blackout on reduced motion, final frames and scoring independen
   assert(d.end>=p.t+p.length);
   assert.equal(JSON.stringify([shot.next,shot.events]),before)
  }
+});
+test('rare pocket scenes share a four-percent slot and reuse the decision on replay',()=>{
+ for(const [stage,name] of [[0,'chick'],[4,'ufo'],[-1,'void']]){
+  const base=missionRack(0),raw=stage<0?{base,...shoot(base,5*Math.PI/180,.9)}:shotAt(stage);
+  const before=JSON.stringify([raw.events,raw.next]);
+  let hits=0;
+  for(let i=0;i<100;i++){
+   const shot={...raw,frames:raw.frames.slice(),lottery:i/100},data=timeline(shot);
+   const rare=['chick','ufo','void'].includes(data.accent);
+   assert.equal(rare,i<4);
+   if(rare){hits++;assert.equal(data.accent,name)}
+   assert.equal(timeline({...shot,replay:true,lottery:1}).accent,data.accent);
+   assert.equal(data.pots.filter(p=>p.trick).length,rare?1:0)
+  }
+  assert.equal(hits,4);
+  assert.equal(JSON.stringify([raw.events,raw.next]),before)
+ }
+});
+test('five full intervening shots before another live draw, with replays excluded',()=>{
+ const arrange=Function('timeline','missionCleared',
+  "const $=()=>({}),arcade=true,followed=false,reducedFX=null,table={flat:true},mission=true,missionIndex=0,Math={random:()=>.01,max:globalThis.Math.max};let quiet=0;"+
+  club.slice(club.indexOf('function arrange('),club.indexOf('function hit('))+';return arrange')(timeline,missionCleared);
+ const accents=[];
+ for(let i=0;i<7;i++){
+  const shot=arrange(shotAt(0));
+  accents.push(timeline(shot).accent);
+  assert.equal(timeline({...shot,replay:true}).accent,accents[i]);
+  assert.equal(shot.scored,true)
+ }
+ assert.deepEqual(accents,['chick','','','','','','chick'])
 });
 for(const kind of ['carom3','carom4'])test(kind+' legal score gates all four variations, no decoration on a miss or foul',()=>{
  const html=read('world.html');
@@ -328,7 +409,7 @@ test('a real two-rail eight-ball pot lights the painted five in order, including
  assert.equal(d.path.kind,'bank');assert.equal(d.reel.n,5);
  const slot=st.balls.findIndex(b=>b.id===5);
  assert.notEqual(slot,5);
- assert.deepEqual(d.path.turns.map(m=>m.t),raw.events.filter(e=>e.b===slot&&e.t==='cush').map(e=>e.s/10));
+ assert.deepEqual(d.path.turns.map(m=>m.t),raw.events.filter(e=>e.b===slot&&e.t==='cush').map(e=>e.railTurn?.t??e.s/10));
  assert.equal(d.path.turns.length,2);
  assert(d.path.turns[0].distance<d.path.turns[1].distance);
  for(const p of d.path.dots){

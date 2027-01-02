@@ -299,7 +299,9 @@ export function playAward(view,a,project,slow=true,light=false){
  canvas.setAttribute('aria-hidden','true');
  canvas.style.cssText='position:fixed;top:0;left:0;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;margin:0;padding:0;border:none;background:transparent;overflow:hidden';
  canvas.dataset.billiard='reward';canvas.dataset.action=a.kind;
- const g=canvas.getContext('2d');if(!g)return noop;
+ // Keep this short-lived illustration off the table's GPU queue.
+ // Chromium can stall the next shot while preparing the first 2D paths.
+ const g=canvas.getContext('2d',{willReadFrequently:true});if(!g)return noop;
  g.scale(scale,scale);
  if(a.final&&canvas.showPopover)canvas.popover='manual';
  doc.body.append(canvas);

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {impactBank,impactPCM} from '../games/billiards/impact.mjs';
+import {impactBank,impactPCM,pullVoice} from '../games/billiards/impact.mjs';
 
 for(const rate of [22050,44100,48000,96000])test('distinct bounded contact transients at '+rate,()=>{
  const signatures=new Set();
@@ -355,4 +355,49 @@ test('wind bell never stacks, drops muted tails and handles a missing stereo nod
  ctx.state='suspended';ring(.3);ctx.state='running';ring(NaN);assert.equal(sources.length,2);
  delete ctx.createStereoPanner;ring(1);assert.equal(sources[2].dest.dest,out);
  bell.stop();assert(nodes.every(n=>n.done))
+});
+
+test('studio cue attacks stay distinct across power bands without changing timing or fallback',()=>{
+ for(let i=0;i<15;i++){
+  let previous=0;
+  for(const p of [.025,.16,.31,.32,.48,.73,.74,.85,1]){
+   const fallback=contactMix('cue',155*p,i);
+   const studio=contactMix('cue',155*p,i,0,true);
+   assert.equal(fallback.level,.62*(155*p/155)**.5);
+   assert.deepEqual(studio,{...fallback,level:fallback.level*1.35});
+   assert(studio.level>previous&&studio.level<.84);
+   previous=studio.level
+  }
+ }
+ for(const kind of ['hit','rail','land','jump','reject']){
+  assert.deepEqual(contactMix(kind,100,0,2,true),contactMix(kind,100,0,2,false))
+ }
+});
+
+for(const [power,range] of [[.99,6],[1,7]])test('release from band '+range+' in the same audio quantum preserves the final pull attack until the fade',()=>{
+ const levels=[];
+ const node=()=>({connect(next){return next},disconnect(){}});
+ const param=()=>({setTargetAtTime(){},cancelScheduledValues(){}});
+ const ctx={currentTime:2,state:'running',
+  createBufferSource:()=>({...node(),playbackRate:param(),start(){},stop(){}}),
+  createBiquadFilter:()=>({...node(),frequency:param(),Q:{}}),
+  createGain(){
+   const queue=[];levels.push(queue);
+   return {...node(),disconnect(){queue.detached=true},gain:{
+    setTargetAtTime(v,t){queue.push([v,t])},
+    cancelScheduledValues(t){while(queue.length&&queue.at(-1)[1]>=t)queue.pop()}
+   }}
+  }
+ };
+ const voice=pullVoice();
+ voice.update(ctx,{},()=>({}),power,false,range);
+ ctx.currentTime=2.2;
+ voice.update(ctx,{},()=>({}),.1,false,1);
+ voice.finish();
+ const [attack,fade]=levels.at(-1);
+ assert(attack[0]>0&&attack[0]<.01);
+ assert.equal(attack[1],ctx.currentTime);
+ assert.deepEqual(fade,[0,ctx.currentTime+.077]);
+ if(range===7)assert(levels[0].detached);
+ else assert.equal(levels[0].at(-1)[1],ctx.currentTime)
 });

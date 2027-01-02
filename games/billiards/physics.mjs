@@ -85,7 +85,22 @@ export function prepareShot(s,angle,power,side,top,lift){
   return trajectory(s,angle,power,side,top,true,lift,false,true);
 }
 function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=false,drag=clothDeceleration){
-  const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
+  // The solver reads only these fields. Keep one layout even when the
+  // incoming rack omits out or a replay carries drawing metadata.
+  const balls=s.balls.map(b=>({n:b.n,x:b.x,z:b.z,out:!!b.out,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
+  // First flat rail of a stationary object struck directly by the cue.
+  // Approximate residual skid using elapsed time and incoming speed in
+  // table units/s. Fade to the rolling model as sliding wears off.
+  // Alciatore TP B.27 (2023): tan(out)/tan(in) ~ 1/1.2 for a sliding
+  // bank. Limit the tangential impulse for grazing contacts.
+  let sliding=-1,contactTime=0;
+  function bankFactor(time,normal,tangent){
+    sliding=-1;
+    const slip=Math.hypot(normal,tangent)-270*(time-contactTime);
+    const u=Math.min(1,Math.max(0,(slip-10)/36));
+    const loss=tangent?Math.min(1-.82/(1.2*.977),.32*normal/Math.abs(tangent)):0;
+    return 1-loss*u*u*(3-2*u)
+  }
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
   const flight=lift?launch(speed,Math.min(75,Math.max(0,lift)),side,top):null;
@@ -102,18 +117,229 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
   const rails=[['x',25,'vx','vz'],['z',50,'vz','vx']];
   const dt=1/360;
   const changed=new Uint8Array(balls.length);
+  // Only a flat local opening rack needs the short sequence of impulses
+  // between saved frames. Preserve the original events and wire format.
+  const opening=capture&&!preview&&!s.online&&!flight&&!s.shots&&!s.missionPocket&&
+    (s.rule===8&&balls.length===16||s.rule===9&&balls.length===10);
+  const clusters=opening?new Map():null;
+  function rememberBreak(event,contact,i,j){
+    Object.defineProperty(event,'contact',{value:contact});
+    const time=event.t*60,at=Math.abs(time-Math.round(time))<1e-9?Math.round(time):time;
+    const group=clusters.get(at)??[];
+    group.push({i,j,contact});
+    clusters.set(at,group)
+  }
+  // The same ball can transfer momentum to several others in one tick.
+  // Use one pose for that instant, keeping all unstruck balls still.
+  // These sparse samples only affect drawing. Neither the solver nor
+  // the recording sent to another client reads them.
+  function settleBreak(){
+    const first=frames.firstHit,paths=first.paths=balls.map(()=>[]);
+    const samples=[],times=new Set(clusters.keys()),last=Math.max(...times);
+    const contactsByBall=paths.map(()=>[]);
+    for(const [t,group] of clusters){
+      for(const {i,j,contact:c} of group){
+        contactsByBall[i].push({t,x:c.ax,z:c.az});
+        contactsByBall[j].push({t,x:c.bx,z:c.bz})
+      }
+    }
+    for(let at=Math.ceil(first.t);at<=last;at++)times.add(at);
+    for(const at of [...times].sort((a,b)=>a-b)){
+      const group=clusters.get(at)??[],index=Math.floor(at);
+      const f=frames[index],g=frames[index+1]||f;
+      if(!f)break;
+      const sample=k=>f[k]+(g[k]-f[k])*(at-index);
+      const pose=paths.map((path,j)=>{
+        if(!path.length)return {t:at,x:s.balls[j].x,z:s.balls[j].z,fixed:j!==0};
+        const prev=path.at(-1);
+        const next=contactsByBall[j].find(p=>p.t>=at&&p.t<=index+1);
+        const high=next?.t??index+1;
+        if(Number.isInteger(at))return {t:at,x:sample(j*3),z:sample(j*3+1)};
+        const u=(at-prev.t)/(high-prev.t);
+        return {t:at,x:prev.x+((next?.x??g[j*3])-prev.x)*u,
+          z:prev.z+((next?.z??g[j*3+1])-prev.z)*u}
+      });
+      const contacts=new Set();
+      for(const {i,j,contact:c} of group){
+        contacts.add(i*balls.length+j);
+        if(!pose[i].fixed){pose[i].x=c.ax;pose[i].z=c.az}
+        if(!pose[j].fixed){pose[j].x=c.bx;pose[j].z=c.bz}
+      }
+      // Resolve coincident contacts together, without letting a moving
+      // centre pass through a neighbouring ball between saved frames.
+      for(let pass=0;pass<24;pass++){
+        let error=0;
+        for(let i=0;i<pose.length;i++)for(let j=i+1;j<pose.length;j++){
+          const a=pose[i],b=pose[j];
+          if(a.fixed&&b.fixed)continue;
+          const x=b.x-a.x,z=b.z-a.z,d2=x*x+z*z;
+          if(!d2||d2>=D*D&&!contacts.has(i*balls.length+j))continue;
+          // Taper the last corrections so conflicting contacts in a
+          // tight rack share the residual instead of favouring one pair.
+          const weight=pass<16?1:1/(pass-14);
+          const d=Math.sqrt(d2),scale=weight*(d-D)/d*(a.fixed||b.fixed?1:.5);
+          error=Math.max(error,Math.abs(d-D));
+          if(!a.fixed){a.x+=x*scale;a.z+=z*scale}
+          if(!b.fixed){b.x-=x*scale;b.z-=z*scale}
+        }
+        if(error<1e-6)break
+      }
+      samples.push({pose,contacts,group});
+      for(const {i,j} of group){
+        if(!paths[i].length)paths[i].push(pose[i]);
+        if(!paths[j].length)paths[j].push(pose[j])
+      }
+      for(let i=0;i<paths.length;i++){
+        const path=paths[i];
+        if(path.length&&path.at(-1).t!==at)path.push(pose[i])
+      }
+    }
+    // A solver tick may settle several overlapping balls together.
+    // Resolve short display intervals in both directions. Keep every
+    // first touch anchored, and leave the recorded frames untouched.
+    function bound(a,b){
+      const dx=b.x-a.x,dz=b.z-a.z;
+      const limit=Math.abs(b.t-a.t)*first.speed/60;
+      if(dx*dx+dz*dz<=limit*limit+1e-15)return false;
+      const u=limit/Math.hypot(dx,dz);
+      b.x=a.x+dx*u;b.z=a.z+dz*u;
+      return true
+    }
+    // Unstruck neighbours can be nudged by the solver's overlap
+    // correction. They stay at rest during the recorded contact chain.
+    for(let j=1;j<paths.length;j++){
+      if(paths[j].length)continue;
+      const {x,z}=s.balls[j],k=j*3;
+      if(samples.some(({pose})=>{
+        const f=frames[Math.ceil(pose[j].t)];
+        return f&&(f[k]!==x||f[k+1]!==z)
+      }))paths[j]=samples.map(({pose})=>pose[j])
+    }
+    let touched=false;
+    for(const path of paths){
+      for(let m=path.length-1;m>1;m--)if(bound(path[m],path[m-1]))touched=true;
+      for(let m=1;m<path.length;m++)if(bound(path[m-1],path[m]))touched=true
+    }
+    if(touched){
+      // Enforce simultaneous contacts and keep other neighbours apart.
+      const edges=[];
+      for(const {pose,contacts} of samples){
+        for(let i=0;i<pose.length;i++)for(let j=i+1;j<pose.length;j++){
+          const a=pose[i],b=pose[j];
+          if(a.fixed&&b.fixed)continue;
+          const dx=b.x-a.x,dz=b.z-a.z,hit=contacts.has(i*balls.length+j);
+          if(hit||dx*dx+dz*dz<(D+.4)**2)edges.push({a,b,hit})
+        }
+      }
+      for(let pass=0;pass<64;pass++){
+        let error=0;
+        for(const {a,b,hit} of edges){
+          const x=b.x-a.x,z=b.z-a.z,d2=x*x+z*z;
+          if(!d2||(!hit&&d2>=D*D))continue;
+          const d=Math.sqrt(d2);
+          if(Math.abs(d-D)<=.002)continue;
+          const scale=(d-D)/d*(a.fixed||b.fixed?1:.5);
+          error=Math.max(error,Math.abs(d-D));
+          if(!a.fixed){a.x+=x*scale;a.z+=z*scale}
+          if(!b.fixed){b.x-=x*scale;b.z-=z*scale}
+        }
+        if(!error)break;
+        for(const path of paths){
+          for(let m=1;m<path.length;m++){
+            const a=path[m-1],b=path[m],x=b.x,z=b.z;
+            if(bound(a,b)&&m>1){
+              const dx=(x-b.x)*.5,dz=(z-b.z)*.5;
+              a.x+=dx;a.z+=dz;b.x+=dx;b.z+=dz
+            }
+          }
+        }
+      }
+    }
+    for(const [j,path] of paths.entries()){
+      for(let m=1;m<path.length;m++)bound(path[m-1],path[m]);
+      if(!path.length)continue;
+      const a=path.at(-1),t=Math.floor(a.t)+1,f=frames[t];
+      if(!f)continue;
+      const b={t,x:f[j*3],z:f[j*3+1]};
+      if(bound(a,b))path.push(b)
+    }
+    // Keep the flashes and stereo positions on the adjusted centres.
+    for(const {pose,group} of samples)for(const {i,j,contact} of group){
+      contact.ax=pose[i].x;contact.az=pose[i].z;
+      contact.bx=pose[j].x;contact.bz=pose[j].z
+    }
+  }
+  // Only the local replay needs to distinguish a rounded pocket jaw
+  // from a flat rail. Keep the wire event and the shot result unchanged.
+  function rail(index,b,t,impact,axis,sign,jaw){
+    const event={type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')};
+    changed[index]=1;events.push(event);
+    if(!capture||preview)return;
+    const centre={x:b.x,z:b.z};
+    Object.defineProperty(event,'jaw',{value:jaw?centre:null});
+    // A straight chord across a rebound can stop well short of the rail.
+    // Share the solver turn with the renderer, spin, pan and cloth sound.
+    // Direct banks already have their own fractional contact sample.
+    const at=t*60,bank=frames.bank;
+    if(!jaw){
+      if(s.online||drag!==clothDeceleration||bank?.slot===index&&bank.t===at)return;
+      Object.defineProperty(event,'railCentre',{value:centre});
+      if(Math.abs(at-Math.round(at))<1e-9)return
+    }
+    const start=frames.at(-1);
+    if(!start.turns)Object.defineProperty(start,'turns',{value:[]});
+    const turn={slot:index,t:at,...centre};
+    if(!jaw)turn.incoming=len(impact,axis==='x'?b.vz:b.vx);
+    start.turns.push(turn)
+  }
+  // The first object can reach a flat cushion in the same tick as
+  // the cue strike. Finish the unused fraction along the rebound.
+  // Leave jaws, pocket mouths and archived tapes on their original path.
+  function slidingBank(index,b,t,span,axis,limit,u,w){
+    const sign=Math.sign(b[axis]),wall=limit-R,impact=b[u]*sign;
+    const over=Math.abs(b[axis])-wall;
+    if(!(impact>0&&over>0))return false;
+    const past=over/impact;
+    if(past>span+1e-9)return false;
+    const other=axis==='x'?'z':'x',cross=b[other]-b[w]*past;
+    if(axis==='x'?Math.abs(cross)<2.6||Math.abs(cross)>47.4:Math.abs(cross)>22.3)return false;
+    const at=Math.max(contactTime,t-past);
+    // Preserve ordering if another ball has already emitted a later
+    // event in this tick. Keep the original step in that case.
+    if(at<events.at(-1)?.t)return false;
+    const factor=bankFactor(at,impact,b[w]);
+    b[axis]=sign*wall;b[other]=cross;
+    if(capture)Object.defineProperty(frames,'bank',{value:{
+      slot:index,t:at*60,x:b.x,z:b.z,
+      incoming:len(impact,b[w]),outgoing:len(impact*.82,b[w]*factor*.977)
+    }});
+    b[u]*=-.82;b[w]*=factor*.977;
+    rail(index,b,at,impact,axis,sign,false);
+    b[axis]+=b[u]*past;b[other]+=b[w]*past;
+    return true
+  }
   record();
-  let touched=false;
+  // A 60 Hz chord hides a mid-air strike or a short final bounce.
+  // Retain only the five intermediate heights for local airborne frames.
+  // Keep these drawing samples out of saves, previews and archived shots.
+  const traceAir=flight&&capture&&!preview&&!s.online&&drag===clothDeceleration;
+  let touched=false,airborneInFrame=false,airPath;
   for(let step=1;step<=360*24;step++){
     if(sliced&&step%96===0)yield;
     changed.fill(0);
     let moving=false;
     const t=step*dt;
+    if(flight&&(flight.h||flight.up))airborneInFrame=true;
     for(let index=0;index<balls.length;index++){
       const b=balls[index];
       if(b.out)continue;
       if(index===0&&flight&&(free||flight.h||flight.up)){
         const land=advance(flight,dt,drag);
+        if(traceAir&&land){
+          airPath??=new Float64Array(5);
+          // A soft cloth contact can be below the sound threshold.
+          (airPath.land??=[]).push((step-1)%6+1-land.rest/dt)
+        }
         if(land&&land.speed>7)events.push({type:'land',n:0,t:Math.max(events.at(-1)?.t??0,t-land.rest),v:land.speed});
         if(free){
           b.vx=sin*flight.forward+cos*flight.right;
@@ -132,7 +358,12 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         }
         continue
       }
-      if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
+      // Mirror into one quadrant. Neither a cushion nor any pocket
+      // reaches into this central area. Outside it only the nearest
+      // corner and side pocket of the symmetric table can win.
+      const ax=Math.abs(b.x),az=Math.abs(b.z);
+      if(ax<25-2.6&&az<=50-R)continue;
+      if((25-ax)**2+(50-az)**2<2.6**2||(25.6-ax)**2+az*az<2.27**2||ax>27||az>52){
         b.out=true;events.push({type:'pot',n:b.n,t,v});continue;
       }
       for(const [axis,limit,u,w] of rails){
@@ -150,17 +381,27 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           b[axis]+=nx*(R-distance);b[other]+=ny*(R-distance);
           const impact=-(nx*b[u]+ny*b[w]);
           if(impact>0){
+            if(index===sliding)sliding=-1;
             b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
-            changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
+            rail(index,b,t,impact,axis,sign,true);
           }
           continue;
         }
+        if(index===sliding&&s.bankV===2&&slidingBank(index,b,t,dt,axis,limit,u,w))continue;
         b[axis]=sign*(limit-R);
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);
+        if(index===sliding){
+          const factor=bankFactor(t,impact,b[w]);
+          if(capture)Object.defineProperty(frames,'bank',{value:{
+            slot:index,t:t*60,x:b.x,z:b.z,
+            incoming:len(impact,b[w]),outgoing:len(impact*.82,b[w]*factor*.977)
+          }});
+          b[w]*=factor
+        }
+        rail(index,b,t,impact,axis,sign,false);
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
-        changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
       }
     }
     if(changed[0])free=false;
@@ -168,7 +409,13 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
       const a=balls[i];if(a.out)continue;
       for(let j=i+1;j<balls.length;j++){
         const b=balls[j];if(b.out)continue;
-        const x=b.x-a.x,z=b.z-a.z,l2=x*x+z*z;
+        // A glancing hit can already be past the contact circle. Keep
+        // the full relative travel of this tick on both axes.
+        const x=b.x-a.x,ux=a.vx-b.vx;
+        if(Math.abs(x)>D+Math.abs(ux)*dt)continue;
+        const z=b.z-a.z,uz=a.vz-b.vz;
+        if(Math.abs(z)>D+Math.abs(uz)*dt)continue;
+        const l2=x*x+z*z;
         if(i===0&&flight?.h>0){
           // Use the sphere normal including height, not a flat overlap test.
           const h=flight.h,dist=Math.sqrt(l2+h*h);
@@ -182,6 +429,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           const impulse=v*.982;
           a.vx-=impulse*nx;a.vz-=impulse*nz;flight.up+=impulse*ny;
           b.vx+=impulse*nx;b.vz+=impulse*nz;
+          if(j===sliding)sliding=-1;
           free=false;touched=true;changed[i]=changed[j]=1;
           events.push({type:'hit',from:0,n:b.n,t,v});
           continue
@@ -189,9 +437,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         if(l2>=D*D&&!a.vx&&!a.vz&&!b.vx&&!b.vz)continue;
         // Rewind free travel to the first contact within this step. A fast
         // glancing hit can enter and leave the contact circle between samples.
-        const ux=a.vx-b.vx,uz=a.vz-b.vz;
         let back=0,nx,nz;
-        if(l2>=D*D&&(Math.abs(x)>D+Math.abs(ux)*dt||Math.abs(z)>D+Math.abs(uz)*dt))continue;
         if(!changed[i]&&!changed[j]){
           const speed2=ux*ux+uz*uz,along=x*ux+z*uz;
           if(l2>=D*D&&(along>=0||l2+2*along*dt>=D*D))continue;
@@ -213,8 +459,30 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         const v=ux*nx+uz*nz;
         if(v<=0)continue;
         const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
+        if(sliding===i||sliding===j)sliding=-1;
+        if(!i&&!touched&&(s.bankV===1||s.bankV===2)&&s.shots>0&&!s.online&&!s.missionPocket&&
+            !preview&&drag===clothDeceleration&&!b.vx&&!b.vz){
+          sliding=j;contactTime=t-back
+        }
         // Only the lost normal component can be recovered by follow/draw.
         // Reapplying the tangential velocity made thin cuts faster than the shot.
+        // Keep the exact first direct contact for local playback. The
+        // object has not moved yet, even on a tightly packed break.
+        // A raised cue can settle before the first hit. Only split a
+        // fully grounded interval so no landing is interpolated away.
+        if(capture&&!preview&&!s.online&&!events.length&&!i&&back>0&&
+            (!flight||(s.shots>0&&!s.missionPocket&&drag===clothDeceleration&&!airborneInFrame))){
+          Object.defineProperty(frames,'firstHit',{value:{
+            t:(t-back)*60,slot:j,ax:a.x-a.vx*back,az:a.z-a.vz*back,
+            bx:b.x,bz:b.z,speed:len(a.vx,a.vz)
+          }})
+        }
+        const captureHit=opening&&frames.firstHit&&
+          (!events.length||t-back-events[0].t<=.042);
+        const measured=captureHit?{
+          ax:a.x-a.vx*back,az:a.z-a.vz*back,bx:b.x-b.vx*back,bz:b.z-b.vz*back,
+          cut:(uz*nx-ux*nz)/(len(ux,uz)||1)
+        }:null;
         const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
         if(i===0){touched=true;free=false}
@@ -222,15 +490,38 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         a.x+=(tx-impulse*nx)*back;a.z+=(tz-impulse*nz)*back;
         b.x+=impulse*nx*back;b.z+=impulse*nz*back;
         events.push({type:'hit',from:a.n,n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
+        if(measured)rememberBreak(events.at(-1),measured,i,j);
+        if(j===sliding&&s.bankV===2&&back>0){
+          for(const [axis,limit,u,w] of rails){
+            if(slidingBank(j,b,t,back,axis,limit,u,w))break
+          }
+        }
       }
     }
     if(preview&&(changed[0]||cue.out||!moving))break;
     side*=.999;top*=.9978;
-    if(!(step%6))record();
+    if(traceAir&&airborneInFrame&&!frames.at(-1)[2]){
+      const tick=step%6;
+      if(tick){
+        if(flight.h)(airPath??=new Float64Array(5))[tick-1]=flight.h;
+        if(airPath)airPath.used=tick
+      }else if(airPath){
+        Object.defineProperty(frames.at(-1),'airPath',{value:airPath});
+        airPath=null
+      }
+    }
+    if(!(step%6)){record();airborneInFrame=false}
     if(!moving)break;
+  }
+  // A foul can end a shot before six ticks have elapsed. Hold the
+  // exit height only after the last simulated tick of that interval.
+  if(airPath){
+    airPath.fill(flight.h,airPath.used);
+    Object.defineProperty(frames.at(-1),'airPath',{value:airPath})
   }
   record();
   if(preview)return {frames,events};
+  if(clusters?.size)settleBreak();
   return {frames,events,...resolve(s,balls.map(({n,x,z,out})=>({n,x,z,out:!!out})),events)};
 }
 export function ray(s,a,radius=R){

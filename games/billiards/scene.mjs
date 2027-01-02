@@ -1,22 +1,22 @@
 import {clarity,focusArt} from './event-fade.mjs?v=1';
 import {closingView} from './finale.mjs?v=1';
-import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
+import {cueFX,chargeMotion,flatStrike,flatCharge} from './cue-fx.mjs?v=14';
+import {tipPose,leather} from './energy.mjs?v=5';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=6';
 import {presentation} from './presentation.mjs?v=2';
 import {flatRack,flatCeremony} from './ceremony.mjs?v=2';
-import {cssTint} from './energy.mjs?v=2';
-import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
+import {cushionMesh,flatCushion} from './cushion.mjs?v=3';
 import {trackingLens} from './lens.mjs?v=1';
-import {paintImpulse} from './impulse.mjs?v=1';
+import {paintImpulse} from './impulse.mjs?v=2';
 import {polish,flatMarkers} from './lacquer.mjs?v=5';
 import {hallKey,halls,hallPlate} from './halls.mjs?v=1';
 import {finishFor,deckArt,floorPlan} from './interior.mjs?v=2';
 import {panels} from './millwork.mjs?v=1';
 import {skyPass} from './room-pass.mjs?v=2';
 import {backdrop,atmosphere} from './panorama.mjs?v=3';
-import {tapeRoll,previewPaint} from './tape-roll.mjs?v=3';
-import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
+import {tapeRoll,previewPaint} from './tape-roll.mjs?v=15';
+import {motionBudget,motionShadows,softwareRasterizer} from './render-budget.mjs?v=5';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,guideSegments} from './physics.mjs?v=3d31';
@@ -28,6 +28,15 @@ function previewGuide(s,a,contact,p){
  const value=guideSegments(s,a,contact,p);
  guideCache={state:s,key,value,preview:s.preview};
  return value
+}
+export function leatherMesh(){
+ const profile=[];
+ for(let i=0;i<=10;i++){
+  const a=i*Math.PI/20;
+  profile.push(new T.Vector2(leather*Math.sin(a),leather*(1-Math.cos(a))))
+ }
+ profile.push(new T.Vector2(leather,shaftParts[0][1]));
+ return new T.LatheGeometry(profile,24)
 }
 const tau=Math.PI*2,V=T.Vector3;
 // At fractional device pixel ratios innerHeight can round to 540 even
@@ -172,21 +181,24 @@ export function paintContacts(marks,stroke,low=false){
   }else{
    // Light contacts stay pin-sized. Head-on impacts send out two arcs.
    // On a cut the streaks follow the incoming tangent.
+   // A packed rack hides the first light inside the two touching balls.
+   // Start just above their crowns and settle as the front row separates.
+   const lift=marks[j].rackPriority===Number.MAX_VALUE?(1-q)**2:0;
    const radius=.19+.4*strength;
-   stroke(x,z,1.34,angle+Math.PI/2,radius*2,radius,0xfff9de,fade);
+   stroke(x,z,1.34+(2*R+.14-1.34)*lift,angle+Math.PI/2,radius*2,radius,0xfff9de,fade);
    if(energy<.13)continue;
    if(Math.abs(cut)>.52){
     const n=low?2:5;
     for(let k=0;k<n;k++){
      const a=angle+Math.sign(cut)*(Math.PI/2+(k-(n-1)/2)*.19);
      const d=.34+spread*(1.15+strength*(1+k%3));
-     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,1.39+q*.3,a,.38+strength*.63,.12,warm,fade)
+     stroke(x+Math.cos(a)*d,z+Math.sin(a)*d,1.39+q*.3+(2*R+.14-1.39)*lift,a,.38+strength*.63,.12,warm,fade)
     }
    }else{
     const n=low?5:9,r=.75+spread*(1.26+2.35*strength);
     for(const side of [0,Math.PI])for(let k=0;k<n;k++){
      const u=(k+.5)/n-.5,a=angle+side+1.7*u;
-     stroke(x+r*Math.cos(a),z+r*Math.sin(a),1.22,a+Math.PI/2,r*1.81/n,
+     stroke(x+r*Math.cos(a),z+r*Math.sin(a),1.22+(2*R+.24-1.22)*lift,a+Math.PI/2,r*1.81/n,
        .12+.11*strength,cool,fade*(1-2.8*u*u))
     }
    }
@@ -389,12 +401,21 @@ function pocketArt(canvas){
  }
 }
 
+// Perspective division mirrors points behind the eye. Preserve the
+// visible screen position in front, and use lateral bearing in back.
+export function cameraPan(lens,scratch,x,z){
+ const p=scratch.set(x,R,z).applyMatrix4(lens.matrixWorldInverse);
+ const side=p.z<0?p.applyMatrix4(lens.projectionMatrix).x:
+  p.x/Math.max(Math.hypot(p.x,p.z),1e-6);
+ return Number.isFinite(side)?T.MathUtils.clamp(side,-.9,.9):0
+}
+
 let software;
-export function build(canvas,carom){
+export function build(canvas,carom,allowRetry=false){
  software??=softwareRasterizer();
  const antialias=!software&&(globalThis.navigator?.deviceMemory??4)>=4&&(globalThis.navigator?.hardwareConcurrency??4)>=4;
  const gl=canvas.getContext("webgl2",{antialias,alpha:false})||canvas.getContext("webgl",{antialias,alpha:false});
- if(!gl)return overhead(canvas,carom);
+ if(!gl||gl.isContextLost())return allowRetry?null:overhead(canvas,carom);
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
  // Keep the inexpensive contact texture on every GPU. Use a second,
  // light-space pass for the moving cue and balls where memory permits.
@@ -527,10 +548,12 @@ export function build(canvas,carom){
   }
  }
  // Batch only fixed, opaque table trim. Keep the deforming cushions separate.
- if(software&&renderer.capabilities.isWebGL2){
+ if(renderer.capabilities.isWebGL2){
   const groups=new Map();
   for(const item of scene.children){
    if(!item.isMesh||item.material.transparent||item.receiveShadow)continue;
+   // Cull high-detail pocket rings individually in close-up camera views.
+   if(!software&&item.geometry!==unitBox&&item.geometry!==unitCylinder)continue;
    const id=item.geometry.id+'-'+item.material.id;
    if(!groups.has(id))groups.set(id,[]);
    groups.get(id).push(item)
@@ -735,7 +758,8 @@ export function build(canvas,carom){
   const m=[rubber,ivory,maple,brass,grip][i];
   const finish=m===maple||m===grip?m:m.clone();
   finish.transparent=true;
-  mesh(new T.CylinderGeometry(r2,r1,b-a,16),finish,0,(a+b)/2,0,stick)
+  if(i===0)mesh(leatherMesh(),finish,0,0,0,stick);
+  else mesh(new T.CylinderGeometry(r2,r1,b-a,16),finish,0,(a+b)/2,0,stick)
  }
  for(const part of stick.children)part.castShadow=castShadows;
  const woodParts=stick.children.slice(),fibre=lightCue(T,cloth,maple),shaftDir=new V();
@@ -744,6 +768,7 @@ export function build(canvas,carom){
  // Without multisampling, a subpixel cylinder can disappear between rows.
  // Shade the same centreline on a narrow strip, with a one-pixel feather.
  const smoothGuide=software&&renderer.capabilities.isWebGL2;
+ let preparePrograms=true;
  function strip(color,opacity,radius,halfWidth){
   const width=2*(radius+1);
   const material=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,opacity});
@@ -798,7 +823,8 @@ export function build(canvas,carom){
   const p=framing(focus,tilt,camera.aspect,fw,fh,32),e=cueEye(eyeBall,eyeAim);
   const mix=eyeMix;
   const description=mix>.5?'큐 뒤 샷 시점':'3D 당구대';
-  if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
+  // A resize or context restoration also fits a hidden 3D camera.
+  if(canvas.style.opacity!=='0'&&canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
   camera.fov=32+(landscape?55-32:58-32)*mix;
   camera.position.set(p.x+(e.x-p.x)*mix,p.y+(e.y-p.y)*mix,p.z+(e.z-p.z)*mix);
   look.set(e.tx*mix,e.ty*mix,e.tz*mix);
@@ -835,6 +861,7 @@ export function build(canvas,carom){
   dirty=true
  }
  const budgetForFrame=motionBudget();
+ const updateShadows=motionShadows(renderer.shadowMap,scene.children);
  let motionScale=1,stalls=0,recovery=0,constrained=false;
  // On persistent GPU stalls, reduce only moving frames. Aiming stays sharp.
  function movingScale(time,active){
@@ -893,7 +920,14 @@ export function build(canvas,carom){
    panX-=anchor.x;panY+=focusY-anchor.y;project()
   }
  }
- fit();addEventListener('resize',fit);
+ fit();
+ // A loss during setup can precede the first visible frame. Do not
+ // install callbacks on a table that the player cannot use.
+ if(gl.isContextLost()){
+  renderer.dispose();
+  return allowRetry?null:overhead(canvas,carom)
+ }
+ addEventListener('resize',fit);
  // Three.js restores its buffers; force an idle table to be redrawn too.
  canvas.addEventListener('webglcontextrestored',()=>{fit();dirty=true});
  return {
@@ -915,10 +949,7 @@ export function build(canvas,carom){
    const eye=lens.position;
    return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x-centerX,eye.y-R,eye.z-centerZ)
   },
-  audioPan(x,z){
-   const p=projected.set(x,R,z).project(lens);
-   return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
-  },
+  audioPan(x,z){return cameraPan(lens,projected,x,z)},
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
   zoom(f,x,y,dx,dy){
@@ -950,8 +981,7 @@ export function build(canvas,carom){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
    const scale=movingScale(t,(playing||!!s.closing||s.arrivalProgress!=null||!!s.stage||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
-    // On slow devices skip the shadow pass while moving. Restore when aiming.
-    renderer.shadowMap.enabled=castShadows&&scale>.85;
+    updateShadows(scale);
     motionScale=scale;resolution(innerWidth,innerHeight);dirty=true
    }
    if(zoomTween){
@@ -1082,7 +1112,7 @@ export function build(canvas,carom){
    stick.visible=guide||stroke!==null||!!follow;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
-    const tip=tipPoint(follow?.origin??s.balls[s.cue||0],follow?.angle??a,follow?.contact??contact);
+    const tip=tipPose(follow?.origin??s.balls[s.cue||0],follow?.angle??a,follow?.contact??contact,s.embedded);
     const d=shaftDir.set(tip.dx,tip.dy,tip.dz);
     const back=s.block?.withdraw??((follow?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
     stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,back);
@@ -1130,6 +1160,12 @@ export function build(canvas,carom){
     arcGeometry.setDrawRange(0,count);arcPoints.needsUpdate=true
    }
    if(actor)actor.visible=footprint.visible=false;
+   // Queue programs together before the first draw. Alternating shader
+   // setup and drawing can stall once per material on a cold context.
+   if(preparePrograms){
+    preparePrograms=false;
+    renderer.compile(scene,camera)
+   }
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
     // Pull back from the actual cue ball to the user's own camera and framing.
     const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
@@ -1216,16 +1252,21 @@ export function jumpLens(lens,aspect,view,cue){
  lens.lookAt(cx,cy,cz);lens.updateMatrixWorld()
 }
 
-// The same game controller drives canvas on devices without a WebGL context.
+// Limit the impulse to two CSS pixels on the overhead table.
+function overheadKick(s,height,manual,reduced){
+ if(!s.kick||manual||reduced||s.shotView||s.opening||s.arrivalProgress!=null)return 0;
+ return Math.max(-2,Math.min(2,s.kick*Math.min(.004*height,3)))
+}
 export function overhead(canvas,carom){
  const art=pocketArt(canvas);
  const g=canvas.getContext('2d'),bg=document.createElement('canvas');
- const markers=flatMarkers(T);
+ const markers=flatMarkers(T),pullClock=chargeMotion();
  const el=id=>document.getElementById(id);
  canvas.setAttribute('aria-label','2D 당구대');
  el('cueView').textContent='샷 방향';
  el('panel').querySelector('b').textContent='OJJUDA　/　2D';
- let reel=null;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ let reel=null,restAngle=0;
  let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day='night',dirty=true;
  let plate=null,stamp=null;
  const source=deckArt(repaint);
@@ -1242,7 +1283,7 @@ export function overhead(canvas,carom){
   const top=side?6:document.querySelector('header').getBoundingClientRect().bottom+6;
   const bottom=side?h-6:document.querySelector('footer').getBoundingClientRect().top-6;
   const width=side?w-210:w-12,height=bottom-top;
-  ox=w/2;oy=(top+bottom)/2;rot=width>height?Math.PI/2:0;
+  ox=w/2;oy=(top+bottom)/2;restAngle=rot=width>height?Math.PI/2:0;
   base=Math.max(.5,rot?Math.min(width/112,height/62):Math.min(width/62,height/112));
   z=1;px=py=0;dirty=true;
   bg.width=bg.height=1024;
@@ -1264,11 +1305,11 @@ export function overhead(canvas,carom){
  }
  // Keep one full-resolution copy for a fixed overhead shot. Moving
  // cameras and cushion deformations always use the original drawing.
- function surface(s){
+ function surface(s,kick){
   const fixed=s.rollFrames&&!s.shotView&&!s.opening&&s.arrivalProgress==null&&!s.marks?.length;
   const key=fixed?[base,z,rot,px,py,s.missionPocket,s.secondPocket,s.missionZone].join('|'):null;
   if(key&&key===stamp&&!plate.isContextLost?.()){
-   g.save();g.resetTransform();g.drawImage(plate.canvas,0,0);g.restore();
+   g.save();g.resetTransform();g.drawImage(plate.canvas,0,kick*dpr);g.restore();
    return
   }
   g.drawImage(bg,-150,-150,300,300);
@@ -1290,7 +1331,7 @@ export function overhead(canvas,carom){
    const [x,y,r]=s.missionZone;
    g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#72ecff';g.lineWidth=.22;g.stroke();
   }
-  if(!key||g.isContextLost?.())return;
+  if(kick||!key||g.isContextLost?.())return;
   if(!plate){
    plate=document.createElement('canvas').getContext('2d');
    if(!plate)return;
@@ -1325,6 +1366,7 @@ export function overhead(canvas,carom){
   },
   draw(s,a,p,guide,changed,stroke,contact=[0,0]){
    if(!dirty&&!changed)return;dirty=false;
+   const motion=pullClock(s);
    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#08121b';g.fillRect(0,0,w,h);
    reel=null;
    const view=s.shotView;
@@ -1383,6 +1425,9 @@ export function overhead(canvas,carom){
     }
     return
    }
+   // Translate the cloth and its balls together for this draw only.
+   // The cached surface, pointer conversion and saved aim stay at rest.
+   const kick=overheadKick(s,h,z!==1||rot!==restAngle||px!==0||py!==0,reduced?.matches);
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
     const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
@@ -1401,12 +1446,12 @@ export function overhead(canvas,carom){
     const ratio=Math.min(w,h)/[19+4*u,41-7*u,46+8*u][view.cut];
     reel={x:view.x,z:view.z,ratio,sin:Math.sin(rotation),cos:Math.cos(rotation)};
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
-   }else{g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot)}
+   }else{g.translate(ox+px,oy+py+kick);g.scale(base*z,base*z);g.rotate(rot)}
    art(s.tricks?.[0]??s.wake,(x,z)=>{
     const m=g.getTransform();
     return [(m.a*x+m.c*z+m.e)/dpr,(m.b*x+m.d*z+m.f)/dpr,Math.hypot(m.a,m.b)*R/dpr]
    });
-   surface(s);
+   surface(s,kick);
    if(s.focus)s.focus.markers.forEach((b,i)=>{
     g.beginPath();g.arc(b.x,b.z,1.5,0,tau);g.lineWidth=.25;
     g.strokeStyle=i?'#7cefff':'#ffcd63';g.stroke()
@@ -1435,26 +1480,18 @@ export function overhead(canvas,carom){
    }
    if(guide||stroke!=null||s.follow){
     // Project the 3D tip and shaft onto the cloth, including raised cues.
-    const f=s.follow,tip=tipPoint(f?.origin??c,f?.angle??a,f?.contact??contact);
+    const f=s.follow,tip=tipPose(f?.origin??c,f?.angle??a,f?.contact??contact,s.embedded);
     const gap=s.block?.withdraw??((f?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
     const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
     const u=x+tip.dx*30,v=y+tip.dz*30;
     g.save();g.lineCap='round';g.globalAlpha=f?.opacity??1;
-    if(s.charge>0){
-     const ink=cssTint(s.charge);
-     circle(x,y,.29+s.charge*.68,ink+'94');
-     if(s.charge>.9){
-      const r=s.charge===1?.69:.35;
-      for(let i=0;i<14;i++){
-       const point=k=>.9*k,wiggle=k=>Math.sin(k*3.81+s.pulse*16)*r;
-       line(x+tip.dx*point(i)+tip.dz*wiggle(i),y+tip.dz*point(i)-tip.dx*wiggle(i),
-        x+tip.dx*point(i+1)+tip.dz*wiggle(i+1),y+tip.dz*point(i+1)-tip.dx*wiggle(i+1),.105,ink)
-      }
-     }
-    }
-    line(x+.1,y+.12,u+.1,v+.12,.68,'#001e273f');
-    line(x,y,u,v,.54,wood);
-    line(x,y,x+tip.dx*.55,y+tip.dz*.55,.52,'#638ca9');g.restore()
+    if(motion)flatCharge(g,x,y,tip,s,motion);
+    // Canvas adds a round cap in front of the path. Start at its
+    // projected centre so it doesn't extend past the 3D leather.
+    const cx=x+tip.dx*leather,cz=y+tip.dz*leather;
+    line(cx+.1,cz+.12,u+.1,v+.12,.68,'#001e273f');
+    line(x+tip.dx*.55,y+tip.dz*.55,u,v,.54,wood);
+    line(cx,cz,x+tip.dx*.55,y+tip.dz*.55,2*leather,'#638ca9');g.restore()
    }
    const ballOrigin=b=>{
     g.translate(b.x,b.z);
