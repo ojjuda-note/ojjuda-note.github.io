@@ -13,10 +13,10 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=38';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=39';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=15';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=48';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d84';
@@ -842,7 +842,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1727,13 +1727,25 @@ function tableContact(shot,type,v,e,planned,through){
  let rails;
  const shared=world&&!base.carom&&e?.railTurn&&frames?.[Math.floor(e.railTurn.t)]?.railBySlot;
  const corner=world&&!base.carom&&e?.railTurn?.paired;
- if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+ const follow=world&&!base.carom&&e?.railTurn?.followHit;
+ if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
   const index=events.indexOf(e);
   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
   const fps=shot.replay?1000*replayRate(shot):60;
   for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
    const next=events[i];
+   if(follow){
+    // Schedule only the measured pair after this rail. Consume its
+    // reservation when the normal live or replay cursor catches up.
+    const after=events[i+1];
+    if(next.t==='hit'&&next.hitTime!=null&&next.v>0&&(!after||after.s-next.s>=20)&&
+       audibleHit(events,next)&&!host?.online&&!host?.watching){
+     const offset=(clock(next.hitTime)-clock(e.railTurn.t))/fps;
+     if(offset>0&&offset<=.034)rails=[{event:next,offset,returnHit:true}]
+    }
+    break
+   }
    if(next.t!=='cush'||!(next.v>0)||next.s<e.s||next.s-e.s>10||next.s>frames.length*10)break;
    // Pool can have several balls in motion after a break. Schedule
    // only two measured rebounds from this frame, with room for the
@@ -1967,7 +1979,7 @@ function finishReplay(shot){
 function liveContacts(shot,t,balls){
  if(shot.world){
   if(!shot.struck)return;
-  while(shot.event<shot.events.length&&(t>=shot.frames.length||(shot.events[shot.event].bankTime??shot.events[shot.event].railTurn?.t??shot.events[shot.event].pocketTime??shot.events[shot.event].s/10)<=t+1e-9)){
+  while(shot.event<shot.events.length&&(t>=shot.frames.length||(shot.events[shot.event].bankTime??shot.events[shot.event].railTurn?.t??shot.events[shot.event].pocketTime??shot.events[shot.event].hitTime??shot.events[shot.event].s/10)<=t+1e-9)){
    pendingCue?.();
    const e=shot.events[shot.event++],kind=e.t==='cush'?'rail':e.t==='pocket'?'pot':e.t;
    if(kind==='off'||kind==='hit'&&!audibleHit(shot.events,e))continue;
@@ -2884,7 +2896,7 @@ function listMoments(){
   contactList.push({label:text,ids:[number(last.base.cue||0)]})
  }
  for(const e of last.events){
-  const t=last.world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.s/10)/60:e.t;
+  const t=last.world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.hitTime??e.s/10)/60:e.t;
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?number(e.b):e.n;
   const label=type==='hit'?name(last.world?number(e.a):e.from)+' → '+name(b):

@@ -32,6 +32,46 @@ test('embedded flat rail flashes, audio and the drawn centre meet on the crossin
    check(!tape.events.some(r=>r.railTurn)&&!tape.frames.some(r=>r.railTurn))
  }
 });
+test('a pool rebound and an independent collision each use their own contact clock',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [dx,dy,v,step] of [
+  [.017452,-.999848,1961,253],[.052336,-.99863,2098,391],
+  [-.017452,.999848,2240,1830],[-.061049,-.998135,2204,780]
+ ]){
+  const s=nn('pool8',10);s.bankV=1;
+  const q={dx,dy,v,side:0,top:0},raw=ta(s,q),{frames:f,events}=raw;
+  const base={carom:false,cue:0,balls:s.balls.map(b=>({n:b.id}))};
+  const i=events.findIndex(e=>e.s===step&&e.t==='hit'),hit=events[i],rail=events[i-1];
+  check(rail.t==='cush'&&rail.railTurn.t<hit.hitTime&&rail.b!==hit.a&&rail.b!==hit.b);
+  const shot={...raw,world:true,base},heard=[],run=replayCursor();
+  const seek=t=>run(shot,t,(kind,n,e)=>{if(e===hit||e===rail)heard.push(e)});
+  for(const e of [rail,hit]){
+   const m=contactPoint(base,f,e,true),t=m.t;
+   const b=draw(base,f,t,true).balls,x=b[e.a],y=b[e.b];
+   if(e===rail)near([Math.hypot(m.x-y.x,m.z-y.z)],[1.1]);
+   else{
+    near([t,Math.hypot(x.x-y.x,x.z-y.z),m.x,m.z],[hit.hitTime,2.2,(x.x+y.x)/2,(x.z+y.z)/2]);
+    for(const j of [hit.a,hit.b]){
+     const roll=tapeRoll(f,j,t,true,1.1);
+     tapeRoll(f,j,t+1,true,1.1);
+     near(tapeRoll(f,j,t,true,1.1),roll)
+    }
+   }
+   pos.anim.position=t-.00001;seek(pos.anim.position);check(!ready(e)&&!heard.includes(e));
+   pos.anim.position=t;seek(t);seek(t);check(ready(e))
+  }
+  check(heard.length===2&&heard[0]===rail&&heard[1]===hit);
+  check(!JSON.stringify(raw).includes('hitTime'));
+  check(!ta(s,q,true,true).events.some(e=>e.hitTime!=null));
+  if(step===1830)check(events.find(e=>e.s===982&&e.t==='hit').hitTime==null)
+ }
+});
+
 test('two balls sharing a rail frame retain separate centres, paint, roll and replay order',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();

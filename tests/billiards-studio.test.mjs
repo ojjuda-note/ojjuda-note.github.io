@@ -617,6 +617,7 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   const audio={currentTime:1,sampleRate:48000},document={},calls=[];
   let queuedRail,last,pendingCue,bankAttack;
   const hostShot=anim=>({...anim,base:s,world:true}),contactPoint=(b,f,e)=>e.s;
+  const audibleHit=()=>!host.silent,breakVoices=new Set();
   const showDirector=()=>true,cameraTime=(t,scene)=>t/scene.rate;
   function sound(type,v,p,e,events,batch){
    if(host.busy&&batch?.length)return true;
@@ -627,8 +628,27 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
   ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
   ${src.slice(src.indexOf('host?.registerImpact?.(('),src.indexOf('let lift=0;'))}
-  return {calls,audio,send:(shot,e)=>tableContact(shot,'rail',e.v/10,e),stop(){queuedRail=null}}
+  return {calls,audio,send:(shot,e)=>tableContact(shot,e.t==='hit'?'hit':'rail',e.v/10,e),stop(){queuedRail=null}}
  `);
+
+ for(const mode of ['live','replay','crowded','hidden','clip','silent','busy']){
+  const rail={t:'cush',b:2,s:245,v:700,railTurn:{t:25.45,followHit:true}};
+  const hit={t:'hit',a:0,b:1,s:253,v:420,hitTime:26.24};
+  const events=[rail,hit],frames=Array(60),base={carom:false,shots:1};
+  if(mode==='crowded')events.push({t:'cush',s:266});
+  const anim={events,frames},host={anim:()=>anim,sound:()=>true,busy:mode==='busy',
+   watching:mode==='hidden',silent:mode==='silent',registerImpact(fn){this.play=fn}};
+  const {calls,audio,send}=mixer(host,base),shot={...anim,base,world:true,replay:mode==='replay'};
+  if(mode==='clip')shot.reel={finish:26};
+  const play=e=>shot.replay||shot.reel?send(shot,e):host.play(e.t==='hit'?'hit':'rail',e.v,[11,2,1,19,2,1,11,40,1],e.b,e,frames);
+  play(rail);
+  const pair=mode==='live'||mode==='replay';
+  assert.equal(calls.length,pair?2:1,mode);
+  if(['clip','hidden','silent'].includes(mode))continue;
+  audio.currentTime+=.1;play(hit);
+  assert.deepEqual(calls.map(c=>c[2]),[70,42]);
+  if(pair)assert.ok(Math.abs(calls[1][1]-calls[0][1]-.79/(shot.replay?30:60))<1e-9)
+ }
  for(const mode of ['normal','tie','replay','slow','slower','cancel','online','observer','pool','wide','trim','busy','skip']){
   const first={t:'cush',b:0,s:227,v:463};
   const next={t:'cush',b:mode==='tie'?1:0,s:mode==='tie'?227:mode==='wide'?238:230,v:1483};

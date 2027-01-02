@@ -148,7 +148,7 @@ export function replayCursor(seek=false){
   const {world,events,frames}=shot;
   const take=shot.cut??0;
   const start=shot.reel?.begin??0;
-  const when=e=>world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.s/10):e.t*60;
+  const when=e=>world?(e.bankTime??e.railTurn?.t??e.pocketTime??e.hitTime??e.s/10):e.t*60;
   if(tape!==frames||cut!==take||t+epsilon<previous){
    previous=seek?t:start-.001;cut=take;next=0;seek=false;tape=frames
   }
