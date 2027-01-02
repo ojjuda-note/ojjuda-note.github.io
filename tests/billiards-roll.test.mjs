@@ -446,13 +446,57 @@ test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and 
   check(!ta(st,q,true,true).frames.some(a=>a.jawPass))
  }
 });
+test('glancing side pocket rebounds clear the same jaw on approach and exit',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [k,step] of [[270,392],[402,947],[450,362],[642,118]]){
+  const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape,e=events.find(e=>e.s===step&&e.t==='cush');
+  const r=e.railTurn,{t,slot,left,right,incoming,outgoing}=r,j=slot*3;
+  check(r.jaw&&left<t&&t<right&&t>=step/10&&t<=step/10+1.1);
+  const speed=i=>6*Math.hypot(f[i][j]-f[i+1][j],f[i][j+1]-f[i+1][j+1]);
+  check(incoming<=speed(left-1)&&outgoing<=incoming&&outgoing>=incoming*.65);
+  check(outgoing>=speed(right)*.97&&outgoing<=speed(right)*1.1);
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const pos=u=>draw(base,f,u,true).balls[slot],point=contactPoint(base,f,e,true);
+  const gap=u=>Math.hypot(pos(u).x-point.x,pos(u).z-point.z);
+  near([gap(t),point.t],[1.1,t]);
+  for(const u of [left,right]){
+   near([pos(u).x,pos(u).z],[f[u][j]/10-25,f[u][j+1]/10-50]);
+   check((pos(u).x-pos(t).x)*(pos(t).x-point.x)+(pos(u).z-pos(t).z)*(pos(t).z-point.z)>0)
+  }
+  for(let u=left;u<right;u+=.125){
+   const all=draw(base,f,u,true).balls,b=all[slot];
+   check(gap(u)>=1.1-1e-7);
+   check(!all.some((v,i)=>i!==slot&&!v.out&&Math.hypot(b.x-v.x,b.z-v.z)<2.2-1e-6));
+   if(Number.isInteger(u))check(Math.hypot(b.x-f[u][j]/10+25,b.z-f[u][j+1]/10+50)<=1.1)
+  }
+  for(const u of [t-.001,t+.001]){
+   const n=Math.floor(u),b=pos(u),c=pos(u+.00001);
+   const mix=rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,u-n)[0];
+   near([mix.speed,Math.hypot(c.x-b.x,c.z-b.z)*6e6],Array(2).fill(u<t?incoming:outgoing),.0001)
+  }
+  const end=tapeRoll(f,slot,right,true,1.1);
+  tapeRoll(f,slot,left,true,1.1);
+  near(tapeRoll(f,slot,right,true,1.1),end);
+  const cursor=replayCursor(),heard=[],play=u=>cursor({...tape,base,world:true},u,(type,v,o)=>{if(o===e)heard.push(type)});
+  play(t-.00001);check(!heard.length);play(t);play(t);check(heard.join()==='rail');
+  check(!JSON.stringify(tape).includes('jawPass'));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).frames.some(row=>row.jawPass))
+ }
+});
 test('isolated jaw returns can span up to four frames without speeding up or cutting the lip',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
  for(const [k,step] of [[1,1217],[2,1204],[15,741],[36,270],[78,1056],[93,1441],[140,268],[210,300],
-                       [237,647],[422,610],[483,589],[580,268],[705,802],[340,425],[450,362],[272,1119],[78,125],[317,1292],[510,282],[684,275]]){
+                       [237,647],[422,610],[483,589],[580,268],[705,802],[340,425],[272,1119],[78,125],[317,1292],[510,282],[684,275]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
@@ -461,7 +505,6 @@ test('isolated jaw returns can span up to four frames without speeding up or cut
   const e=events.find(r=>r.t==='cush'&&r.s===step),r=e.railTurn;
   // A bank into a pocket uses its own entry time, not a jaw return.
   if(k===340){check(r.right&&!r.jaw);continue}
-  if(k===450){check(!r?.left);continue}
   const {slot,left,t}=r,base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
   const right=r.right??left+2;
   check(right-left===([125,1292].includes(step)?4:2));
