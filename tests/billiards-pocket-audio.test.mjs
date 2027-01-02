@@ -26,12 +26,24 @@ test('fast side and corner jaw returns remain distinct from adjacent cushion hit
    assert.equal(!!point.reject,z<2.6||z>47.4);
    assert.equal(Math.sign(point.x),dir);
    if(point.reject){
-    if(v===200&&(z===2.35||z===47.6)){
+    if(v===200&&z===2.35){
      // The rounded detour would require a speed spike at this power.
      assert.equal(e.railTurn,undefined);
      assert.equal(point.t,e.s/10);
      assert.deepEqual(e,before);
      continue
+    }
+    if(v===200&&z===47.6){
+     // Three frames fit this slow corner without exceeding the
+     // incoming speed by more than the same 3% as a short return.
+     const r=e.railTurn;
+     assert.equal(r.right-r.left,3);
+     assert.ok(r.speed*10<=1.03*e.v&&r.speed*10>=.65*e.v);
+     assert.ok(r.t>r.left&&r.t<r.right);
+     const incoming=Math.hypot(r.ax-r.x,r.az-r.z)*6/(r.t-r.left);
+     const outgoing=Math.hypot(r.bx-r.x,r.bz-r.z)*6/(r.right-r.t);
+     assert.ok(Math.abs(incoming-r.speed)<1e-7&&Math.abs(outgoing-r.speed)<1e-7);
+     for(let i=r.left;i<r.right;i++)assert.equal(frames[i].jawPass,r)
     }
     assert.ok(e.railTurn?.jaw);
     assert.equal(point.t,e.railTurn.t);
