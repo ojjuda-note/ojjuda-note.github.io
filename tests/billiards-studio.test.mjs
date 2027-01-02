@@ -699,6 +699,28 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   }
  }
  {
+  for(const mode of ['corner','cancel','slow','far','crowded','trim','online','observer']){
+   const [a,b]=[10.66157632413,mode==='far'?11.76:11.69038338126].map((t,i)=>({
+    t:'cush',b:0,s:97+10*i,v:850,railTurn:{t,paired:true}
+   }));
+   const events=[a,b,{t:'hit',s:mode==='crowded'?115:155,b:0,a:5}],base={carom:false,online:mode==='online'};
+   const anim={events,frames:Array(40)};
+   const host={anim:()=>anim,online:base.online,watching:mode==='observer',sound:()=>true,registerImpact(fn){this.play=fn}};
+   const {calls,send,audio,stop}=mixer(host,base),shot={...anim,base,world:true,replay:true};
+   if(mode==='trim')shot.reel={finish:11};
+   if(mode==='slow')shot.scene={rate:.5};
+   send(shot,a);
+   const pair=mode==='corner'||mode==='cancel';
+   assert.equal(calls.length,pair?2:1,mode);
+   if(pair)assert.ok(Math.abs(calls[1][1]-calls[0][1]-(b.railTurn.t-a.railTurn.t)/30)<1e-9);
+   if(mode==='trim')continue;
+   if(mode==='cancel'){calls.pop();stop()}
+   audio.currentTime=1.08;send(shot,b);
+   assert.deepEqual(calls.map(row=>row[0]),[97,107],mode);
+   if(mode!=='corner')assert.equal(calls[1][1],1.08)
+  }
+ }
+ {
   const events=[754,762,780].map((s,i)=>({t:'cush',b:i%2,s,v:700}));
   const anim={events,frames:Array(140)},base={carom:true};
   const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};

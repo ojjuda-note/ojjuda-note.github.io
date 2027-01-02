@@ -1746,7 +1746,11 @@ function tableContact(shot,type,v,e,planned,through){
        shared[e.b]!==e.railTurn||after&&after.s-next.s<20)break
    }
    const offset=(clock(next.railTurn?.t??next.s/10)-clock(e.railTurn?.t??e.s/10))/fps;
-   if(!(offset>=0&&offset<=.034))break;
+   // A ten-tick corner can span slightly more than one frame after
+   // correcting both contact times. At half speed allow 2 ms of
+   // rounding margin for this isolated pair only.
+   const limit=corner&&shot.replay&&!scene&&!host?.online&&!host?.watching ? .036 : .034;
+   if(!(offset>=0&&offset<=limit))break;
    (rails??=[]).push({event:next,offset})
   }
  }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
