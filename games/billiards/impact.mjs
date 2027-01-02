@@ -176,20 +176,33 @@ export function roomBus(ctx,output){
 
 // Keep a cue slot and three pocket slots free even at the break.
 export function contactVoices(){
- const live=new Set();
+ const live=new Map();
  return {
   admits(type,reserved=0){
-   return live.size+reserved<(type==='pot'?12:type==='cue'?9:8)
+   const limit=type==='pot'?12:type==='cue'?9:8;
+   if(live.size+reserved<limit)return true;
+   // A busy main thread can dispatch ended after the next contact.
+   // Retire only completed, fixed-rate one-shots on their own audio clock.
+   for(const [src,voice] of live){
+    if(voice.end!=null&&src.context.currentTime>=voice.end)voice.done()
+   }
+   return live.size+reserved<limit
   },
-  track(src,release){
-   live.add(src);
-   src.onended=()=>{if(live.delete(src))release()}
+  track(src,release,when){
+   const done=()=>{if(live.delete(src))release()};
+   const ctx=src.context,rate=src.playbackRate?.value,duration=src.buffer?.duration;
+   let end=null;
+   if(ctx&&Number.isFinite(when)&&!src.loop&&rate>0&&duration>0&&ctx.sampleRate>0){
+    // Include a late start and leave two render quanta for the final samples.
+    end=Math.max(when,ctx.currentTime)+duration/rate+256/ctx.sampleRate
+   }
+   live.set(src,{end,done});
+   src.onended=done
   },
   stop(){
-   for(const src of [...live]){
-    const done=src.onended;
+   for(const [src,{done}] of [...live]){
     try{src.stop()}catch{}
-    done();
+    done()
    }
   }
  }

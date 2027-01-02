@@ -17,7 +17,7 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=37';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=38';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d69';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
@@ -635,7 +635,7 @@ function sound(type,v,ball,event,events,batch){
    // A source requested in the past starts on the current render block.
    if(type==='cue'&&event&&(events?.[0]?.t==='hit'||events?.[0]?.type==='hit')&&!host?.online&&!host?.watching)
     breakCue={frames:event,at:Math.max(when+mix.delay,audio.currentTime)};
-   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()})
+   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()},when+mix.delay)
    return pan?.pan
   };
   if(batch)batch.push(start);else start();
@@ -655,7 +655,7 @@ function sound(type,v,ball,event,events,batch){
        pos.pan.value=side*.72;level.connect(pos).connect(output)
       }else level.connect(output);
       run.start(when);
-      contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()})
+      contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()},when)
      };
      // Instant taps and network games keep their existing audio clock.
      const shot=events&&(clip||last);
@@ -682,7 +682,7 @@ function sound(type,v,ball,event,events,batch){
     if(pos){pos.pan.value=position;level.connect(pos).connect(output)}
     else level.connect(output);
     dust.start(t+tip.delay);
-    contacts.track(dust,()=>{dust.disconnect();level.disconnect();pos?.disconnect()})
+    contacts.track(dust,()=>{dust.disconnect();level.disconnect();pos?.disconnect()},t+tip.delay)
    }catch{}
   }
   return true
@@ -1955,7 +1955,23 @@ document.addEventListener('visibilitychange',()=>{
  if(!host&&aiAt)aiAt+=elapsed;
  backgroundAt=null;dirty=true;hudKey='';
 });
-function liveTime(t,shot){return onTape(shot,t,showDirector(shot))}
+function liveTime(t,shot){
+ // During a stalled local break, crossing the entire rack in one draw
+ // compresses the following cushion into the eight simultaneous voices.
+ // Resume at first contact once, only if it hasn't already been scheduled.
+ const first=shot.events?.[0];
+ if(shot.struck&&shot.event===0&&shot.base.shots===0&&first?.type==='hit'&&
+    !mission&&!host&&!shot.world&&!shot.practice&&!shot.demo&&!shot.replay&&!shot.base.online&&
+    (shot.base.rule===8||shot.base.rule===9)&&first.bankTime==null&&!breakVoices.has(first)){
+  const at=first.t*60;
+  if(t-at>1&&t-at<60&&t-shot.position>=4&&shot.position<at&&
+     (!shot.scene?.rate||shot.scene.from>=at)&&!shot.clockOff?.shift){
+   shot.start+=(t-at)/.06;
+   return at
+  }
+ }
+ return onTape(shot,t,showDirector(shot))
+}
 function tick(time){
  // A media change can be observed during a pull before the change event
  // has invalidated the last drawn frame.

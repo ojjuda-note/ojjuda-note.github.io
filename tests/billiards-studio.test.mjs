@@ -611,6 +611,45 @@ test('the local host schedules both bank voices from one clock without moving on
  }
 });
 
+test('delayed ended notifications cannot mute the last collision of an eight-hit break',async()=>{
+ const {contactVoices}=await import('../games/billiards/impact.mjs');
+ for(const rule of [8,9]){
+  const {events}=shoot(rack(rule),0,1);
+  const group=events.filter(e=>e.type==='hit'&&e.t-events[0].t<=.042&&audibleHit(events,e));
+  assert.equal(group.length,8);
+  const voices=contactVoices(),ctx={currentTime:1,sampleRate:48000};
+  const cue={context:ctx,buffer:{duration:.16},playbackRate:{value:.98}};
+  let freed=0;
+  voices.track(cue,()=>freed++,1);
+  const late=cue.onended;
+  ctx.currentTime=1.16;
+  assert(!voices.admits('hit',7));assert.equal(freed,0);
+  ctx.currentTime=1+events[0].t;
+  for(const e of group){
+   assert(voices.admits('hit'));
+   voices.track({context:ctx,buffer:{duration:.108},playbackRate:{value:1}},()=>freed++,1+e.t)
+  }
+  assert.equal(freed,1);late();assert.equal(freed,1);
+  assert(!voices.admits('hit'));assert(voices.admits('cue'));assert(voices.admits('pot'));
+  voices.stop();late();assert.equal(freed,9)
+ }
+});
+test('fixed-rate audio expiry respects future starts, late starts and the final render blocks',async()=>{
+ const {contactVoices}=await import('../games/billiards/impact.mjs');
+ for(const at of [0,2]){
+  const voices=contactVoices(),context={currentTime:1,sampleRate:32000};
+  let stopped=0,freed=0;
+  const make=()=>({context,buffer:{duration:.12},playbackRate:{value:.5},stop(){stopped++}});
+  for(let i=0;i<7;i++)voices.track(make(),()=>freed++);
+  const src=make();voices.track(src,()=>freed++,at);
+  context.currentTime=Math.max(1,at)+.247;
+  assert(!voices.admits('rail'));assert(!voices.admits('hit',7));
+  context.currentTime+=.002;
+  assert(voices.admits('hit'));assert.equal(freed,1);assert(!voices.admits('rail',1));
+  voices.stop();src.onended();assert.equal(stopped,7);assert.equal(freed,8)
+ }
+});
+
 test('a prepared bank hit reserves the final voice before scheduling the rail',async()=>{
  const {contactVoices}=await import('../games/billiards/impact.mjs');
  const voices=contactVoices();
@@ -864,6 +903,37 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   assert(u.calls.every(c=>!c.stop));voices.stop()
  }
 });
+test('a missed local rack frame preserves the first rail without replaying an early audio batch',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const make=Function('breakVoices','host','mission',`
+  const onTape=(_,t)=>t,showDirector=()=>false;
+  ${src.slice(src.indexOf('function liveTime('),src.indexOf('function tick(time)'))}
+  return liveTime
+ `);
+ for(const rule of [8,9]){
+  const base=rack(rule),raw=shoot(base,0,1),first=raw.events[0],at=first.t*60;
+  const rail=raw.events.find(e=>e.type==='rail');
+  const read=make(new Set(),null,false),now=at+5;
+  const makeShot=()=>({...raw,base,event:0,struck:true,position:at-3,start:1000});
+  const shot=makeShot();
+  assert.equal(read(now,shot),at);
+  assert.equal(shot.start,1000+5/.06);
+  shot.event=1;shot.position=at;
+  const next=read(rail.t*60,shot);
+  assert.equal(next,rail.t*60);
+  assert.equal(shot.start,1000+5/.06);
+  for(const options of [{struck:false},{replay:true},{world:true},{practice:true},{demo:true},
+    {base:{...base,shots:1}},{base:{...base,online:true}},{scene:{rate:.4,from:at-1}}]){
+   const skip={...makeShot(),...options};
+   assert.equal(read(now,skip),now);assert.equal(skip.start,1000)
+  }
+  for(const passthrough of [make(new Set([first]),null,false),make(new Set(),{},false),make(new Set(),null,true)]){
+   assert.equal(passthrough(now,makeShot()),now)
+  }
+  for(const t of [at-.5,at+.7,at+65])assert.equal(read(t,makeShot()),t)
+ }
+});
+
 test('local replay stalls preserve the cue and first contacts without changing other clocks',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const read=Function('host','breakCue',`
