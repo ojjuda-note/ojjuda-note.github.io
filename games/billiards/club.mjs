@@ -1877,11 +1877,28 @@ const samples=[],timings=[];
 let inputAt=null,previewAt=-5000,featherFrame=-1;
 function trackInput(e){
  if(document.hidden||panel.open||!e.isTrusted)return;
+ // A captured drag can generate many moves between draws. Keep the first
+ // active input in each frame, without turning hover into continuous redraw.
+ if(e.type==='pointermove'){
+  const id=e.pointerId;
+  const active=e.target===canvas&&points.has(id)||drag?.pointerId===id||
+   e.target.id==='disc'&&(e.buttons&1)&&e.target.hasPointerCapture(id);
+  if(active)inputAt??=now();
+  return
+ }
  if(e.target===canvas||e.target===power||e.target.closest?.('#controls,#views,#precision,#english')){
   inputAt??=now();if(e.target===canvas||e.type==='keydown')previewAt=now()
  }
 }
-for(const type of ['pointerdown','pointerup','input','keydown'])addEventListener(type,trackInput,true);
+for(const type of ['pointerdown','pointerup','pointermove','input','keydown'])addEventListener(type,trackInput,{capture:true,passive:true});
+function finishInputFrame(drawn){
+ if(inputAt===null)return;
+ if(drawn){
+  timings.push(Math.max(0,now()-inputAt));
+  if(timings.length>100)timings.shift()
+ }
+ inputAt=null
+}
 function percentile(values){
  const sorted=values.slice().sort((a,b)=>a-b);
  return sorted[Math.ceil(sorted.length*.95)-1]
@@ -1895,7 +1912,7 @@ function displayStats(){
   const slow=samples.reduce((v,x)=>v+x.slow,0);
   data.push('최근 '+samples.length+'샷 · 큐 동작부터 평균 '+(n*1000/ms).toFixed(1)+' FPS · 50ms 초과 '+slow+'/'+n+' 프레임')
  }
- if(timings.length)data.push('입력 처리 시작부터 그리기 요청까지 · '+timings.length+'회 중 95%가 '+percentile(timings).toFixed(1)+'ms 이내');
+ if(timings.length)data.push('입력 처리 시작부터 그리기 요청까지 · 최근 '+timings.length+'프레임 중 95%가 '+percentile(timings).toFixed(1)+'ms 이내');
  $('perfText').textContent=data.join('\n')
 }
 
@@ -2129,7 +2146,9 @@ function tick(time){
   show&&!clip&&!anim&&!ai&&!moving&&!points.size&&!p;
  const breeze=ambient&&venue.value==='hanok'&&!drag&&!placing&&ready()&&!deciding()&&!blocked;
  if(!breeze||!enabled)bell.stop();
- if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,breeze?ringAt:undefined);
+ const drawTable=!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty);
+ if(drawTable)table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,breeze?ringAt:undefined);
+ finishInputFrame(drawTable);
  // Project contacts through this frame's lens, including the first frame
  // of each highlight cut. The live cue and haptics stay at stroke onset.
  if(worldRolling)roll(anim,draw.rollTime,draw.balls);
@@ -2138,10 +2157,6 @@ function tick(time){
   else liveContacts(clip,draw.rollTime,draw.balls)
  }
  if(pocketReturns.size)playReturns(worldRolling?last:clip,draw.rollTime);
- if(inputAt!==null){
-  timings.push(Math.max(0,now()-inputAt));inputAt=null;
-  if(timings.length>100)timings.shift()
- }
  dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);

@@ -20,6 +20,24 @@ const shotAt=i=>{
  const [a,p,y]=examples[i],base=missionRack(i);
  return {base,lottery:.18,...shoot(base,a,p/100,0,y)}
 };
+test('frame diagnostics count active drag updates once and discard skipped draws',()=>{
+ const canvas={},power={},points=new Map([[4,{}]]),drag={pointerId:5},disc={id:'disc',hasPointerCapture:id=>id===6};
+ let time=0;
+ const run=Function('points','drag','canvas','power','now',
+  "const panel={},document={},addEventListener=()=>{};"+
+  club.slice(club.indexOf('const samples=[],timings=[];'),club.indexOf('function displayStats('))+
+  ';return {trackInput,finishInputFrame,timings,percentile}')(points,drag,canvas,power,()=>time);
+ const move=(target,id,buttons=1,isTrusted=true)=>run.trackInput({type:'pointermove',target,pointerId:id,buttons,isTrusted});
+ move(canvas,3);move(power,4);move(disc,6,0);move(disc,3);move(canvas,4,1,false);
+ run.finishInputFrame(true);assert.deepEqual(run.timings,[]);
+ move(canvas,4);time=10;move(canvas,4);time=15;run.finishInputFrame(true);
+ move(power,5);time=21;run.finishInputFrame(true);
+ move(disc,6);time=24;run.finishInputFrame(true);
+ move(power,5);time=60;run.finishInputFrame(false);time=90;run.finishInputFrame(true);
+ assert.deepEqual(run.timings,[15,6,3]);
+ for(let i=1;i<=100;i++){move(canvas,4);time+=i;run.finishInputFrame(true)}
+ assert.equal(run.timings.length,100);assert.equal(run.percentile(run.timings),95)
+});
 test('pocket feedback follows the drop once without camera, replay or score side effects',()=>{
  const host={},document={},calls=[];
  const pulse=Function('host','document','feedback','haptics',
