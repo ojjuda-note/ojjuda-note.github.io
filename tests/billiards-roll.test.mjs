@@ -265,7 +265,7 @@ test('nearby pool contacts preserve the rail, hit and pocket order through a tie
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
  const pos={mode:'local',anim:{position:0}};
  const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
- for(const [k,step] of [[716,820],[629,877],[666,1054]]){
+ for(const [k,step] of [[716,820],[629,877],[666,1054],[7,871]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
@@ -286,6 +286,17 @@ test('nearby pool contacts preserve the rail, hit and pocket order through a tie
    pos.anim.position=t;play(t);play(t);check(ready(e))
   }
   check(heard.length===3&&heard.every((e,n)=>e===group[n]));
+  if(k===7){
+   const [a,b,c]=group;
+   check(a.hitTime<b.railTurn.t&&b.railTurn.t<c.hitTime&&b.railTurn.betweenHits);
+   for(let t=88;t<91;t+=.01){
+    const all=draw(base,f,t,true).balls;
+    for(const j of [a.a,a.b]){
+     const x=all[j];
+     check(!all.some((v,i)=>i!==j&&!v.out&&Math.hypot(x.x-v.x,x.z-v.z)<2.2-1e-6))
+    }
+   }
+  }
   if(k===716){
    const [a,b,c]=group.map(e=>e.railTurn);
    check(a.t<b.t&&b.t===c.t&&b.triple===2&&c.triple===3);

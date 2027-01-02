@@ -1654,7 +1654,7 @@ function tableContact(shot,type,v,e,planned,through){
    const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
    floor=Math.min(queuedRail.when,limit)
   }else if(queuedRail.until!=null)floor=queuedRail.until+.004
- }else if(same&&(base.carom&&(type==='rail'||e?.hitTime!=null)||e?.railTurn?.returnRail||e?.railTurn?.triple))floor=queuedRail.until||0;
+ }else if(same&&(base.carom&&type==='rail'||e?.hitTime!=null||e?.railTurn?.returnRail||e?.railTurn?.triple))floor=queuedRail.until||0;
  // A reserved ball hit is consumed before the later cushion is due.
  const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
  if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
@@ -1780,6 +1780,23 @@ function tableContact(shot,type,v,e,planned,through){
    const limit=(corner||base.carom&&rails?.length&&next.railTurn)&&shot.replay&&!scene&&!host?.online&&!host?.watching ? .036 : .034;
    if(!(offset>=0&&offset<=limit))break;
    (rails??=[]).push({event:next,offset})
+  }
+ }else if(type==='hit'&&world&&!base.online&&!base.carom&&e?.hitTime!=null&&
+          !shot.reel&&!shot.demo&&!host?.online&&!host?.watching){
+  // A return shot can be just over the audio lead. Reserve the first
+  // bank alone in that case. Its second impact still uses the cursor.
+  const i=events.indexOf(e),rail=events[i+1],back=events[i+2];
+  if(i>=0&&rail?.railTurn?.betweenHits&&back?.hitTime!=null){
+   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
+   const fps=shot.replay?1000*replayRate(shot):60;
+   const offset=(clock(rail.railTurn.t)-clock(e.hitTime))/fps;
+   const end=(clock(back.hitTime)-clock(e.hitTime))/fps;
+   if(offset>0&&offset<=.034&&end>offset){
+    if(end<=.034&&audibleHit(events,back))
+     rails=[{event:rail,offset},{event:back,offset:end,returnHit:true}];
+    else if(end-offset>=.012)rails=[{event:rail,offset}]
+   }
   }
  }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
           !shot.demo&&!shot.reel&&e===events[0]&&e?.from===0){
