@@ -11,7 +11,7 @@ import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
-import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
+import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=33';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
@@ -21,7 +21,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d72';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d39';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d40';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -661,8 +661,10 @@ function sound(type,v,ball,event,events,batch){
    gain.connect(pan).connect(output)
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
-  const start=clock=>{
-   const when=event?.bankTime!=null?bankStart(event,events,clock):(clock??t);
+  const start=(clock,exact=false)=>{
+   // A measured return into the cue already has a physical offset.
+   // Avoid adding the artificial spacing used for simultaneous hits.
+   const when=event?.bankTime!=null?bankStart(event,events,clock):exact?clock-mix.delay:(clock??t);
    src.start(when+mix.delay);
    // Audio may have advanced while building the cue's filter graph.
    // A source requested in the past starts on the current render block.
@@ -1129,7 +1131,7 @@ function start(retry=false){
  document.body.classList.toggle('touring',!!(tour||matchup));
  if(tour||matchup)document.body.style.setProperty('--portrait',level*25+'%');
  s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);
- if(!mission)s.bankV=1;
+ if(!mission)s.bankV=2;
  clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
  if(special||custom){
   $('strength').disabled=!!lockedPower();
@@ -1611,6 +1613,26 @@ function tableContact(shot,type,v,e,planned){
    if(!(offset>=0&&offset<=.034))break;
    (rails??=[]).push({event:next,offset})
   }
+ }else if(!world&&type==='hit'&&base.bankV===2&&!base.online&&frames.bank&&
+          !shot.demo&&!shot.reel&&e===events[0]&&e?.from===0){
+  // A standalone bank uses seconds. Preserve the first hit-to-rubber
+  // interval across refresh boundaries, including half-speed replay.
+  const next=events[1],bank=frames.bank;
+  if(next?.type==='rail'&&next.n===e.n&&next.v>0&&next.t*60===bank.t&&
+     next.t>e.t&&next.t-e.t<=1/60){
+   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
+   const offset=(clock(bank.t)-clock(e.t*60))/(shot.replay?1000*replayRate(shot):60);
+   if(offset>0&&offset<=.034){
+    const back=events[2];
+    if(!back||back.t-next.t>=.02)rails=[{event:next,offset}];
+    else if(back.type==='hit'&&back.from===0&&back.n===e.n&&back.v>0&&
+            back.t>next.t&&back.t-e.t<=1/60&&!(events[3]?.t-back.t<.02)){
+     const last=(clock(back.t*60)-clock(e.t*60))/(shot.replay?1000*replayRate(shot):60);
+     if(last>offset&&last<=.034)rails=[{event:next,offset},{event:back,offset:last,returnHit:true}]
+    }
+   }
+  }
  }else if(type==='hit'&&world&&!base.online&&e===events[0]&&e?.bankTime!=null){
   const next=events[1];
   if(next?.t==='cush'&&next.b===e.b&&next.v>0&&next.bankTime>e.bankTime&&
@@ -1622,9 +1644,9 @@ function tableContact(shot,type,v,e,planned){
  const batch=[];
  const accepted=sound(type,v,at,e,events,batch);
  if(!batch.length)return accepted;
- for(const {event} of rails||[]){
-  const point=contactPoint(base,frames,event,true),count=batch.length;
-  sound('rail',Math.max(.01,event.v/10),point,event,events,batch);
+ for(const {event,returnHit} of rails||[]){
+  const point=contactPoint(base,frames,event,world),count=batch.length;
+  sound(returnHit?'hit':'rail',Math.max(.01,world?event.v/10:event.v),point,event,events,batch);
   if(batch.length===count)break
  }
  // Four render blocks of lead at 48 kHz, bounded on low-rate devices.
@@ -1634,8 +1656,8 @@ function tableContact(shot,type,v,e,planned){
   batch[0](clock);
   queuedRail={events,pending:new Set(),until:clock};
   for(let i=1;i<batch.length;i++){
-   const {event,offset}=rails[i-1];
-   batch[i](clock+offset);
+   const {event,offset,returnHit}=rails[i-1];
+   batch[i](clock+offset,returnHit);
    queuedRail.pending.add(event);queuedRail.until=clock+offset
   }
  }catch{bankAttack=null}
@@ -1765,7 +1787,9 @@ function liveContacts(shot,t,balls){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
-   if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
+   if(shot.base?.bankV===2&&shot.frames.bank&&(e.type==='hit'||e.type==='rail'))
+    tableContact(shot,e.type,Math.max(.01,e.v),e);
+   else if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
   }
  }
  if(shot.struck)roll(shot,t,balls);

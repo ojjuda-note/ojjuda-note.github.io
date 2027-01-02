@@ -207,6 +207,32 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
     if(!start.jaws)Object.defineProperty(start,'jaws',{value:[]});
     start.jaws.push({slot:index,t:t*60,...centre})
   }
+  // The first object can reach a flat cushion in the same tick as
+  // the cue strike. Finish the unused fraction along the rebound.
+  // Leave jaws, pocket mouths and archived tapes on their original path.
+  function slidingBank(index,b,t,span,axis,limit,u,w){
+    const sign=Math.sign(b[axis]),wall=limit-R,impact=b[u]*sign;
+    const over=Math.abs(b[axis])-wall;
+    if(!(impact>0&&over>0))return false;
+    const past=over/impact;
+    if(past>span+1e-9)return false;
+    const other=axis==='x'?'z':'x',cross=b[other]-b[w]*past;
+    if(axis==='x'?Math.abs(cross)<2.6||Math.abs(cross)>47.4:Math.abs(cross)>22.3)return false;
+    const at=Math.max(contactTime,t-past);
+    // Preserve ordering if another ball has already emitted a later
+    // event in this tick. Keep the original step in that case.
+    if(at<events.at(-1)?.t)return false;
+    const factor=bankFactor(at,impact,b[w]);
+    b[axis]=sign*wall;b[other]=cross;
+    if(capture)Object.defineProperty(frames,'bank',{value:{
+      slot:index,t:at*60,x:b.x,z:b.z,
+      incoming:len(impact,b[w]),outgoing:len(impact*.82,b[w]*factor*.977)
+    }});
+    b[u]*=-.82;b[w]*=factor*.977;
+    rail(index,b,at,impact,axis,sign,false);
+    b[axis]+=b[u]*past;b[other]+=b[w]*past;
+    return true
+  }
   record();
   let touched=false,airborneInFrame=false;
   for(let step=1;step<=360*24;step++){
@@ -267,6 +293,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           }
           continue;
         }
+        if(index===sliding&&s.bankV===2&&slidingBank(index,b,t,dt,axis,limit,u,w))continue;
         b[axis]=sign*(limit-R);
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);
@@ -339,7 +366,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         if(v<=0)continue;
         const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
         if(sliding===i||sliding===j)sliding=-1;
-        if(!i&&!touched&&s.bankV===1&&s.shots>0&&!s.online&&!s.missionPocket&&
+        if(!i&&!touched&&(s.bankV===1||s.bankV===2)&&s.shots>0&&!s.online&&!s.missionPocket&&
             !preview&&drag===clothDeceleration&&!b.vx&&!b.vz){
           sliding=j;contactTime=t-back
         }
@@ -370,6 +397,11 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         b.x+=impulse*nx*back;b.z+=impulse*nz*back;
         events.push({type:'hit',from:a.n,n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
         if(measured)rememberBreak(events.at(-1),measured,i,j);
+        if(j===sliding&&s.bankV===2&&back>0){
+          for(const [axis,limit,u,w] of rails){
+            if(slidingBank(j,b,t,back,axis,limit,u,w))break
+          }
+        }
       }
     }
     if(preview&&(changed[0]||cue.out||!moving))break;

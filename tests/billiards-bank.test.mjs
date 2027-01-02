@@ -95,6 +95,117 @@ for(const host of [false,true])test('bank drawing and impact share the rubber co
   if(host)assert.equal(play(state,true).frames.bank,undefined)
  }
 });
+test('standalone sliding banks follow the inbound line all the way to the rubber',()=>{
+ // Recover the measured groove line from the same through-diamond data.
+ for(const v of [80,120,160,220])for(let i=0;i<6;i++){
+  const {state,play,angle,ref}=setup(false,i,v);
+  state.bankV=2;
+  const q=play(state),{frames,events}=q,bank=frames.bank;
+  const at=t=>frame(state,frames,t,false).balls[1];
+  const hit=at(bank.t),from=at(bank.t-.08),to=at(bank.t+.08);
+  const impact=mark(state,frames,events[1],false);
+  const theta=angle-Math.PI/2;
+  const expectedZ=-50+D*((i+1)/2+d*Math.tan(theta));
+  assert.ok(Math.abs(Math.atan2(hit.z-from.z,hit.x-from.x)-theta)<1e-8);
+  assert.ok(Math.abs(hit.z-expectedZ)<1e-8);
+  assert.ok(Math.abs(hit.x-23.88)<1e-9);
+  assert.equal(impact.t,bank.t);
+  assert.ok(Math.abs(impact.z-expectedZ)<1e-8);
+  assert.ok(Math.abs(Math.atan2(to.z-hit.z,hit.x-to.x)*rad-ref)<1.5);
+  assert.ok(Math.abs(angleAfterRail(q,false)-ref)<1.5)
+ }
+});
+
+test('a ball near any straight cushion can rebound during the same step as the hit',()=>{
+ for(const axis of ['x','z'])for(const sign of [-1,1])for(const gap of [.02,.4,3]){
+  const other=axis==='x'?'z':'x',wall=sign*((axis==='x'?25:50)-1.12);
+  const theta=.67,u=Math.cos(theta)*sign,v=Math.sin(theta);
+  const s=rack(9);Object.assign(s,{shots:1,hand:false,bankV:2});
+  s.balls.slice(2).forEach(b=>b.out=true);
+  for(let j=0;j<2;j++){
+   const p=gap+4*(1-j);
+   s.balls[j][axis]=wall-p*u;s.balls[j][other]=-10-p*v
+  }
+  const a=axis==='x'?Math.atan2(u,-v):Math.atan2(v,-u);
+  const {frames,events}=shoot(s,a,.82),bank=frames.bank;
+  assert.ok(events[0].t<events[1].t&&events[1].type==='rail');
+  if(gap===.02)assert.equal(Math.ceil(events[0].t*360),Math.ceil(events[1].t*360));
+  assert.ok(Math.abs(bank[axis]-wall)<1e-9&&Math.abs(bank[other]+10)<1e-9);
+  const at=t=>frame(s,frames,t,false).balls[1];
+  assert.ok(Math.abs(at(bank.t)[other]+10)<1e-8);
+  assert.ok(at(bank.t-.002)[axis]*sign<wall*sign);
+  assert.ok(at(bank.t+.002)[axis]*sign<wall*sign);
+  assert.ok(events.every((e,j)=>!j||e.t>=events[j-1].t))
+ }
+});
+
+test('standalone direct banks preserve the two sound times and allow cancellation',()=>{
+ const build=Function(`
+  const audio={currentTime:1,sampleRate:48000},breakVoices=new Set(),calls=[];
+  let queuedRail,bankAttack;
+  const contactPoint=(base,frames,e,world)=>({world:!!world});
+  const replayRate=()=>.03,showDirector=()=>true,cameraTime=(t,s,r,inverse)=>inverse?t*4:t/4;
+  function sound(type,v,p,e,events,batch){
+   const start=t=>calls.push([type,v,p.world,t]);
+   if(batch)batch.push(start);else start(audio.currentTime);
+   return true
+  }
+  ${club.slice(club.indexOf('function tableContact('),club.indexOf('function prepareBreak('))}
+  return {calls,send:(shot,e)=>tableContact(shot,e.type,e.v,e),cancel(){queuedRail=null;calls.length=0}}
+ `);
+ for(const replay of [false,true]){
+  const events=[{type:'hit',from:0,n:1,t:.01,v:155},{type:'rail',n:1,t:.0102,v:120},
+   {type:'hit',from:0,n:1,t:.013,v:31}];
+  const shot={events,base:{shots:1,bankV:2},frames:{bank:{t:events[1].t*60}},replay};
+  const a=build();
+  a.send(shot,events[0]);
+  assert.equal(a.calls.length,3);
+  for(const e of events.slice(1))a.send(shot,e);
+  assert.deepEqual(a.calls.map(x=>x[0]),['hit','rail','hit']);
+  for(let i=1;i<3;i++)
+   assert.ok(Math.abs(a.calls[i][3]-a.calls[0][3]-(events[i].t-.01)*(replay?2:1))<1e-9)
+ }
+ for(const mode of ['normal','replay','cancel','old','cluster','slow','online','different']){
+  const hit={type:'hit',t:.3,v:120,from:0,n:1},rail={type:'rail',t:.312,v:76,n:mode==='different'?2:1};
+  const shot={base:{shots:1,bankV:mode==='old'?1:2,online:mode==='online'},frames:{bank:{t:rail.t*60}},
+   events:[hit,rail],replay:mode==='replay',scene:mode==='slow'?{}:null};
+  if(mode==='cluster')shot.events.push({type:'hit',t:.315});
+  const a=build();
+  a.send(shot,hit);
+  const paired=['normal','replay','cancel'].includes(mode);
+  assert.equal(a.calls.length,paired?2:1,mode);
+  if(mode==='cancel')a.cancel();
+  a.send(shot,rail);
+  assert.equal(a.calls.length,mode==='cancel'?1:2);
+  assert.deepEqual(a.calls.at(-1).slice(0,3),['rail',76,false]);
+  if(paired&&mode!=='cancel')assert.ok(Math.abs(a.calls[1][3]-a.calls[0][3]-(shot.replay ? .024 : .012))<1e-9)
+ }
+});
+
+test('saved pre-bank, first-generation and fractional banks stay distinct',()=>{
+ const {state,play,angle,p}=setup(false,4,120);
+ const book=notebook('nine',null);
+ for(const bankV of [0,1,2]){
+  const s={...state,bankV},q=play(s);
+  if(bankV===1)assert.ok(Math.abs(q.frames.bank.z+14.970727135277606)<1e-8);
+  const row=JSON.parse(JSON.stringify(snapshot(s,'nine',angle,p,[0,0,0])));
+  book.pin(row);
+  const base=rebuild(row,'nine');
+  assert.equal(base.bankV,bankV);
+  const job=prepareShot(base,angle,p,0,0,0);let part;
+  do{part=job.next()}while(!part.done);
+  assert.deepEqual(part.value.frames,q.frames);
+  assert.deepEqual(part.value.events,q.events);
+  assert.deepEqual(part.value.frames.bank,q.frames.bank)
+ }
+ assert.equal(book.read('pinned').length,3);
+ for(const skip of [{online:true},{shots:0},{missionPocket:1}]){
+  const q=play({...state,...skip,bankV:2}),old=play({...state,...skip,bankV:1});
+  assert.deepEqual(q.frames,old.frames);assert.deepEqual(q.events,old.events);
+  assert.equal(q.frames.bank,undefined)
+ }
+});
+
 test('a paused cushion marker survives a seconds-to-frame round trip without early flashes',()=>{
  const visible=Function(flair.slice(flair.indexOf('function visibleContacts'),flair.indexOf('// Count only balls'))+';return visibleContacts')();
  const marks=[{t:3.7,life:16,kind:'rail'}];
