@@ -1,7 +1,7 @@
 // The board has already been restored when this is called. Rebuild only
 // the plies that were actually removed and check the entire result against
 // the old position before drawing a frame. This never edits the history.
-import {paceOf} from './cinema-time.mjs?v=20270102-jg28';
+import {paceOf} from './cinema-time.mjs?v=20270102-jg29';
 
 const {max,min,round,PI,sin,cos}=Math;
 const clamp=t=>min(1,max(0,t));

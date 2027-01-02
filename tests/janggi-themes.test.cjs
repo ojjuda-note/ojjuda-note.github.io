@@ -7,6 +7,8 @@ const load=async()=>({
  ...await import('../games/janggi/battle-scripts.mjs'),
  ...await import('../games/janggi/capture-3d.mjs'),
  ...await import('../games/janggi/miniatures.mjs'),
+ ...await import('../games/janggi/last-charge.mjs'),
+ ...await import('../games/janggi/grade-charge.mjs'),
  ...await import('../games/janggi/impacts.mjs')
 });
 
@@ -89,7 +91,7 @@ test('projectiles leave the muzzle tangent and reach the cap at every range and 
 });
 
 test('the same wide defence, both kings, distinct retreat lines and white flags in each era',async()=>{
- const {sample,signalFrame,campaigns,janggiRules:r,batchCapacity,colors}=await load();
+ const {sample,signalFrame,campaigns,janggiRules:r,batchCapacity,colors,lastCharge}=await load();
  const scene=probe(batchCapacity),lines=new Set();
  for(const finish of finishes)for(const take of [0,1,2])for(const side of ['c','h'])for(const i of [7,8,9]){
   const cut=sample(r,side,i,take,0,'','normal',finish);
@@ -103,10 +105,19 @@ test('the same wide defence, both kings, distinct retreat lines and white flags 
     assert.equal(shot.camera.zoom,1);assert.equal(shot.camera.yaw,0);
     assert.deepEqual(shot.items,[...pose.items,pose.moving]);
    }
-   if(i===9&&j===58)lines.add(shot.speech);
-   if(i===9&&j===87){
-    assert.ok(scene.white(),finish+' needs the surrender flag');
-    assert.ok(scene.seen.has(side==='c'?colors.h:colors.c));
+   if(i===9){
+    assert.equal(shot.title,'외통');
+    assert.ok(!scene.white()&&!shot.speech&&!shot.camera.field);
+    if(j===56)assert.ok(scene.seen.has(side==='c'?colors.c:colors.h));
+    const king=pose.items.find(p=>p[4]===(side==='c'?7:0));
+    scene.clear();
+    const charge=lastCharge(scene,king,[king],j/100,take,finish);
+    assert.equal(charge.title,'승급');
+    if(j===58)lines.add(charge.speech);
+    if(j===87){
+     assert.ok(scene.white(),finish+' needs the surrender flag');
+     assert.ok(scene.seen.has(side==='c'?colors.h:colors.c));
+    }
    }
   }
  }
@@ -114,15 +125,15 @@ test('the same wide defence, both kings, distinct retreat lines and white flags 
 });
 
 test('battle props complement the original recording without clipping, including quick mate and escape',async()=>{
- const {sample,janggiRules:r,battleTrack}=await load();
+ const {sample,janggiRules:r,battleTrack,promotionFilm}=await load();
  const distinct=new Set();
- for(const finish of [...finishes,'flat'])for(let i=0;i<10;i++){
-  const {motion}=sample(r,'h',i,2,3,'','quick',finish);
-  const pcm=battleTrack(motion.film,finish,12000);
+ for(const finish of [...finishes,'flat'])for(let i=0;i<=10;i++){
+  const film=i===10?promotionFilm('quick',2):sample(r,'h',i,2,3,'','quick',finish).motion.film;
+  const pcm=battleTrack(film,finish,12000);
   let peak=0,energy=0;
   for(const value of pcm){peak=Math.max(peak,Math.abs(value));energy+=value*value}
   assert.ok(peak>.012&&peak<.63&&Number.isFinite(energy));
-  if(i===9)distinct.add(energy);
+  if(i===10)distinct.add(energy);
  }
  assert.equal(distinct.size,6);
 });

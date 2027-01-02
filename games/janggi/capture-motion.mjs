@@ -1,18 +1,17 @@
-import {flight,shardPath,impactDetail,contactMaterial,cartPose,wheelTrail} from './effects.mjs?v=20270102-jg28';
-import {landing} from './cinema-time.mjs?v=20270102-jg28';
+import {flight,shardPath,impactDetail,contactMaterial,cartPose,wheelTrail} from './effects.mjs?v=20270102-jg29';
+import {landing,encircle} from './cinema-time.mjs?v=20270102-jg29';
 import {Pose} from './capture-3d.mjs?v=20270102-jg28';
 import {colors,half,brass,gold,rust,bronze,steel,iron,black,ivory,oak,smooth,ramp,mix,rnd,sides,
  runner,gunner,rod,wheel,standard,cannon,horse,chariot,soldier,spear,shield,elephant,royal} from './miniatures.mjs?v=20270102-jg28';
 const {PI,sin,cos,atan2,hypot,max,min}=Math;
-import {lastCharge} from './last-charge.mjs?v=20270102-jg28';
-import {siege} from './palace.mjs?v=20270102-jg28';
-import {parry,confrontation} from './duels.mjs?v=20270102-jg28';
+import {siege} from './palace.mjs?v=20270102-jg29';
+import {parry,confrontation} from './duels.mjs?v=20270102-jg29';
 
-import {signalUnit} from './palace-units.mjs?v=20270102-jg28';
-import {encounter} from './encounter.mjs?v=20270102-jg28';
-import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg28';
+import {signalUnit,patrol} from './palace-units.mjs?v=20270102-jg29';
+import {encounter} from './encounter.mjs?v=20270102-jg29';
+import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg29';
 
-export {sequence,story,variants,takeNext} from './battle-plan.mjs?v=20270102-jg28';
+export {sequence,story,variants,takeNext} from './battle-plan.mjs?v=20270102-jg29';
 
 function ground(scene){
  scene.put('ground',new Pose([178,197,-14]).scale(1400,1400,1),0x150b0a);
@@ -465,6 +464,41 @@ export function captureFrame(scene,pose,t,finish='oak'){
  return {camera,items,story:motion.film.title||captionFor(finish,motion.film,motion.stone,motion.cap?.p),fade:power};
 }
 
+function surround(scene,king,items,t,take,finish,team){
+ const root=new Pose([king[0],king[1],0]),point=root.at(0,0,4);
+ const strength=ramp(t,0,.26)*(1-ramp(t,.78,1));
+ const size=ramp(t,.021,.179)*(1-ramp(t,.799,.977));
+ const camera=focus(point,t,strength,0,2.17);
+ camera.pitch=mix(.29670597,.485,strength);camera.yaw=0;
+ ground(scene);
+ const field=shrunk(items.filter(item=>item!==king),point,strength);
+ field.push(king);
+ if(size>.001){
+  const hue=finish==='cyber'?0x64eaff:finish==='jade'?0xf9ffbf:gold;
+  const flash=sin(PI*ramp(t,.459,.707));
+  const orbit=root.move(0,0,.87).pitch(half);
+  const radius=26+13*(1-ramp(t,.226,.515));
+  scene.put('hoop',orbit.scale(3.2,radius,radius),hue,.72,.48+flash,.76*size);
+  for(let j=0;j<4;j++){
+   const {angle,radius,advance,brace,stride}=encircle(t,j,take);
+   const axis=root.yaw(angle);
+   const unit=axis.move(radius).yaw(PI);
+   // Keep the four paths clear even at the very edge of the palace.
+   if(finish==='oak'||finish==='classic'){
+    const pedestal=unit.move(0,0,-.56).pitch(half);
+    scene.put('axle',pedestal.scale(.76,9*size,9*size),iron,.63);
+    scene.put('hoop',pedestal.move(.53).scale(1.93,9.16*size,9.16*size),gold,.81,.09);
+   }
+   if(finish==='oak')spear(scene,unit.scale(.94*size),team,stride,.49*advance+.4*brace);
+   else patrol(scene,unit.move(0,0,finish==='classic'?9:14+sin(t*11+j)).scale(1.07*size),finish,team,t);
+   const tip=axis.move(24.4+3.7*(1-advance),0,3.25).yaw(PI);
+   scene.put('spike',tip.scale(3.83*size,2.54*size,1.82*size),hue,.76,.63+flash);
+   if(flash>0)scene.puff(tip.p,12*flash,9*flash,hue,.61*flash,0,j);
+  }
+ }
+ return {camera,items:field,title:'외통',label:'mate',alpha:ramp(t,.339,.525)*(1-ramp(t,.837,.99))};
+}
+
 export function signalFrame(scene,pose,cue,t,finish='oak'){
  const take=pose.motion.film.calls[pose.motion.film.cues.indexOf(cue)]||0;
  const escape=cue==='escape',mate=cue==='mate';
@@ -473,7 +507,7 @@ export function signalFrame(scene,pose,cue,t,finish='oak'){
  const items=[...pose.items,pose.moving];
  const king=items.find(item=>item[4]===index);
  if(!king)return {camera:{},items};
- if(mate)return lastCharge(scene,king,items,t,take,finish);
+ if(mate)return surround(scene,king,items,t,take,finish,side?colors.c:colors.h);
  const origin=new Pose([king[0],king[1],0]);
  const point=origin.at(0,0,4.25);
  const strength=ramp(t,0,.25)*(1-ramp(t,.74,1));

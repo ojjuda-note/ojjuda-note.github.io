@@ -7,7 +7,7 @@ import {strays,hatch} from './strays.mjs?v=20270102-jg28';
 
 const {PI,sin,cos,max,min}=Math;
 const tau=2*PI;
-export {lines} from './royal-dialogue.mjs?v=20270102-jg28';
+export {lines} from './royal-dialogue.mjs?v=20270102-jg29';
 // A short piece of acting between the double take and the surrender. Offsets
 // go to zero before the hand changes props. Time follows the shot, not RAF.
 export function reaction(t,finish,take){

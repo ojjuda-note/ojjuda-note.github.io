@@ -1,7 +1,7 @@
 // Read-only positions. Forbidden pairings are detached poses in this viewer,
 // never a call to the arbiter, the move handler, storage or a game service.
-import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg28';
-import {matchup,sequence,variants} from './battle-plan.mjs?v=20270102-jg28';
+import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg29';
+import {matchup,moveSignal,sequence,variants} from './battle-plan.mjs?v=20270102-jg29';
 const pieces={13:'k',76:'K',31:'p',62:'P'};
 export const examples=[
  ['포','다리를 넘어 포격',54,59,{...pieces,54:'C',56:'P',59:'p'}],
@@ -13,7 +13,7 @@ export const examples=[
  ['궁','옥새의 일격',76,67,{...pieces,67:'h'}],
  ['장군','궁을 겨눈 칼날',36,40,{13:'k',76:'K',27:'p',36:'R',62:'P'}],
  ['멍군','공격을 막는 방패',48,49,{...pieces,48:'R',49:'r'}],
- ['외통','궁의 마지막 수',44,8,{4:'k',22:'P',36:'R',44:'R',76:'K',27:'p'}]
+ ['외통','왕을 사방에서 포위',44,8,{4:'k',22:'P',36:'R',44:'R',76:'K',27:'p'}]
 ];
 
 export const targets='CRHEAP';
@@ -30,6 +30,7 @@ export function sample(rules,side,index,take=0,reaction=0,target='',pace='normal
    start=guards[attacker];end=21;
    position={...pieces,[start]:attacker,21:'a'};
    if(attacker==='C')position[19]='P';
+   if(key==='RA'||key==='PA'){delete position[13];position[14]='k'}
   }else position={...position,[end]:target.toLowerCase()};
  }
  const indexOf=s=>side==='c'?Number(s):89-s;
@@ -70,7 +71,8 @@ export function replayCut(rules,prior,input){
  const before=rules.status(prior);
  if(before.over)return null;
  const s=rules.apply(prior,move),after=rules.status(s);
- const index=after.reason==='checkmate'?9:before.check?8:after.check?7:p?'CRHEAPK'.indexOf(stone.toUpperCase()):-1;
+ const cue=moveSignal(after,before.check);
+ const index=cue?{mate:9,check:7,escape:8}[cue]:p?'CRHEAPK'.indexOf(stone.toUpperCase()):-1;
  if(index<0)return null;
  return {prior,s,move,after,index,side,target:p?.toUpperCase()||'',
   shot(take,reaction,pace,material){
@@ -217,7 +219,7 @@ export function preview({diagram,rules,material,sound,silence,paceControl,record
   dialog.classList.toggle('jg-imaginary',virtual);
   reaction.hidden=record?!motion.film.shot:!selected;
   const faction=side==='c'?'초':'한',defeated=side==='c'?'한':'초';
-  const signal=current===9?'외통 · '+defeated+'의 마지막 명령':faction+'의 '+label;
+  const signal=current===9?'외통 · '+defeated+'의 궁 포위':faction+'의 '+label;
   note.textContent=virtual?'가상 결투 · '+rule:selected?motion.film.title:
    signal+' · '+(attack.selectedIndex+1)+' / '+attack.length;
   if(record)note.textContent=s.n+'수 · '+note.textContent;
@@ -225,7 +227,7 @@ export function preview({diagram,rules,material,sound,silence,paceControl,record
   busy(true);
   let renderer;
   try{
-   renderer=material==='flat'?await import('./ink-battle.mjs?v=20270102-jg28'):await import('./board-3d.mjs?v=20270102-jg28');
+   renderer=material==='flat'?await import('./ink-battle.mjs?v=20270102-jg29'):await import('./board-3d.mjs?v=20270102-jg29');
   }catch{
    if(id===sequenceId&&dialog.open){
     busy(false);loading=false;

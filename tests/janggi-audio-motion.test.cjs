@@ -19,16 +19,17 @@ test('every material has a distinct recorded contact profile and preserves the s
 
 test('each call belongs to the right army, fits the cue and never spills into the next turn',async()=>{
  const {orders}=await table(),{timing}=await import('../games/janggi/cinema-time.mjs');
- for(const stone of ['r','R'])for(const cues of [['mate'],['escape','check'],['check'],['escape']]){
+ for(const stone of ['r','R'])for(const cues of [['charge'],['mate'],['check'],['escape']]){
   for(const pace of ['quick','normal','slow'])for(let take=0;take<3;take++){
    const f={...timing('R',465,true,cues,pace),calls:cues.map(()=>take),cues};
    const events=orders(f,stone);
+   assert.equal(events.length,cues[0]==='mate'?0:1);
    let previous=0;
    for(const e of events){
     const end=e.delay+e.length/e.rate;
     assert.ok(e.delay>previous&&end<=f.total/1000);
     assert.ok(e.start>=0&&e.start+e.length<=16);
-    const blue=(stone==='R')!==(e.cue==='mate');
+    const blue=(stone==='R')!==(e.cue==='charge');
     assert.equal(e.voice,blue?'c':'h');
     previous=end;
    }
@@ -100,11 +101,10 @@ test('weight bearing feet stay planted, a fallen guard gets up, and the thrown p
  }
 });
 
-test('18 royal endings keep their original speech rate, voice, and syllables at all three speeds',async()=>{
+test('18 promotion endings keep their original speech rate, voice, and syllables at all three speeds',async()=>{
  const {timing,cueWindow,frameAt,beatTime,replyMs}=await import('../games/janggi/cinema-time.mjs');
  const {lines,reply,jaw}=await import('../games/janggi/royal-dialogue.mjs');
- const {sample}=await import('../games/janggi/capture-preview.mjs');
- const {janggiRules}=await import('../games/janggi/worker-rules.mjs');
+ const {promotionFilm}=await import('../games/janggi/grade-charge.mjs');
  const {orders}=await table();
  const captions=new Set();
  for(const material of ['oak','flat','classic','jade','plastic','cyber']){
@@ -114,9 +114,8 @@ test('18 royal endings keep their original speech rate, voice, and syllables at 
     const voice=side==='c'?'h':'c',offset=(take+(side==='c'?3:0))*3.2;
     let before;
     for(const pace of ['slow','normal','quick']){
-     const {motion}=sample(janggiRules,side,9,take,0,'',pace,material);
-     const {film}=motion;
-     const [call]=orders(film,motion.stone);
+     const film=promotionFilm(pace,take);
+     const [call]=orders(film,side==='c'?'K':'k');
      assert.equal(call.voice,voice);
      const clip=reply(film,call.voice,material);
      assert.equal(clip.start,offset);assert.equal(clip.length,3);
@@ -137,19 +136,19 @@ test('18 royal endings keep their original speech rate, voice, and syllables at 
  }
  assert.equal(captions.size,18);
  for(const pace of ['slow','normal','quick']){
-  const film={cues:['mate'],...timing('P',499,false,['mate'],pace)};
+  const film={cues:['charge'],...timing('P',499,false,['charge'],pace)};
   const {start,span}=cueWindow(film,0);
   let last=-1;
   for(let i=0;i<1000;i++){
    const ms=span*i/1000;
    const {pose}=frameAt(film,start+ms);
    assert.ok(pose>last);last=pose;
-   assert.ok(Math.abs(beatTime('mate',pose,span)-ms)<.08);
+   assert.ok(Math.abs(beatTime('charge',pose,span)-ms)<.08);
   }
  }
 });
 
-test('a skipped mate cannot replay its reply, even if the next theme decodes first',async t=>{
+test('a skipped promotion cannot replay its reply, even if the next theme decodes first',async t=>{
  const {createTableSound}=await table();
  const {timing}=await import('../games/janggi/cinema-time.mjs');
  const bank={},events=[];
@@ -166,7 +165,7 @@ test('a skipped mate cannot replay its reply, even if the next theme decodes fir
   createBuffer(){return {duration:15,copyToChannel(){}}},
   decodeAudioData:async era=>({duration:19.2,era})};
  const sound=createTableSound();
- const film={type:'R',shot:false,cues:['mate'],calls:[1],...timing('R',369,false,['mate'],'normal')};
+ const film={type:'R',shot:false,cues:['charge'],calls:[1],...timing('R',369,false,['charge'],'normal')};
  const play=material=>sound.play(context,{}, {duration:.24},{event:'place',stone:'R',material,film});
  assert.equal(await sound.prepareReply(context,'toString'),null);
  assert.equal(await sound.prepareReply(context,'../other'),null);
@@ -205,7 +204,7 @@ test('a native player checks the speaker before raising the volume and cannot ou
   pause(){this.paused=true}
  };
  const sound=createTableSound();
- const film={type:'R',shot:false,cues:['mate'],calls:[2],...timing('R',369,false,['mate'],'normal')};
+ const film={type:'R',shot:false,cues:['charge'],calls:[2],...timing('R',369,false,['charge'],'normal')};
  const play=()=>sound.playMedia({event:'place',stone:'R',material:'plastic',film});
  const [command]=orders(film,'R'),answer=reply(film,command.voice,'plastic');
  play();
