@@ -183,6 +183,42 @@ module.exports=async function online(browser,world,fixtureRoute){
      if(committed)assert.deepEqual(result.balls,first.moves[0].f)
     }
     console.log('Lost acknowledgement with and without a committed shot OK')
+    // No polling and no reply at all. A duplicate snapshot can include
+    // the next player's move while the first submit is still pending.
+    for(const queued of [false,true]){
+     const initial={...first,id:'broadcast-'+queued,moves:[],turn:'p1'};
+     await join(one,initial,'a');
+     await one.evaluate(()=>{window.holdReply=true});
+     assert.equal(await fire(one),true);
+     const snapshot={...(queued?second:first),id:initial.id};
+     await one.evaluate(([before,record])=>{
+      receive({...record,id:'another-table'});receive(before);
+      if(billiardTest.state().anim||billiardTest.state().moveCount)throw Error('unconfirmed shot');
+      receive(record);receive(record);receive(before)
+     },[initial,snapshot]);
+     await settled(one,snapshot.moves.length);
+     const result=await read(one);
+     assert.equal(result.shots,snapshot.moves.length);
+     assert.equal(result.turn,snapshot.turn);
+     assert.deepEqual(result.balls,snapshot.moves.at(-1).f);
+     assert.equal(result.cards,0);
+     await one.evaluate(()=>{window.failReply();window.holdReply=false;delete window.failReply});
+     await push(one,snapshot);
+     assert.deepEqual(await read(one),result)
+    }
+    const alternate={...first,id:'other-device',moves:[],turn:'p1'};
+    const replacement=verifyAction(alternate,'a',{action:'game_shot',p_ply:0,p_move:{s:[1,0,312,0,0]}});
+    await join(one,alternate,'a');
+    await one.evaluate(()=>{window.holdReply=true});
+    assert.equal(await fire(one),true);
+    await push(one,{...alternate,moves:[replacement.move],turn:replacement.turn});
+    await one.waitForFunction(()=>billiardTest.state().anim||billiardTest.state().moveCount===1);
+    const angle=await one.evaluate(()=>billiardTest.state().anim?.angle);
+    if(angle!=null)assert.equal(angle,Math.PI/2);
+    await settled(one,1);
+    assert.deepEqual((await read(one)).balls,replacement.move.f);
+    await one.evaluate(()=>{window.failReply();window.holdReply=false;delete window.failReply});
+    console.log('Playing snapshots recover stalled submissions once, including queued shots')
    }
   }
   assert.deepEqual(errors,[])
