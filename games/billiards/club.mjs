@@ -352,7 +352,13 @@ function queueReturn(shot,event,play){
 function playReturns(shot,t){
  for(const item of pocketReturns){
   if(!shot||shot.frames!==item.frames||shot.cut!==item.cut||shot.dismissed||
-     shot.paused!=null||!enabled||document.hidden||!output||audio.state!=='running'){
+     !enabled||document.hidden){
+   pocketReturns.delete(item);continue
+  }
+  // A paused replay has no audio graph. Keep only the future return
+  // belonging to this cut until its visible drop resumes.
+  if(shot.replay&&shot.paused!=null)continue;
+  if(shot.paused!=null||!output||audio.state!=='running'){
    pocketReturns.delete(item);continue
   }
   const p=item.pot,fx=arcade&&!reducedFX?.matches;
@@ -365,9 +371,9 @@ function playReturns(shot,t){
  }
 }
 let pendingCue,bankAttack,queuedRail,breakCue;
-function silence(){
+function silence(keepReturns=false){
  bankAttack=null;queuedRail=null;breakCue=null;breakVoices.clear();pendingCue?.();
- pocketReturns.clear();
+ if(!keepReturns)pocketReturns.clear();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -2140,7 +2146,7 @@ requestAnimationFrame(tick);
 prepareDesktopAudio();
 function pauseReplay(hold){
  if(!clip?.replay)return;
- if(hold){clip.paused??=now();silence()}
+ if(hold){clip.paused??=now();silence(true)}
  else if(clip.paused!=null){clip.start+=now()-clip.paused;delete clip.paused}
  dirty=true
 }
@@ -2159,7 +2165,8 @@ $('seek').oninput=e=>{
  const index=Number(e.target.value)/1000*(duration(clip)-1);
  clip.start=(clip.paused??now())-index/replayRate(clip);
  Object.assign(clip,{anchor:index,clockOff:null,clockStarted:false,gasp:false,hush:false,landed:false});
- if(output)silence();clip.cursor=null;clip.seekAt=index;
+ if(output||pocketReturns.size)silence();
+ clip.cursor=null;clip.seekAt=index;
  dirty=true
 };
 const points=new Map();

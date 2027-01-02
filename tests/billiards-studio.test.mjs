@@ -259,6 +259,36 @@ test('the return channel follows the actual drop and never outlives its tape',()
   assert.equal(played.length,0);assert.equal(u.pocketReturns.size,0)
  }
 });
+test('pause keeps an unplayed pocket return until the same replay reaches the drop',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const setup=Function('timeline',`
+  let output={},enabled=true,bankAttack,queuedRail,breakCue,pendingCue,room,burstAt,burst,maxLatched,volume;
+  const audio={state:'running',currentTime:1},document={},reducedFX={matches:false},arcade=true;
+  const breakVoices=new Set(),bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell;
+  const contacts={...bell,admits:()=>true},pressure=()=>{},endRoll=()=>{};
+  ${src.slice(src.indexOf('const pocketReturns='),src.indexOf('let pendingCue,'))}
+  ${src.slice(src.indexOf('function silence('),src.indexOf('function syncVolume()'))}
+  return {queueReturn,playReturns,pocketReturns,silence,document,audio,
+   pause(){silence(true);output=null},resume(){output={};audio.currentTime=3}}
+ `);
+ for(const action of ['resume','mute','leave','cut','hidden','repeat']){
+  const u=setup(()=>({pots:[{n:5,t:61,duration:31},{n:9,t:63,duration:35}]}));
+  const shot={frames:[],cut:0,replay:true},calls=[];
+  for(const n of [5,9])u.queueReturn(shot,{n},now=>calls.push([n,now]));
+  shot.paused=0;u.pause();u.playReturns(shot,70);u.playReturns(shot,70);
+  assert.deepEqual(calls,[]);assert.equal(u.pocketReturns.size,2);
+  if(action==='mute')u.silence();
+  if(action==='leave')u.playReturns(null,70);
+  if(action==='cut'){shot.cut++;u.playReturns(shot,70);shot.cut--}
+  if(action==='hidden'){u.document.hidden=true;u.playReturns(shot,70);u.document.hidden=false}
+  u.resume();delete shot.paused;u.playReturns(shot,91.99);
+  assert.deepEqual(calls,[]);u.playReturns(shot,92);
+  if(action==='repeat'){shot.paused=2;u.pause();u.playReturns(shot,92);u.resume();delete shot.paused}
+  u.playReturns(shot,93);u.playReturns(shot,98);u.playReturns(shot,99);
+  assert.deepEqual(calls,['resume','repeat'].includes(action)?[[5,3],[9,3]]:[],action);
+  assert.equal(u.pocketReturns.size,0)
+ }
+});
 test('a slow break replay cannot add muted cushions, landings or return channels',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const start=src.indexOf('function sound(type,v,ball,event,events,batch){');
@@ -410,7 +440,7 @@ test('tight bank sounds retain residual spacing across frames, replay and cancel
   mixer(2,hit,events,shot);
   assert.equal(mixer(2,rail,[hit,rail],shot),2)
  }
- const stop=src.slice(src.indexOf('function silence()'),src.indexOf('function syncVolume()'));
+ const stop=src.slice(src.indexOf('function silence('),src.indexOf('function syncVolume()'));
  assert.match(stop,/bankAttack=null/);
  assert.match(src,/src\.start\(when\+mix\.delay\)/)
 });
@@ -495,7 +525,7 @@ test('a tight replay bank schedules the cushion once across refreshes, respectin
   assert.equal(calls.filter(c=>c[0]==='rail').length,1);
   assert.ok(Math.abs(calls.at(-1)[3]-(['same','split'].includes(mode)?2.016+512/48000:2.018))<1e-9)
  }
- assert.match(src,/function silence\(\)\{\s*bankAttack=null;queuedRail=null;/)
+ assert.match(src,/function silence\(keepReturns=false\)\{\s*bankAttack=null;queuedRail=null;/)
 });
 
 test('the local host schedules both bank voices from one clock without moving online or observer events',()=>{
@@ -630,7 +660,7 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   const bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell,endRoll=()=>{},pressure=()=>{};
   let enabled=true,output={},volume,room,queuedRail,pendingCue,bankAttack,breakCue,burstAt,burst,maxLatched;
   const pocketReturns=new Set();
-  ${src.slice(src.indexOf('function silence()'),src.indexOf('function syncVolume()'))}
+  ${src.slice(src.indexOf('function silence('),src.indexOf('function syncVolume()'))}
   ${src.slice(src.indexOf('function sound(type,'),src.indexOf('// Use the impact frame'))}
   ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
   const roll=()=>{};
