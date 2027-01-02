@@ -17,9 +17,9 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=14';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=42';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=43';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d80';
+import {build,overhead} from './scene.mjs?v=3d81';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -2019,13 +2019,14 @@ function frame(base,frames,t,world,marks){
   const bend=world&&!base.online&&a.railTurn;
   if(bend?.slot===j&&!out){
    const n=path?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
-   const at=(bend.t-i)*n;
+   const face=bend.second&&(bend.second.t-i)*n<=step+1?bend.second:bend;
+   const at=(face.t-i)*n;
    if(at>=step&&at<=step+1){
     const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;
     const point=axis=>!k?a[idx+axis]:path?path[idx2+axis]:b[idx+axis];
     const mix=k===at?0:(u-at)/(k-at);
-    x=(bend.x+(point(0)-bend.x)*mix)/10-25;
-    z=(bend.z+(point(1)-bend.z)*mix)/10-50
+    x=(face.x+(point(0)-face.x)*mix)/10-25;
+    z=(face.z+(point(1)-face.z)*mix)/10-50
    }
   }
   // A straight chord between the two 60 Hz samples misses the rubber.

@@ -32,6 +32,41 @@ test('embedded flat rail flashes, audio and the drawn centre meet on the crossin
    check(!tape.events.some(r=>r.railTurn)&&!tape.frames.some(r=>r.railTurn))
  }
 });
+test('local carom corners keep separate faces, speed and sound across the two contacts',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [kind,cue,dx,dy,v] of [
+  ['carom4',0,.829038,.559193,2098],['carom4',1,.233445,-.97237,2064],
+  ['carom3',0,.34202,-.939693,2133],['carom3',1,.688355,-.725374,2240],
+  ['carom4',0,.819152,.573576,2169],['carom3',0,-.707107,.707107,2240]
+ ]){
+  const s=nn(kind,10);s.turn=cue?'p2':'p1';
+  const q={dx,dy,v,top:0,side:0},tape=ta(s,q),{events,frames}=tape,[a,b]=events;
+  check(a.t==='cush'&&b.t==='cush'&&b.s-a.s<=10);
+  if(a.s===b.s){check(!a.railTurn&&!b.railTurn);continue}
+  check(a.railTurn.vertical!==b.railTurn.vertical&&a.railTurn.t<b.railTurn.t);
+  check((a.railTurn.second===b.railTurn)===!cue);
+  const base={carom:true,cue,balls:s.balls.map(b=>({n:b.id}))},shot={...tape,base,world:true};
+  const cursor=replayCursor(),heard=[];
+  const run=t=>cursor(shot,t,(kind,v,r)=>{if(kind==='rail')heard.push(r)});
+  const pos=u=>draw(base,frames,u,true).balls[cue];
+  for(const e of [a,b]){
+   const m=contactPoint(base,frames,e,true),t=m.t,i=Math.floor(t);
+   near([Math.hypot(pos(t).x-m.x,pos(t).z-m.z)],[1.1]);
+   run(t-.00001);check(!heard.includes(e));run(t);run(t);
+   for(const sign of [-1,1]){
+    const x=pos(t+sign*.001),z=pos(t+sign*.002);
+    const speed=Math.hypot(z.x-x.x,z.z-x.z)*60000;
+    const mix=rollMix(frames[i],frames[i+1],true,cue,{audioPan:()=>0},i,t-i+sign*.001);
+    near([mix[0].speed],[speed],.0001)
+   }
+  }
+  check(heard.length===2&&heard[0]===a&&heard[1]===b);
+  check(!ta(s,q,true,true).events.some(e=>e.railTurn))
+ }
+});
 test('carom roll and cloth speed follow each solver step through the rail on either turn',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
