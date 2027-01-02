@@ -450,6 +450,45 @@ test('a pocket on another ball never hides the preceding cushion',()=>{
   check(!ta(st,q,true,true).events.some(e=>e.pocketTime!=null))
  }
 });
+test('two distant pool cushions share a tick without reordering either ball',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [step,dx,dy,v,top,side] of [
+  [681,-.70538,-.708829,2138,.5,.42],[1320,.775455,.631403,1736,-.2,-.7],
+  [1044,-.311027,.950401,2102,-.12,-.73]
+ ]){
+  const st=nn('pool8',10);st.bankV=1;
+  const q={dx,dy,v,top,side},tape=ta(st,q),{frames:f,events}=tape;
+  const group=events.filter(e=>e.s===step),[a,b]=group.map(e=>e.railTurn);
+  check(group.length===2&&a.sharedTime&&b.sharedTime&&a.slot!==b.slot&&a.t===b.t);
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},play=replayCursor(),heard=[];
+  const seek=u=>play(shot,u,(kind,v,o)=>{if(group.includes(o))heard.push(o)});
+  const pos=u=>draw(base,f,u,true).balls;
+  const {left,right,t}=a;
+  seek(t-.00001);check(!heard.length);seek(t);seek(t);
+  check(heard.length===2&&heard.every((e,j)=>e===group[j]));
+  for(const e of group){
+   const m=contactPoint(base,f,e,true),j=e.b,p=pos(t)[j];
+   near([Math.hypot(p.x-m.x,p.z-m.z),m.t],[1.1,t]);
+   for(let u=left;u<right;u+=1/64){
+    const all=pos(u),y=all[j];
+    check(!all.some((v,k)=>k!==j&&!v.out&&Math.hypot(y.x-v.x,y.z-v.z)<2.199999))
+   }
+   for(const u of [t-.001,t+.001]){
+    const i=Math.floor(u),v=pos(u)[j],w=pos(u+.00001)[j];
+    const speed=rollMix(f[i],f[i+1],true,j,{audioPan:()=>0},i,u-i)[0].speed;
+    near([speed],[Math.hypot(v.x-w.x,v.z-w.z)*6e6],.0001)
+   }
+   const end=tapeRoll(f,j,right,true,1.1);tapeRoll(f,j,left,true,1.1);
+   near(end,tapeRoll(f,j,right,true,1.1))
+  }
+  check(!/sharedTime|jawPass|railTurn/.test(JSON.stringify(tape)));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).events.some(e=>e.railTurn))
+ }
+});
 test('a local rail just before a pot stays visible and audible through the actual entry',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
@@ -457,11 +496,15 @@ test('a local rail just before a pot stays visible and audible through the actua
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
  const pos={mode:'local',anim:{position:0}};
  const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
- for(const [k,p] of [[196,.99],[340,1],[380,.96],[524,.97],[196,.90],[524,.90]]){
+ for(const [k,p,spin] of [[196,.99],[340,1],[380,.96],[524,.97],[196,.90],[524,.90],
+  [220,1,{dx:.202925,dy:-.979194,v:1691,top:-.45,side:.49}],
+  [221,1,{dx:.511805,dy:.859101,v:1463,top:-.6,side:-.01}],
+  [330,1,{dx:.30174,dy:-.95339,v:1879,top:-.58,side:.21}]]){
   const st=nn('pool8',10),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  if(spin)Object.assign(q,spin);
   const tape=ta(st,q),{frames:f,events}=tape,[rail,pot]=events.slice(-2);
   const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
   const r=rail.railTurn,t=pot.pocketTime,shot={...tape,world:true,base};
@@ -471,6 +514,7 @@ test('a local rail just before a pot stays visible and audible through the actua
   check(mark.t===r.t&&drop.t===t&&t===pot.s/10+1&&r.t<t&&!mark.reject);
   near([Math.hypot(ball(r.t).x-mark.x,ball(r.t).z-mark.z)],[1.1]);
   near([ball(t).x,ball(t).z],[drop.x,drop.z]);
+  if(spin)check(!!r.jaw===(k!==220)&&r.t>rail.s/10+.89&&r.t<rail.s/10+1.11);
   check(!ball(t).out&&!mix(t+.0001));
   for(const u of [(r.left+r.t)/2,r.t+.001,t-.001]){
    const b=ball(u),c=ball(u+.00001);

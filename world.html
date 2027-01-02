@@ -156,7 +156,7 @@
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-makgo-name1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261227-webnames1"></script>
-<script defer src="/features/arcade/game-practice-menu.js?v=20270102-billiards206"></script>
+<script defer src="/features/arcade/game-practice-menu.js?v=20270102-billiards207"></script>
 <script id="mole-round-fallback">
 // Shared with the inline arcade fallback so a missing art bundle uses the same round.
 window.OjjudaMoleRound ??= (() => {
@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270102-billiards206" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270102-billiards207" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -543,7 +543,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20270101-billiards98" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/world-game-screen.css?v=20261214-game-notice1">
 <script defer src="/shared/games/world-game-focus.js?v=20261204-arcade-focus1"></script>
-<script src="/shared/games/multiplayer-entry.js?v=20270102-billiards206" defer></script>
+<script src="/shared/games/multiplayer-entry.js?v=20270102-billiards207" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-promotions.css?v=20261204-agit-design1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/arcade/library.css?v=20261213-menu2">
 <script src="/features/arcade/library.js?v=20261220-night14" defer></script>
@@ -1490,11 +1490,40 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
     const a=row(turn);
     if(!a||row(other)!==a)continue;
     if(turn.t>other.t){
+     if(d){
+      // Keep the earlier measured contact. The first ball can be
+      // very close to the rail at the saved frame, so distribute
+      // its adjustment over the preceding frame as well.
+      const t=other.t,i=Math.floor(t),left=i-1,right=i+1;
+      const start=m[left],end=m[right],j=3*slot,k=3*other.slot;
+      if(left<1||turn.t-t>1/an||t<=i||prev?.s>=event.s-2*an||
+         after?.s<=event.s+2*an||!start[j+2]||!start[k+2]||
+         start.height||a.height||end.height||start.railTurn||a.railTurn||
+         start.jawPass||a.jawPass||m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)continue;
+      const {x,z,vertical}=turn;
+      const incoming=Math.hypot(start[j]-x,start[j+1]-z)*6/(t-left);
+      const outgoing=Math.hypot(end[j]-x,end[j+1]-z)*6/(right-t);
+      if((turn.t-t)/(t-left)>.05||(turn.t-t)/(right-t)>.1||
+         outgoing>incoming||outgoing<incoming*.65||incoming>Er/10)continue;
+      const u=1/(t-left),mx=start[j]+u*(x-start[j]),mz=start[j+1]+u*(z-start[j+1]);
+      if(Math.hypot(mx-a[j],mz-a[j+1])>1)continue;
+      const path=[[left,start[j],start[j+1],start[k],start[k+1]],
+       [i,mx,mz,a[k],a[k+1]],[t,x,z,other.x,other.z],
+       [right,end[j],end[j+1],end[k],end[k+1]]];
+      if(!safePairPath([slot,other.slot],path))continue;
+      const pass={slot,t,x,z,vertical,left,right,ax:start[j],az:start[j+1],
+       bx:end[j],bz:end[j+1],incoming,outgoing,sharedTime:true};
+      Object.defineProperty(start,'jawPass',{value:pass});
+      Object.defineProperty(a,'jawPass',{value:pass});
+      Object.defineProperty(event,'railTurn',{value:pass});
+      mark(other,a);next.railTurn.sharedTime=true;
+      n++;continue
+     }
      // Solver order breaks ties by slot. When sub-tick times cross,
      // meet at their midpoint and spread the adjustment over the
      // whole frame. Never compress the final fraction of a tick.
      const t=(turn.t+other.t)/2,i=Math.floor(t);
-     if(d||turn.t-other.t>1/an||!(i<t&&t<i+1)||a.height||m[i+1].height)continue;
+     if(turn.t-other.t>1/an||!(i<t&&t<i+1)||a.height||m[i+1].height)continue;
      const safe=r=>{
       const j=r.slot*3;
       const distance=p=>Math.hypot(p[j]-r.x,p[j+1]-r.z);
@@ -1753,18 +1782,26 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
    Object.defineProperty(a,'jawPass',{value:pass});
    entry.start=left;entry.t=right;entry.ax=x;entry.az=z
   }
-  // A short flat bank into a pocket used to draw a straight line
+  // A short bank into a pocket used to draw a straight line
   // through the bounce. Both events must use the rack's extra frame.
   if(d&&m.pocketEntries)for(const turn of turns){
-   const {event,index,slot,t,x,z,vertical}=turn;
+   const {event,index,slot,x,z,vertical,jaw}=turn;
    const entry=m.pocketEntries[slot],pot=f[index+1];
-   if(!entry||turn.jaw||event.railTurn||event.bankTime!=null||
-      pot?.t!=='pocket'||pot.b!==slot||entry.start!==event.s/an)continue;
-   const left=Math.floor(t),right=1+pot.s/an,j=slot*3,a=m[left];
-   if(left<1||!a?.[j+2]||t<=left||right<=t||right>m.length-1)continue;
+   if(!entry||turn.crossing!=null||event.railTurn||event.bankTime!=null||
+      pot?.t!=='pocket'||pot.b!==slot||pot.pocketTime!=null||entry.start<event.s/an||entry.start>event.s/an+1)continue;
+   const left=Math.floor(turn.t),right=1+pot.s/an,j=slot*3,a=m[left];
+   if(!a?.[j+2])continue;
+   // The rounded end and the flat rail have different normals.
+   // Estimate the jaw time from the approach, not the exit velocity.
+   const t=jaw?left+Math.hypot(a[j]-x,a[j+1]-z)*60/turn.speed:turn.t;
+   if(jaw&&(Math.abs(t-1-event.s/an)>.11||t>=left+1))continue;
+   if(left<1||t<=left||right<=t||right>m.length-1)continue;
    if(f[index-1]?.s/an>=left-2||f[index+2]?.s/an<=right+1)continue;
    if(m.bank?.slot===slot&&left<=Math.floor(m.bank.t)+1)continue;
-   if(vertical?(a[j]-x)*(entry.x-x)<=0:(a[j+1]-z)*(entry.z-z)<=0)continue;
+   if(jaw){
+    const clear=(px,pz)=>(px-x)*(x-jaw.x)+(pz-z)*(z-jaw.z)>0;
+    if(!clear(a[j],a[j+1])||!clear(entry.x,entry.z))continue
+   }else if(vertical?(a[j]-x)*(entry.x-x)<=0:(a[j+1]-z)*(entry.z-z)<=0)continue;
    const incoming=Math.hypot(a[j]-x,a[j+1]-z)*6/(t-left);
    const outgoing=Math.hypot(entry.x-x,entry.z-z)*6/(right-t);
    if(!(outgoing>0&&outgoing<=incoming*1.03&&outgoing>=incoming*.55&&
@@ -1776,7 +1813,20 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
     }
    }
    if(blocked)continue;
+   if(jaw||entry.start>event.s/an){
+    // Both legs stay in the box of the three measured centres.
+    for(let h=0;h<a.length;h+=3){
+     if(h===j||!a[h+2])continue;
+     const b=m[Math.ceil(right)];
+     if(Math.min(a[h],b[h])<=Math.max(a[j],x,entry.x)+22&&
+        Math.max(a[h],b[h])>=Math.min(a[j],x,entry.x)-22&&
+        Math.min(a[h+1],b[h+1])<=Math.max(a[j+1],z,entry.z)+22&&
+        Math.max(a[h+1],b[h+1])>=Math.min(a[j+1],z,entry.z)-22)blocked=true
+    }
+    if(blocked)continue
+   }
    const pass={slot,t,x,z,vertical,left,right,ax:a[j],az:a[j+1],bx:entry.x,bz:entry.z,incoming,outgoing};
+   if(jaw)pass.jaw=jaw;
    Object.defineProperty(event,'railTurn',{value:pass});
    Object.defineProperty(pot,'pocketTime',{value:right});
    for(let k=left;k<right;k++)Object.defineProperty(m[k],'jawPass',{value:pass});
@@ -2372,7 +2422,7 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
    rl(Ke(k.aim.dx,k.aim.dy,speed,top,side,pos,online?Mo:40),null,online?null:stroke,feedback,tape,online?null:onLocal);return true;
   }
  };
- frame.src='/games/billiards/club.html?v=3d231';o.append(frame);k.ov=o;
+ frame.src='/games/billiards/club.html?v=3d232';o.append(frame);k.ov=o;
  o.addEventListener('click',Ph);document.body.appendChild(o);window.OjjudaGameFocus?.mount(o);document.body.classList.add('gaming');
 }
 function mn(){blCancelPinch();window.removeEventListener("blur",blCancelPinch);window.removeEventListener("resize",blCancelPinch);document.removeEventListener("visibilitychange",blCancelPinch);blStopFineAim();window.removeEventListener("blur",blStopFineAim);document.removeEventListener("visibilitychange",blStopFineAim);let t=document.getElementById("gov");t&&(gt.rollStop(),k&&(cancelAnimationFrame(k.raf),k.layoutObserver?.disconnect(),window.removeEventListener("resize",k.fit),window.removeEventListener("pointerup",ip),window.removeEventListener("pointercancel",ip),window.removeEventListener("pointermove",jh),window.removeEventListener("pointerup",Ih),window.removeEventListener("pointercancel",blCancelPower),window.removeEventListener("blur",blCancelPower),window.removeEventListener("keydown",k.keyH),k.powering=!1,k.powerPointer=null,k.power=0),t.remove(),document.body.classList.remove("gaming"),Uo())}var Ht=t=>K+t,It=t=>K+t;// Common lacquer finish and contact lighting for carom and rotating pool balls.
@@ -2796,7 +2846,7 @@ for(let t of Object.keys(Zo))Va(t,{name:`당구 ${Zo[t].name}`,emoji:Zo[t].emoji
  const r=nine?{rules:'가장 낮은 번호의 공을 먼저 맞히고 9번 공을 넣으면 이겨요.'}:Zo[t];
  let opening;
  try{opening=localStorage.getItem('ojjuda.billiards.opening')}catch{}
- const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d231';
+ const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d232';
  return `<div class="game-entry ge-board-entry" data-entry-key="billiards"><button class="ge-close" data-act="close" aria-label="닫기">×</button><h3 class="ge-title">당구 종목 선택</h3>
  <div class="seg bd-seg bl-pick" role="group" aria-label="종목">${Object.entries(kinds).map(([l,name])=>`<button class="${t===l?'on':''}" data-act="bl-kind" data-v="${l}" aria-pressed="${t===l}">${name}</button>`).join('')}</div>
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" data-local-only="${nine}" aria-pressed="false">${nine?'둘이서 하기':'상대와 하기'}</button></div>
@@ -2804,8 +2854,8 @@ for(let t of Object.keys(Zo))Va(t,{name:`당구 ${Zo[t].name}`,emoji:Zo[t].emoji
  ${nine?`<a class="btn pri ge-primary" href="${nineLink({easy:1,normal:2,hard:3}[e]??2)}">9볼 시작하기</a>`:`<button class="btn pri ge-primary" data-act="bl-start" data-mode="ai">${kinds[t]} 시작하기</button>`}</section>
  <section data-entry-panel="opponent" hidden>${nine?`<a class="btn pri ge-primary" href="${nineLink(-1)}">한 기기에서 둘이 시작하기</a>`:`${await ln(Object.keys(Zo),t,t==='pool8'?'브레이크':'흰 공',entry)}<details class="ge-more"><summary>같은 기기에서 둘이 하기</summary><button class="btn ge-secondary" data-act="bl-start" data-mode="local">둘이서 시작하기</button></details>`}</section>
  <label class="bl-opening">오프닝<select data-bl-opening><option value="once">첫 경기만 보기</option><option value="1" ${opening==='1'?'selected':''}>매번 보기</option><option value="0" ${opening==='0'?'selected':''}>바로 시작</option></select></label>
- <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d231">9볼 투어 · 라이벌 5인 도전</a>
- <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d231">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d231">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
+ <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d232">9볼 투어 · 라이벌 5인 도전</a>
+ <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d232">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d232">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
  <details class="ge-more"><summary>게임 방법${t.startsWith('carom')?' · 목표 점수':''}</summary><p>${r.rules}</p>${t.startsWith('carom')?`<div class="seg bd-seg">${[3,5,10].map(l=>`<button class="${o===l?'on':''}" data-act="bl-target" data-v="${l}" aria-pressed="${o===l}">${l}점</button>`).join('')}</div>`:''}</details></div>`;
 }
 document.addEventListener('change',event=>{
