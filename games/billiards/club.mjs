@@ -713,9 +713,9 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  const anim=host.anim();
  if(kind==='hit'&&!audibleHit(anim?.events,event))return true;
  // The host still delivers each physical contact on its original tick.
- // Group only local opening contacts and paired banks in the mixer.
+ // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||kind==='rail'&&event&&s.carom||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1508,7 +1508,12 @@ const breakVoices=new Set();
 // advances at visual time, so a seek between contacts hears the rail.
 function tableContact(shot,type,v,e,planned){
  const {events,frames,base,world}=shot;
- if(e&&queuedRail===e){queuedRail=null;return true}
+ if(e&&queuedRail?.pending.delete(e))return true;
+ // A slow graph build can leave a scheduled tap ahead of the visual
+ // cursor. The next rail on this tape must not overtake it.
+ const floor=type==='rail'&&base.carom&&queuedRail&&queuedRail.events===events
+  ?queuedRail.until:0;
+ if(queuedRail&&(!queuedRail.pending.size||queuedRail.events!==events))queuedRail=null;
  // The live path consumes its reservation in liveContacts. A replay
  // reaches this same event through the cursor instead.
  if(!world&&base.shots>0&&type==='hit'&&breakVoices.delete(e))return true;
@@ -1557,27 +1562,49 @@ function tableContact(shot,type,v,e,planned){
   }
  }
  if(planned!=null)return false;
- const rail=events[1];
- if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
-    rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>e.bankTime)||
-    rail.bankTime>(shot.reel?.finish??frames.length)){
-  return sound(type,v,at,e??frames,events)
+ // A corner can return the cue into the adjacent cushion between two
+ // refreshes. Keep consecutive carom taps on one clock, including ties
+ // from different balls. Never look ahead across another kind of event.
+ let rails;
+ if(world&&!base.online&&type==='rail'&&base.carom&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+  const index=events.indexOf(e);
+  const scene=shot.scene&&showDirector(shot)?shot.scene:null;
+  const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
+  const fps=shot.replay?1000*replayRate(shot):60;
+  for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
+   const next=events[i];
+   if(next.t!=='cush'||!(next.v>0)||next.s<e.s||next.s-e.s>10||next.s>frames.length*10)break;
+   const offset=(clock(next.s/10)-clock(e.s/10))/fps;
+   if(!(offset>=0&&offset<=.034))break;
+   (rails??=[]).push({event:next,offset})
+  }
+ }else if(type==='hit'&&world&&!base.online&&e===events[0]&&e?.bankTime!=null){
+  const next=events[1];
+  if(next?.t==='cush'&&next.b===e.b&&next.v>0&&next.bankTime>e.bankTime&&
+     next.bankTime<=(shot.reel?.finish??frames.length))rails=[{event:next,offset:0}]
  }
- // Preparing the second graph can cost a whole audio quantum or more.
- // Read the clock once, after both graphs are ready, even on one refresh.
+ if(!rails&&!(floor&&floor>audio.currentTime))return sound(type,v,at,e??frames,events);
+ // Read one clock after building the graphs. Stop at the first refusal
+ // so a dropped voice cannot shift the offsets of later contacts.
  const batch=[];
  const accepted=sound(type,v,at,e,events,batch);
  if(!batch.length)return accepted;
- const point=contactPoint(base,frames,rail,true);
- sound('rail',Math.max(.01,rail.v/10),point,rail,events,batch);
- // Reading currentTime does not guarantee the next output block is free.
- // Reserve four 128-sample blocks at 48 kHz for the close pair only.
- // Bound the extra time on low-rate devices and leave lone hits immediate.
- const lead=batch.length===2?Math.min(.012,512/audio.sampleRate):0;
- const clock=audio.currentTime+lead;
+ for(const {event} of rails||[]){
+  const point=contactPoint(base,frames,event,true),count=batch.length;
+  sound('rail',Math.max(.01,event.v/10),point,event,events,batch);
+  if(batch.length===count)break
+ }
+ // Four render blocks of lead at 48 kHz, bounded on low-rate devices.
+ const lead=batch.length>1?Math.min(.012,512/audio.sampleRate):0;
+ const clock=Math.max(floor,audio.currentTime+lead);
  try{
   batch[0](clock);
-  if(batch[1]){batch[1](clock);queuedRail=rail}
+  queuedRail={events,pending:new Set(),until:clock};
+  for(let i=1;i<batch.length;i++){
+   const {event,offset}=rails[i-1];
+   batch[i](clock+offset);
+   queuedRail.pending.add(event);queuedRail.until=clock+offset
+  }
  }catch{bankAttack=null}
  return true
 }

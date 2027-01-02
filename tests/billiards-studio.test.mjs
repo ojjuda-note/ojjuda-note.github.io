@@ -611,6 +611,78 @@ test('the local host schedules both bank voices from one clock without moving on
  }
 });
 
+test('carom rail pairs follow the physical gap through live play and replay, including same-tick contacts',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const mixer=Function('host','s',`
+  const audio={currentTime:1,sampleRate:48000},document={},calls=[];
+  let queuedRail,last,pendingCue,bankAttack;
+  const hostShot=anim=>({...anim,base:s,world:true}),contactPoint=(b,f,e)=>e.s;
+  const showDirector=()=>true,cameraTime=(t,scene)=>t/scene.rate;
+  function sound(type,v,p,e,events,batch){
+   if(host.busy&&batch?.length)return true;
+   const start=(at=audio.currentTime)=>calls.push([p,at,v]);
+   if(batch){audio.currentTime+=.006;batch.push(start)}else start();
+   return true
+  }
+  ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
+  ${src.slice(src.indexOf('host?.registerImpact?.(('),src.indexOf('let lift=0;'))}
+  return {calls,audio,send:(shot,e)=>tableContact(shot,'rail',e.v/10,e),stop(){queuedRail=null}}
+ `);
+ for(const mode of ['normal','tie','replay','slow','slower','cancel','online','observer','pool','wide','trim','busy','skip']){
+  const first={t:'cush',b:0,s:227,v:463};
+  const next={t:'cush',b:mode==='tie'?1:0,s:mode==='tie'?227:mode==='wide'?238:230,v:1483};
+  const events=[first,next],frames=Array(99),s={carom:mode!=='pool',online:mode==='online'};
+  const anim={events,frames},pos=[11,20,1,489,20,1];
+  const host={anim:()=>anim,sound:()=>true,online:s.online,watching:mode==='observer',
+    busy:mode==='busy',registerImpact(fn){this.play=fn}};
+  const {calls,audio,send,stop}=mixer(host,s);
+  const shot={...anim,base:s,world:true,replay:true};
+  if(mode==='trim')shot.reel={finish:22.8};
+  if(mode==='slow'||mode==='slower')shot.scene={rate:mode==='slow'?.5:.25};
+  const replay=['replay','slow','slower','trim','skip'].includes(mode);
+  const play=e=>replay?send(shot,e):host.play('rail',e.v,pos,e.b,e,frames);
+  if(mode==='skip'){play(next);assert.deepEqual(calls,[[230,1,148.3]]);continue}
+  play(first);
+  const pair=['normal','tie','replay','slow','cancel'].includes(mode);
+  assert.equal(calls.length,pair?2:1,mode);
+  if(pair){
+   const gap=mode==='slow'?.02:mode==='replay'?.01:mode==='tie'?0:.005;
+   assert.ok(Math.abs(calls[1][1]-calls[0][1]-gap)<1e-9,mode)
+  }
+  if(mode==='cancel'){stop();calls.pop()}
+  if(mode==='trim')continue;
+  audio.currentTime=1.06;play(next);
+  assert.deepEqual(calls.map(c=>[c[0],c[2]]),[[227,46.3],[next.s,148.3]],mode);
+  if(!pair||mode==='cancel')assert.equal(calls[1][1],1.06)
+ }
+ {
+  const events=[754,762,780].map((s,i)=>({t:'cush',b:i%2,s,v:700}));
+  const anim={events,frames:Array(140)},base={carom:true};
+  const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};
+  const {calls,audio}=mixer(host,base);
+  for(const [i,e] of events.entries()){
+   audio.currentTime=[1,1+1/60,1+2/60][i];
+   host.play('rail',e.v,[10,10,1,20,20,1],e.b,e,anim.frames)
+  }
+  assert.equal(calls.length,3);
+  assert(calls[2][1]>=calls[1][1])
+ }
+ for(const replay of [false,true]){
+  const events=[125,133,135].map((s,i)=>({t:'cush',b:i%2,s,v:700+i*10}));
+  const anim={events,frames:Array(60)},base={carom:true};
+  const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};
+  const {send,calls,audio}=mixer(host,base),shot={...anim,base,world:true,replay};
+  const play=e=>replay?send(shot,e):host.play('rail',e.v,[10,10,1,20,20,1],e.b,e,anim.frames);
+  play(events[0]);
+  assert.equal(calls.length,3);
+  audio.currentTime+=.2;
+  play(events[1]);play(events[2]);
+  assert.deepEqual(calls.map(c=>c[0]),[125,133,135]);
+  for(const [tick,t] of calls)assert(Math.abs(t-calls[0][1]-(tick-125)/(replay?300:600))<1e-9)
+ }
+});
+
 test('delayed ended notifications cannot mute the last collision of an eight-hit break',async()=>{
  const {contactVoices}=await import('../games/billiards/impact.mjs');
  for(const rule of [8,9]){
