@@ -334,12 +334,17 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
   const bend=world&&(a.railBySlot?a.railBySlot[j/3]:a.railTurn);
   if(bend?.slot===j/3){
    const path=a.railPath,n=path?10:1,step=Math.min(n-1,Math.floor(phase*n));
-   const face=bend.second&&(bend.second.t-frameIndex)*n<=step+1?bend.second:bend;
-   const at=(face.t-frameIndex)*n;
-   if(at>step&&at<step+1){
-    const k=phase*n<at?step:step+1,idx=(k-1)*a.length/3*2+j/3*2;
-    const x=!k?a[j]:path?path[idx]:b[j],z=!k?a[j+1]:path?path[idx+1]:b[j+1];
-    v=Math.hypot(face.x-x,face.z-z)*6*n/Math.abs(at-k)
+   const second=bend.second,time=frameIndex+phase;
+   if(!path&&second&&time>=bend.t&&time<second.t){
+    v=Math.hypot(second.x-bend.x,second.z-bend.z)*6/(second.t-bend.t)
+   }else{
+    const face=second&&(path?(second.t-frameIndex)*n<=step+1:time>=second.t)?second:bend;
+    const at=(face.t-frameIndex)*n;
+    if(at>step&&at<step+1){
+     const k=phase*n<at?step:step+1,idx=(k-1)*a.length/3*2+j/3*2;
+     const x=!k?a[j]:path?path[idx]:b[j],z=!k?a[j+1]:path?path[idx+1]:b[j+1];
+     v=Math.hypot(face.x-x,face.z-z)*6*n/Math.abs(at-k)
+    }
    }
   }
   if(!world&&!approach&&Number.isFinite(frameIndex)){

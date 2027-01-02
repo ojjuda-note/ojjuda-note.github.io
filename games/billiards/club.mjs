@@ -17,7 +17,7 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=14';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=44';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=45';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d82';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
@@ -842,7 +842,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1725,7 +1725,8 @@ function tableContact(shot,type,v,e,planned,through){
  // from different balls. Never look ahead across another kind of event.
  let rails;
  const shared=world&&!base.carom&&e?.railTurn&&frames?.[Math.floor(e.railTurn.t)]?.railBySlot;
- if(world&&!base.online&&type==='rail'&&(base.carom||shared)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+ const corner=world&&!base.carom&&e?.railTurn?.paired;
+ if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
   const index=events.indexOf(e);
   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
@@ -1736,7 +1737,10 @@ function tableContact(shot,type,v,e,planned,through){
    // Pool can have several balls in motion after a break. Schedule
    // only two measured rebounds from this frame, with room for the
    // audio lead before any later hit, pot or third cushion.
-   if(shared){
+   if(corner){
+    const after=events[i+1];
+    if(i!==index+1||next.b!==e.b||!next.railTurn?.paired||after&&after.s-next.s<20)break
+   }else if(shared){
     const after=events[i+1];
     if(i!==index+1||next.b===e.b||!next.railTurn||shared[next.b]!==next.railTurn||
        shared[e.b]!==e.railTurn||after&&after.s-next.s<20)break
@@ -2028,14 +2032,21 @@ function frame(base,frames,t,world,marks){
   const bend=world&&!base.online&&(a.railBySlot?a.railBySlot[j]:a.railTurn);
   if(bend?.slot===j&&!out){
    const n=path?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
-   const face=bend.second&&(bend.second.t-i)*n<=step+1?bend.second:bend;
-   const at=(face.t-i)*n;
-   if(at>=step&&at<=step+1){
-    const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;
-    const point=axis=>!k?a[idx+axis]:path?path[idx2+axis]:b[idx+axis];
-    const mix=k===at?0:(u-at)/(k-at);
-    x=(face.x+(point(0)-face.x)*mix)/10-25;
-    z=(face.z+(point(1)-face.z)*mix)/10-50
+   const second=bend.second;
+   if(!path&&second&&t>=bend.t&&t<=second.t){
+    const u=(t-bend.t)/(second.t-bend.t);
+    x=(bend.x+(second.x-bend.x)*u)/10-25;
+    z=(bend.z+(second.z-bend.z)*u)/10-50
+   }else{
+    const face=second&&(path?(second.t-i)*n<=step+1:t>second.t)?second:bend;
+    const at=(face.t-i)*n;
+    if(at>=step&&at<=step+1){
+     const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;
+     const point=axis=>!k?a[idx+axis]:path?path[idx2+axis]:b[idx+axis];
+     const mix=k===at?0:(u-at)/(k-at);
+     x=(face.x+(point(0)-face.x)*mix)/10-25;
+     z=(face.z+(point(1)-face.z)*mix)/10-50
+    }
    }
   }
   // A straight chord between the two 60 Hz samples misses the rubber.

@@ -70,6 +70,48 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
  }
 });
+test('pool corner returns draw both contacts and roll through the middle leg',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const k of [257,258,267,268,452,453,462,463,711]){
+  const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape;
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const contacts=events.filter(e=>e.railTurn?.paired);
+  check(contacts.length===2&&contacts[0].railTurn.vertical!==contacts[1].railTurn.vertical);
+  const pos=t=>draw(base,f,t,true).balls[0],run=replayCursor(),heard=[];
+  for(const e of contacts){
+   const m=contactPoint(base,f,e,true),t=m.t,i=Math.floor(t),b=pos(t);
+   near([Math.hypot(m.x-b.x,m.z-b.z)],[1.1]);
+   const play=u=>run({...tape,base,world:true},u,(type,v,event)=>{if(contacts.includes(event))heard.push(event)});
+   play(t-.0001);check(!heard.includes(e));play(t);play(t);
+   for(const sign of [-1,1]){
+    const u=t+sign*.0001,n=pos(u);
+    const mix=rollMix(f[i],f[i+1],true,0,{audioPan:()=>0},i,u-i);
+    near([mix[0].speed],[Math.hypot(n.x-b.x,n.z-b.z)*600000],.0001)
+   }
+  }
+  check(heard.length===2&&heard.every((e,i)=>e===contacts[i]));
+  const [one,two]=contacts.map(e=>e.railTurn),i=Math.floor(one.t);
+  if(k===258){
+   check(one.second===two&&two.jaw);
+   const mid=(one.t+two.t)/2,b=pos(mid);
+   near([b.x,b.z],[(one.x+two.x)/20-25,(one.z+two.z)/20-50]);
+   const dense=f.slice(0,i+1);dense[i]=f[i].slice();
+   for(const p of [one,two])dense.push([p.x,p.z,1]);
+   dense.push(f[i+1]);
+   for(const [t,n] of [[i+1,3],[mid,1.5],[two.t,2],[one.t,1],[mid,1.5]])
+    near(tapeRoll(f,0,t,true,1.1),tapeRoll(dense,0,i+n,true,1.1))
+  }
+  check(!JSON.stringify(tape).includes('paired'));
+  check(!ta(st,q,true,true).events.some(e=>e.railTurn))
+ }
+});
 test('local carom corners keep separate faces, speed and sound across the two contacts',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
