@@ -74,11 +74,14 @@ export function contactPoint(base,frames,e,world=false){
   else if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
   else if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
   const vertical=bend?bend.vertical:e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
-  // Older tapes and the embedded solver have no jaw metadata.
-  const mouth=!world&&e.jaw!==undefined?!!e.jaw:vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
+  // Use the recorded end of the actual cushion near a pocket.
+  const mouth=bend?.jaw?true:!world&&e.jaw!==undefined?!!e.jaw:vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
   if(mouth&&!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
   // Project onto the actual rubber, including the short jaws of pool pockets.
-  if(vertical){
+  if(bend?.jaw){
+   const px=bend.jaw.x/10-25,pz=bend.jaw.z/10-50;
+   angle=Math.atan2(z-pz,x-px);x=px;z=pz
+  }else if(vertical){
    x=Math.sign(x)*25;angle=x>0?Math.PI:0;
    if(!base.carom)z=Math.sign(z||1)*Math.max(2.6,Math.min(47.4,Math.abs(z)))
   }else{
