@@ -261,6 +261,58 @@ test('a local rail just before a pot stays visible and audible through the actua
   for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).events.some(e=>e.pocketTime))
  }
 });
+test('a delayed jaw exit uses the visible rebound for the rail, sound, roll and exit frame',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [k,step] of [[0,1613],[3,1688],[46,910],[92,2503],[272,1206],[303,2487],
+                        [359,2996],[360,3269],[417,1838],[674,883],[719,2105],[90,1368],[714,1674]]){
+  const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape,e=events.find(e=>e.s===step&&e.t==='cush');
+  const r=e.railTurn;
+  // The adjacent event leaves too little room for an isolated correction.
+  if(k===90||k===714){check(!r);continue}
+  const {t,slot,left}=r,right=r.right??left+2;
+  check(r.jaw&&t<step/10&&left<t&&t<right&&right-left<=16);
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},play=replayCursor(),heard=[];
+  const seek=u=>play(shot,u,(kind,v,o)=>{if(o===e)heard.push(kind)});
+  const ball=u=>draw(base,f,u,true).balls[slot],mark=contactPoint(base,f,e,true);
+  near([mark.t,Math.hypot(ball(t).x-mark.x,ball(t).z-mark.z)],[t,1.1]);
+  pos.anim.position=t-.00001;seek(pos.anim.position);check(!ready(e)&&!heard.length);
+  pos.anim.position=t;seek(t);seek(t);check(ready(e)&&heard.join()==='rail');
+  const {cx,cz,exit}=mark.reject;
+  if(k===272){
+   const prior=events.find(x=>x.s===1119);
+   // Two jaw contacts share one corner. The second bounce also
+   // determines when the first return has left the mouth.
+   check(contactPoint(base,f,prior,true).reject.exit===exit)
+  }
+  let closest=Math.hypot(ball(t).x-cx,ball(t).z-cz);
+  for(let n=Math.ceil(t);n<=exit;n++){
+   const b=ball(n),dist=Math.hypot(b.x-cx,b.z-cz);
+   closest=Math.min(closest,dist);
+   check((dist>=4.12&&dist>closest+1.14)===(n===exit))
+  }
+  for(let n=left;n<right;n++){
+   check(f[n].jawPass===r);
+   const u=n+.5,b=ball(u),c=ball(u+.00001);
+   near([Math.hypot(c.x-b.x,c.z-b.z)*6e6],[r.speed],.0001);
+   near([rollMix(f[n],f[n+1],true,slot,{audioPan:()=>0},n,.5)[0].speed],[r.speed])
+  }
+  const end=tapeRoll(f,slot,right,true,1.1);
+  tapeRoll(f,slot,left,true,1.1);
+  near(tapeRoll(f,slot,right,true,1.1),end);
+  check(!JSON.stringify(tape).includes('jawPass'));
+  check(!ta(st,q,true,true).frames.some(a=>a.jawPass))
+ }
+});
 test('isolated jaw returns can span up to four frames without speeding up or cutting the lip',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();

@@ -15,7 +15,16 @@ export function jawExit(frames,idx,t,world,x,z){
  for(let i=Math.max(0,Math.floor(t));i<frames.length&&i<=t+36;i++){
   const f=frames[i];
   if(world?!f[k+2]:f[k+2])return;
-  const px=world?f[k]/10-25:f[k],pz=world?f[k+1]/10-50:f[k+1];
+  let px=world?f[k]/10-25:f[k],pz=world?f[k+1]/10-50:f[k+1];
+  // Check the visible exit, not a hidden sample behind the jaw.
+  const pass=world&&f.jawPass;
+  if(pass?.slot===idx&&pass.jaw){
+   if(i<t)continue;
+   const before=i<pass.t;
+   const u=(i-pass.t)/((before?pass.left:pass.right??pass.left+2)-pass.t);
+   px=(pass.x+((before?pass.ax:pass.bx)-pass.x)*u)/10-25;
+   pz=(pass.z+((before?pass.az:pass.bz)-pass.z)*u)/10-50
+  }
   const d=Math.hypot(px-cx,pz-cz);
   closest=Math.min(closest,d);
   if(i>t&&d>=4.12&&d>closest+1.14)return {cx,cz,exit:i}
