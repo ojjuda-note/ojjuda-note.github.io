@@ -381,6 +381,30 @@ test('jump dust, cue and shadow meet at the recorded subframe without changing t
  }
  assert.ok(checked>=15)
 });
+test('upward jumps clear the tip and the leather stays above the cloth at fractional replay times',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const frame=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals are kept'))+';return frame')();
+ for(const rule of [8,9])for(const lift of [0,7,30,45,55,65,75])for(const top of [-1,0,1]){
+  const base=rack(rule),origin=base.balls[0],angle=rule===8 ? .37 : -.32;
+  const power=lift===65 ? .5 : 1,contact=[0,top,lift];
+  const shot={base,...shoot(base,angle,power,...contact)},marks=timeline(shot).marks;
+  const tip=tipPoint(origin,angle,contact),saved=JSON.stringify(shot.events);
+  let prev=0;
+  for(let i=0;i<=56;i++){
+   const t=i/4,ball=frame(base,shot.frames,t,false,marks).balls[0];
+   const chalk={age:t/17,power,contact,angle,origin};
+   const f=followThrough(chalk,ball),d=f.gap-1.06;
+   const y=tip.h+d*tip.dy;
+   assert.ok(y-.24*Math.hypot(tip.dx,tip.dz)>=.012-1e-9);
+   assert.ok(Math.hypot(tip.x+d*tip.dx-ball.x,tip.z+d*tip.dz-ball.z,y-1.12-ball.height)>=1.12-1e-8);
+   assert.ok(Math.abs(d-prev)<.85);
+   if(i===0)assert.equal(d,0);
+   if(i%5===0)assert.deepEqual(f,followThrough(chalk,ball));
+   prev=d
+  }
+  assert.equal(saved,JSON.stringify(shot.events))
+ }
+});
 test('integer-tick landings apply to the active carom cue only, never to online playback',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const frame=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals are kept'))+';return frame')();

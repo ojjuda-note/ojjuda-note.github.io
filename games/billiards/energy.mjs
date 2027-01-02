@@ -1,5 +1,7 @@
 // Presentation time is measured from the recorded tip contact, in milliseconds.
 // All functions are deterministic so pausing / scrubbing does not move particles.
+import {tipPoint,shaftParts} from './bridge.mjs?v=1';
+import {R} from './physics.mjs?v=3d31';
 export const strokeMS=150;
 // Quantise a presentation deadline to a nearby refresh. Never rewind a
 // skipped shot or slow an online clock to catch up a late frame.
@@ -64,7 +66,33 @@ export function followThrough(chalk,ball){
  const run=ball.out?0:Math.max(0,(ball.x-origin.x)*Math.sin(angle)-(ball.z-origin.z)*Math.cos(angle));
  // If the cue ball stops against a nearby ball the tip cannot follow through it.
  const advance=Math.min(run*.83,(.65+3.1*power)*Math.sin(Math.min(1,ms/120)*Math.PI/2));
- return {origin,angle,contact,ms,gap:1.06-advance*(1-pull)+pull*5.6,opacity:1-smooth((ms-128)/108)}
+ let back=-advance*(1-pull)+pull*5.6;
+ // A raised cue travels down as well as forward. Keep the lower edge
+ // of its leather tip above the cloth, easing into a shorter stroke.
+ const tip=tipPoint(origin,angle,contact);
+ const flat=Math.hypot(tip.dx,tip.dz);
+ // With a steep jump stroke, lift the cue away rather than making
+ // a second downward jab after the rising ball clears the tip.
+ const steep=smooth(((contact?.[2]||0)-42)/30);
+ if(steep)back+=(Math.max(back,2.1*power*smooth(ms/42)+pull*3.5)-back)*steep;
+ const room=(tip.h-shaftParts[0][2]*flat-.012)/tip.dy;
+ if(back<0&&-back>room*.7){
+  const soft=.3*room;
+  back=-room+soft*Math.exp((back+.7*room)/soft)
+ }
+ // A jumping cue ball can rise towards the shaft. In the plane along
+ // the shaft, keep the tip centre outside the ball as it leaves the cloth.
+ if(!ball.out&&ms>0){
+  const x=ball.x-tip.x,y=R+(ball.height||0)-tip.h,z=ball.z-tip.z;
+  const along=x*tip.dx+y*tip.dy+z*tip.dz;
+  const radial=Math.sqrt(Math.max(0,x*x+y*y+z*z-along*along));
+  // Extend the sphere with its tangent past the widest selectable
+  // spin offset. Avoid a sudden release when the ball clears the axis.
+  const edge=.72*R,depth=Math.sqrt(R*R-edge*edge);
+  const reach=radial<edge?Math.sqrt(R*R-radial*radial):depth-(radial-edge)*edge/depth;
+  back=Math.max(back,along+reach)
+ }
+ return {origin,angle,contact,ms,gap:1.06+back,opacity:1-smooth((ms-128)/108)}
 }
 export function recoil(ms,p){
  if(ms<60||ms>=185||p<=.58)return 0;
