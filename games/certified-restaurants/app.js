@@ -692,7 +692,7 @@
       fetch('./official-gyeongbuk-slot80.json?v=20261109-restaurants-c1s80-seongju29', requestOptions),
       fetch('./official-gyeongbuk-slot81.json?v=20261109-restaurants-c1s81-yecheon18', requestOptions),
       fetch('./official-gyeongnam-slot83.json?v=20261109-restaurants-c1s83-gyeongnam17', requestOptions),
-      fetch('./official-candidate-updates-20261217.json?v=20270101-candidates179', requestOptions),
+      fetch('./official-candidate-updates-20261217.json?v=20270102-candidates148', requestOptions),
       fetch('./official-seoul-junggu-slot58.json?v=20261228-c2s58-junggu16', requestOptions),
       fetch('./official-incheon-daegu-slot58-59.json?v=20261231-c2s59', requestOptions)
     ]);
