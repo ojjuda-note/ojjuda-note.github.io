@@ -111,6 +111,30 @@ test('third cushion counts the second player’s cue only and does not change th
  assert.deepEqual([jaw.x,jaw.z],[25,2.6])
 });
 
+test('a third cushion stays lit behind fresh impacts until it fades on both budgets',()=>{
+ for(const cue of [0,1])for(const relaxed of [false,true]){
+  const base={cue,carom:true,balls:[{n:0},{n:1},{n:2}]};
+  const frames=Array.from({length:100},()=>[11,700,1,489,250,1,180,400,1]);
+  const events=[cue,cue,cue,2,2,cue,2].map((b,i)=>({t:'cush',b,s:[10,60,200,234,248,275,285][i],v:880}));
+  const tape=JSON.stringify(events);
+  const data=timeline({base,frames,events,world:true,relaxed}),life=relaxed?36:24;
+  for(const t of [19.9,20,24,25,28,29,20+life-.01,20+life,29,20]){
+   const active=t>=20&&t<20+life,visible=visibleContacts(data.marks,t);
+   assert(visible.length<=4);
+   if(t===29)assert.deepEqual(visible.map(m=>m.t),[28.5,20,27.5,24.8]);
+   for(const low of [true,false]){
+    const gold=[];
+    paintContacts(visible,(x,z,y,a,len,width,tint,alpha)=>{
+     if(tint===0xffdf98&&y===1.51)gold.push(alpha)
+    },low);
+    assert.deepEqual(gold,active?[1-(t-20)/life]:[])
+   }
+  }
+  assert.equal(JSON.stringify(events),tape);
+  assert.equal(data.end,frames.length)
+ }
+});
+
 test('landing fades, chain reaction uses one bounded batch, no ghost event after seek',()=>{
  const mark={t:12,x:0,z:0,angle:1.4,cut:0,energy:1,life:9};
  for(const kind of ['land','rail','hit']){

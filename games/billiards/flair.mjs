@@ -89,7 +89,7 @@ export function contactPoint(base,frames,e,world=false){
 // Keep the newest contacts on screen without extending the shot clock.
 export function visibleContacts(marks,t){
  const out=[];
- for(let i=marks.length-1;i>=0&&out.length<4;i--){
+ for(let i=marks.length-1;i>=0;i--){
   const mark=marks[i];
   // Seeking via seconds can round the exact contact one ulp earlier.
   if(t+1e-9<mark.t)continue;
@@ -97,6 +97,15 @@ export function visibleContacts(marks,t){
   if(age>=38)break;
   const q=age/mark.life;
   if(q>=1)continue;
+  // Keep the newest contact first. Reserve the other low-power slot
+  // until the cue's third cushion has finished fading, even on a seek.
+  if(mark.third&&out.length>=2){
+   out.splice(1,0,{...mark,q});
+   if(out.length>4)out.pop();
+   if(out.length===4)break;
+   continue
+  }
+  if(out.length===4)continue;
   // At a break, several rows can be hit between two display frames.
   // Fill the remaining slots from the same opening burst as the sound.
   // Keep later rails and landings ahead of a fading burst.
