@@ -152,3 +152,37 @@ test('local landing marks and sound follow the rendered cue through a rail on ei
   assert.equal(JSON.stringify(tape),saved)
  }
 });
+
+test('jump replay follows the six local solver ticks, silent bounces and a partial exit frame',async()=>{
+ const {launch,advance}=await import('../games/billiards/stroke.mjs');
+ const {shotSpeed,clothDeceleration}=await import('../games/billiards/physics.mjs');
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const {frame,cueTrack}=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return {frame,cueTrack}')();
+ const base=rack(9);
+ for(const [power,angle,lift] of [[.03,.1,35],[.75,.1,35],[.932,58*Math.PI/180,63]]){
+  const tape=shoot(base,angle,power,0,0,lift),{frames,events}=tape;
+  const shot={base,frames,world:false},before=JSON.stringify(tape);
+  const air=launch(shotSpeed(power),lift,0,0);
+  const at=t=>frame(base,frames,t,false,[]).balls[0].height;
+  const end=events.find(e=>e.type==='off'||e.type==='hit')?.t??.4;
+  for(let j=1;j/360<end;j++){
+   const land=advance(air,1/360,clothDeceleration);
+   const t=j/6,y=at(t);
+   assert.ok(Math.abs(y-air.h)<1e-9);
+   assert.ok(Math.abs(cueTrack(shot,t).y-1.12-y)<1e-9);
+   if(land)assert.equal(at(t-60*land.rest),0);
+   assert.equal(at(t),y)
+  }
+  if(power===.03){
+   assert.ok(at(.2)>0);assert.equal(at(.8),0);
+   assert.equal(events.some(e=>e.type==='land'),false)
+  }
+  if(lift===63)assert.ok(events.some(e=>e.type==='off'&&e.t*60%1!==0));
+  assert.ok(frames[0].airPath);
+  assert.equal(Object.keys(frames[0]).includes('airPath'),false);
+  assert.equal(frame({...base,online:true},frames,.5,false,[]).balls[0].height,frames[1].height/2);
+  assert.equal(JSON.stringify(tape),before)
+ }
+ for(const tape of [shoot(base,0,1),shoot(base,0,1,0,0,35,true),shoot({...base,online:true},0,1,0,0,35)])
+  assert.ok(tape.frames.every(f=>!f.airPath))
+});

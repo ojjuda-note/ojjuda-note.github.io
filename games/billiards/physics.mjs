@@ -319,7 +319,11 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
     return true
   }
   record();
-  let touched=false,airborneInFrame=false;
+  // A 60 Hz chord hides a mid-air strike or a short final bounce.
+  // Retain only the five intermediate heights for local airborne frames.
+  // Keep these drawing samples out of saves, previews and archived shots.
+  const traceAir=flight&&capture&&!preview&&!s.online&&drag===clothDeceleration;
+  let touched=false,airborneInFrame=false,airPath;
   for(let step=1;step<=360*24;step++){
     if(sliced&&step%96===0)yield;
     changed.fill(0);
@@ -331,6 +335,11 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
       if(b.out)continue;
       if(index===0&&flight&&(free||flight.h||flight.up)){
         const land=advance(flight,dt,drag);
+        if(traceAir&&land){
+          airPath??=new Float64Array(5);
+          // A soft cloth contact can be below the sound threshold.
+          (airPath.land??=[]).push((step-1)%6+1-land.rest/dt)
+        }
         if(land&&land.speed>7)events.push({type:'land',n:0,t:Math.max(events.at(-1)?.t??0,t-land.rest),v:land.speed});
         if(free){
           b.vx=sin*flight.forward+cos*flight.right;
@@ -491,8 +500,24 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
     }
     if(preview&&(changed[0]||cue.out||!moving))break;
     side*=.999;top*=.9978;
+    if(traceAir&&airborneInFrame&&!frames.at(-1)[2]){
+      const tick=step%6;
+      if(tick){
+        if(flight.h)(airPath??=new Float64Array(5))[tick-1]=flight.h;
+        if(airPath)airPath.used=tick
+      }else if(airPath){
+        Object.defineProperty(frames.at(-1),'airPath',{value:airPath});
+        airPath=null
+      }
+    }
     if(!(step%6)){record();airborneInFrame=false}
     if(!moving)break;
+  }
+  // A foul can end a shot before six ticks have elapsed. Hold the
+  // exit height only after the last simulated tick of that interval.
+  if(airPath){
+    airPath.fill(flight.h,airPath.used);
+    Object.defineProperty(frames.at(-1),'airPath',{value:airPath})
   }
   record();
   if(preview)return {frames,events};

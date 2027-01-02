@@ -21,7 +21,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d89';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d43';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const {timeline,contactPoint}=tableEffects(cueTrack);
@@ -2340,14 +2340,27 @@ function ballPose(base,frames,t,world,marks,j,i,a,b,ball){
    x=(entry.ax+(entry.x-entry.ax)*u)/10-25;
    z=(entry.az+(entry.z-entry.az)*u)/10-50
   }
-  const height=j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks);
+  const height=j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks,!world&&!base.online&&a.airPath);
   return ball?{...ball,x,z,out,height}:{x,z,out,height}
 }
 // The solver can touch the cloth and rebound between two stored heights.
 // Split only that interval at the same instant used by dust and audio.
 // A landing exactly on an integer sample also anchors its two neighbours.
-function cueHeight(a,b,i,t,marks){
+function cueHeight(a,b,i,t,marks,path){
  const y0=a.height||0,y1=b.height||0;
+ if(path){
+  // Track both sides of a mid-air hit without smoothing across it.
+  // Split a landing inside a physics tick, even on a silent bounce.
+  const u=(t-i)*6,k=Math.min(5,Math.floor(u));
+  let left=k,right=k+1,from=k?path[k-1]:y0,to=k<5?path[k]:y1;
+  if(path.land)for(const at of path.land){
+   if(Math.abs(at-u)<6e-9)return 0;
+   if(at<=left||at>=right)continue;
+   if(at<u){left=at;from=0}
+   else{right=at;to=0;break}
+  }
+  return from+(to-from)*(u-left)/(right-left)
+ }
  if(!y0&&!y1)return 0;
  const u=t-i;
  let left=0,right=1,from=y0,to=y1;
