@@ -1,14 +1,14 @@
 {
   "date": "2027-01-02",
-  "base": "e0fa4aeaf9d725c3061eee9ab507da2986f30e32",
+  "base": "7c6cc6884fc6aa02d1ffe6b9dee005e07ff4c360",
   "inputs": {
     "features/date-guide/places.json": "a615a6a5d24e7224c619f84087bd3c8fbcc30298",
     "features/doori/walks.json": "7558b8fc93ae59f3052da7159258a23b3bc4a856",
     "features/date-guide/drives.json": "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb",
     "games/certified-restaurants/restaurants.json": "cfe153920d3794e2b2406403155057fd67960717",
-    "games/festival-schedule/events.json": "148b8602197c7d2523834bec46b14ff2824c561f",
+    "games/festival-schedule/events.json": "dd5b4beb413d7a5ae43c900e6d3b619d81f02bae",
     "ops/date-guide-audit.json": "501d15ec54b62c05660c6b08c284c52ca10b4944",
-    "features/date-guide/exclusions.json": "2849265950d0c0c9df5dcba25585fe5c94d7335c"
+    "features/date-guide/exclusions.json": "907c88b30f22701c0c163f6dcea759a5e90ff6c0"
   },
   "rows": [
     {
@@ -483,27 +483,6 @@
         "suggestedStayMinutes": 90,
         "durationNote": "코스에 잡아 둔 예상 체류시간이며 실제 보행 소요시간은 아니에요.",
         "scheduleNote": "계절별 입산 제한과 적설에 따른 탐방로 통제를 확인하세요."
-      }
-    },
-    {
-      "target": "w",
-      "row": {
-        "id": "date-user-20270102-031",
-        "name": "남이섬",
-        "region": "강원",
-        "city": "춘천시",
-        "address": "강원 춘천시 남산면 남이섬길 1",
-        "lat": null,
-        "lng": null,
-        "summary": "나무가 늘어선 산책길과 북한강의 풍경을 함께 즐겨 보세요.",
-        "sourceUrl": "https://www.kctg.or.kr/tour/touristSiteView.do?tourist_cd=TOURIST_ID00011711",
-        "sourceName": "남이섬 │ 관광지별(관광지 정보) │ 예약서비스 │ 문화관광해설사 통합예약",
-        "sourceCheckedAt": "2027-01-02",
-        "status": "active",
-        "kind": "walk",
-        "category": "park",
-        "suggestedStayMinutes": 45,
-        "durationNote": "코스에 잡아 둔 예상 체류시간이며 실제 보행 소요시간은 아니에요."
       }
     },
     {
@@ -2075,12 +2054,12 @@
       "region": "강원",
       "locationHint": "강원 춘천시 남산면",
       "candidateSourceUrl": "https://www.instagram.com/reel/Dgti6ExMdWb/",
-      "result": "new",
-      "reason": "공식 관광·운영 자료에서 장소와 주소 확인",
-      "placeId": "date-user-20270102-031",
+      "result": "excluded",
+      "reason": "병합 전 최신 main의 신규 윈터원더 남이섬 행사장과 동일",
       "sourceUrls": [
         "https://www.kctg.or.kr/tour/touristSiteView.do?tourist_cd=TOURIST_ID00011711"
-      ]
+      ],
+      "catalogId": "chuncheon-winter-wonder-nami-island-202627"
     },
     {
       "candidateIndex": 32,
