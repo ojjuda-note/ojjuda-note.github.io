@@ -215,7 +215,7 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
       <h3>아직 추천할 회원이 없어요</h3>
       <p>오늘의 질문에 답하고 성향검사를 완료해 보세요. 추천은 조건에 맞는 회원이 있을 때 갱신돼요.</p>
       <p className="pj-signal-hint">정확한 추천 시간은 정해져 있지 않아요. 서로 신호를 보낸 경우에만 대화가 열려요.</p>
-      {onToday&&<button type="button" className="secondary assessment-empty-start" onClick={onToday}>오늘의 질문 답하기</button>}
+      {onToday&&<button type="button" className="secondary today-empty-start" onClick={onToday}>오늘의 질문 답하기</button>}
       {onAssessments&&<button type="button" className="secondary assessment-empty-start" onClick={onAssessments}>성향검사 시작하기</button>}
     </div>:null}
     {dataScope.current===scope&&meta?.next!=null&&<button type="button" className="secondary history-more" disabled={pending}

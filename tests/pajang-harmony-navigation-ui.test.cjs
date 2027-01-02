@@ -152,6 +152,7 @@ test('assessment and empty recommendation links cross between their destinations
   f.w.document.querySelector('.assessment-find').click();
   await wait(()=>current(f)==='사람'&&f.w.document.querySelector('.assessment-empty-start'));
   assert.equal(f.tabs()[0].getAttribute('aria-selected'),'true');
+  assert.ok(f.w.document.querySelector('.today-empty-start'));
   f.w.document.querySelector('.assessment-empty-start').click();
   await wait(()=>current(f)==='검사'&&f.w.document.querySelector('.assessments-page')?.hidden===false);
   assert.ok(f.w.document.querySelector('.assessments-page .assessment-hub'));

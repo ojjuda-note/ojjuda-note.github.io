@@ -187,7 +187,8 @@ function dailyMetrics(){
  const remaining=v==null?'':v>=g?'목표 달성':fmt(g-v)+'걸음 남음';
  return `<section class="overview" aria-label="오늘의 핵심 기록">
  ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${stepHint}</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span>${remaining?'<span class="stepHint">'+(phone.unavailable&&phone.steps[day]?'마지막 수신 · ':'')+remaining+'</span>':''}</span>`,'hero')}
- ${'<div class="metrics core-metrics">'+['water','sleep'].map(mini).join('')+'</div>'}</section>`;
+ ${['water','sleep'].some(k=>amount(x,k,day)!=null)?'<div class="metrics core-metrics">'+['water','sleep'].filter(k=>amount(x,k,day)!=null).map(mini).join('')+'</div>':''}
+ ${['water','sleep'].some(k=>amount(x,k,day)==null)?'<div class="core-record-actions">'+['water','sleep'].filter(k=>amount(x,k,day)==null).map(k=>action('log:'+k,ic(M[k].icon,18)+M[k].name+' 기록하기','secondary')).join('')+'</div>':''}</section>`;
 }
 function eventRow(i,dt,withDate=false){
  const yes=i.done.includes(dt),e=E[i.k],extra=care?.scheduleText(i)||'';

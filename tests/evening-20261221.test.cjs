@@ -34,7 +34,7 @@ test('Independent app entry pages have no app switch launcher; common skin is vi
   assert.doesNotMatch(lounge,/<ojjuda-directory|href="\/star\/"/);
   const health=read('features/lifetime/health/dashboard-ui.mjs');
   assert.doesNotMatch(health,/<ojjuda-app-switcher\b/);
-  assert.match(health,/\['water','sleep'\]\.map\(mini\)/);
+  assert.match(health,/\['water','sleep'\]\.filter\(k=>amount\(x,k,day\)!=null\)\.map\(mini\)/);
   assert.match(health,/amount\(x,'workout',day\)!=null/);
   assert.match(health,/action\('metric:steps'/,'automatic step status stays visible');
   assert.match(read('shared/brand/independent-ui.css'),/prefers-reduced-motion:reduce/);
