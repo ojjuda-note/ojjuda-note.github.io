@@ -842,7 +842,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||kind==='rail'&&event&&s.carom||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1724,7 +1724,8 @@ function tableContact(shot,type,v,e,planned,through){
  // refreshes. Keep consecutive carom taps on one clock, including ties
  // from different balls. Never look ahead across another kind of event.
  let rails;
- if(world&&!base.online&&type==='rail'&&base.carom&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+ const shared=world&&!base.carom&&e?.railTurn&&frames?.[Math.floor(e.railTurn.t)]?.railBySlot;
+ if(world&&!base.online&&type==='rail'&&(base.carom||shared)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
   const index=events.indexOf(e);
   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
@@ -1732,6 +1733,14 @@ function tableContact(shot,type,v,e,planned,through){
   for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
    const next=events[i];
    if(next.t!=='cush'||!(next.v>0)||next.s<e.s||next.s-e.s>10||next.s>frames.length*10)break;
+   // Pool can have several balls in motion after a break. Schedule
+   // only two measured rebounds from this frame, with room for the
+   // audio lead before any later hit, pot or third cushion.
+   if(shared){
+    const after=events[i+1];
+    if(i!==index+1||next.b===e.b||!next.railTurn||shared[next.b]!==next.railTurn||
+       shared[e.b]!==e.railTurn||after&&after.s-next.s<20)break
+   }
    const offset=(clock(next.railTurn?.t??next.s/10)-clock(e.railTurn?.t??e.s/10))/fps;
    if(!(offset>=0&&offset<=.034))break;
    (rails??=[]).push({event:next,offset})
