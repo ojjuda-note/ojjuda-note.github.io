@@ -78,6 +78,8 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768]]) {
     await page.locator('.overview').waitFor();
     assert.equal(await page.locator('.overview [data-do="metric:water"]').count(),0,'missing measurements do not fill the home with empty cards');
     assert.equal(await page.locator('.overview [data-do="log:water"]').count(),1,'missing water is a direct entry action, not a fake measurement');
+    assert.match(await page.locator('.overview [data-do="log:water"]').innerText(),/오늘 물 한 잔 기록하기/);
+    assert.ok(await page.locator('.overview [data-do="log:water"].core-record-primary').count());
     await click('add');
     await page.locator('#sheet [data-do="metric:water"]').click();
     await actions.locator('[data-do="water"]').tap();

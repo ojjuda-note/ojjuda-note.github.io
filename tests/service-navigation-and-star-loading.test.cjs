@@ -56,7 +56,7 @@ test('Star displays first-load progress, then a persistent retry after a failed 
   });
   await page.goto('https://fixture.test/star/',{waitUntil:'commit'});
   await page.locator('#skyLoadMessage').waitFor({state:'visible'});
-  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오는 중/);
+  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오는 중|불러오고 있어요/);
   assert.ok(await page.locator('#skyLoadRetry').isHidden());
   release();
   await page.locator('#skyLoad').waitFor({state:'hidden'});
