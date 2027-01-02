@@ -67,7 +67,8 @@ export function contactPoint(base,frames,e,world=false){
   cut=pair?pair.cut:(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
   const bank=frames.bank;
-  if(!world&&e.jaw){x=e.jaw.x;z=e.jaw.z}
+  const turn=!world&&(e.jaw||!base.online&&e.railCentre);
+  if(turn){x=turn.x;z=turn.z}
   else if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
   else if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
   const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);

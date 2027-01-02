@@ -1,6 +1,36 @@
 import test from 'node:test';
 import {tapeRoll} from '../games/billiards/tape-roll.mjs';
 const R=1.12;
+import {readFileSync} from 'node:fs';
+import {contactPoint} from '../games/billiards/flair.mjs';
+test('flat rebounds reach the rubber and retain rolling speed on both sides of the impact',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ let count=0;
+ for(const rule of [8,9])for(const deg of [10,83,90,110,170,180,205,270,321]){
+  const s=rack(rule),angle=deg*Math.PI/180,p=.9575;
+  s.bankV=2;
+  const {frames:f,events}=shoot(s,angle,p),e=events[0];
+  if(e.type!=='rail'||e.jaw)continue;
+  const t=e.t*60,i=Math.floor(t);
+  if(Math.abs(t-Math.round(t))<1e-8)continue;
+  const {x,z}=draw(s,f,t,false).balls[0],mark=contactPoint(s,f,e);
+  near([Math.hypot(x-mark.x,z-mark.z)],[R]);
+  const mix=u=>rollMix(f[i],f[i+1],false,0,{audioPan:()=>0},i,u-i)[0].speed;
+  near([mix(t-.001)],[e.v/Math.abs(['left','right'].includes(e.wall)?Math.sin(angle):Math.cos(angle))]);
+  check(mix(t+.001)>.78*e.v);
+  const split=f.slice(0,i+1).concat([[x,z,0],f[i+1]]);
+  const at=u=>tapeRoll(f,0,u,false,R);
+  const mid=at(t);at(t+2);near(mid,at(t));
+  check(!JSON.stringify(f).includes('turns')&&!JSON.stringify(events).includes('railCentre'));
+  check(!shoot({...s,online:true},angle,p).frames.some(row=>row.turns?.some(m=>m.incoming)));
+  check(!shoot(s,angle,p,0,0,0,true).events.some(m=>m.railCentre));
+  near(mid,tapeRoll(split,0,i+1,false,R));
+  count++
+ }
+ check(count>=8)
+});
+
 import {rack,shoot} from '../games/billiards/physics.mjs';
 import {rollMix} from '../games/billiards/impact.mjs';
 test('a number stays still until its own hit even at an integer frame or on rewind',()=>{

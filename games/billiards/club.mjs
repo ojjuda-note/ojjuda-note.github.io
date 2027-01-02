@@ -13,15 +13,15 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=33';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=34';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=13';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=39';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=40';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d77';
+import {build,overhead} from './scene.mjs?v=3d78';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d41';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -2059,16 +2059,23 @@ function frame(base,frames,t,world,marks){
     }
    }
   }
-  // Two jaws can be hit in one frame. Draw each bend in event order.
-  if(!world&&!out&&a.jaws){
+  // Several rails or jaws can be hit in one frame. Keep each bend.
+  if(!world&&!out&&a.turns){
    let from=i,to=i+1,ax=a[idx],az=a[idx+1],bx=b[idx],bz=b[idx+1];
-   for(const m of a.jaws){
+   if(bank?.slot===j&&bank.t>i&&bank.t<i+1){
+    if(bank.t<=t){from=bank.t;ax=bank.x;az=bank.z}
+    else{to=bank.t;bx=bank.x;bz=bank.z}
+   }
+   for(const m of a.turns){
     if(m.slot!==j)continue;
+    if(m.t<from||m.t>to)continue;
     if(m.t<=t+1e-9){from=m.t;ax=m.x;az=m.z}
     else{to=m.t;bx=m.x;bz=m.z;break}
    }
-   const q=to>from?Math.max(0,(t-from)/(to-from)):0;
-   x=ax+(bx-ax)*q;z=az+(bz-az)*q
+   if(from!==i||to!==i+1){
+    const q=to>from?Math.max(0,(t-from)/(to-from)):0;
+    x=ax+(bx-ax)*q;z=az+(bz-az)*q
+   }
   }
   // A full break can strike several balls between two frames. Hold
   // every object still until the first hit and split the cue path there.
@@ -2080,9 +2087,9 @@ function frame(base,frames,t,world,marks){
     x=a[idx]+(cx-a[idx])*u;z=a[idx+1]+(cz-a[idx+1])*u
    }else{
     // Preserve a bank or jaw already reached in this interval.
-    const jaw=a.jaws?.find(m=>m.slot===j);
+    const turn=a.turns?.find(m=>m.slot===j);
     const rail=bank?.slot===j&&bank.t<i+1?bank:null;
-    const edge=rail&&(!jaw||rail.t<jaw.t)?rail:jaw;
+    const edge=rail&&(!turn||rail.t<turn.t)?rail:turn;
     if(!edge||t<edge.t){
      const u=(t-first.t)/((edge?.t??i+1)-first.t);
      x=cx+((edge?.x??b[idx])-cx)*u;z=cz+((edge?.z??b[idx+1])-cz)*u

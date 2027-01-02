@@ -275,12 +275,22 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
     const event={type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')};
     changed[index]=1;events.push(event);
     if(!capture||preview)return;
-    const centre=jaw?{x:b.x,z:b.z}:null;
-    Object.defineProperty(event,'jaw',{value:centre});
-    if(!centre)return;
+    const centre={x:b.x,z:b.z};
+    Object.defineProperty(event,'jaw',{value:jaw?centre:null});
+    // A straight chord across a rebound can stop well short of the rail.
+    // Share the solver turn with the renderer, spin, pan and cloth sound.
+    // Direct banks already have their own fractional contact sample.
+    const at=t*60,bank=frames.bank;
+    if(!jaw){
+      if(s.online||drag!==clothDeceleration||bank?.slot===index&&bank.t===at)return;
+      Object.defineProperty(event,'railCentre',{value:centre});
+      if(Math.abs(at-Math.round(at))<1e-9)return
+    }
     const start=frames.at(-1);
-    if(!start.jaws)Object.defineProperty(start,'jaws',{value:[]});
-    start.jaws.push({slot:index,t:t*60,...centre})
+    if(!start.turns)Object.defineProperty(start,'turns',{value:[]});
+    const turn={slot:index,t:at,...centre};
+    if(!jaw)turn.incoming=len(impact,axis==='x'?b.vz:b.vx);
+    start.turns.push(turn)
   }
   // The first object can reach a flat cushion in the same tick as
   // the cue strike. Finish the unused fraction along the rebound.
@@ -380,9 +390,9 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           }});
           b[w]*=factor
         }
+        rail(index,b,t,impact,axis,sign,false);
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
-        rail(index,b,t,impact,axis,sign,false);
       }
     }
     if(changed[0])free=false;

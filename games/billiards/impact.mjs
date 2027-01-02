@@ -1,4 +1,4 @@
-import {rollPath} from './tape-roll.mjs?v=4';
+import {rollPath} from './tape-roll.mjs?v=5';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -327,7 +327,9 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
     let t=frameIndex,x=a[j],z=a[j+1];
     for(const p of path){
      if(p.t>frameIndex+phase){
-      v=Math.hypot(p.x-x,p.z-z)*60/(p.t-t);
+      // The solver clamps an overshoot to the rubber. In the final
+      // tick the travelled chord can be arbitrarily short even at speed.
+      v=p.incoming??Math.hypot(p.x-x,p.z-z)*60/(p.t-t);
       // Rack separation corrections can be concentrated in a tiny
       // fraction of a frame. They must not amplify the recorded shot.
       if(firstHit?.paths&&firstHit.speed>0)v=Math.min(v,firstHit.speed);

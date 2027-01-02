@@ -28,15 +28,15 @@ export function rollPath(a,b,j,k,first,bank){
  const rack=knots?.length&&k<=knots.at(-1).t;
  const hit=!rack&&first&&(slot===0||slot===first.slot)&&first.t>=k&&first.t<k+1;
  const rail=bank?.slot===slot&&bank.t>k&&bank.t<k+1;
- if(!rack&&!hit&&!rail&&!a.jaws)return;
+ if(!rack&&!hit&&!rail&&!a.turns)return;
  const points=[];
  if(rack){
   for(const knot of knots)if(knot.t>=k&&knot.t<=k+1)points.push(knot)
  }else{
   if(hit&&first.t>k)points.push({t:first.t,x:j?a[j]:first.ax,z:j?a[j+1]:first.az});
   if(rail)points.push(bank);
-  if(a.jaws)for(const jaw of a.jaws)if(jaw.slot===slot&&jaw.t>k&&jaw.t<k+1)points.push(jaw);
-  if(rail&&a.jaws)points.sort((x,y)=>x.t-y.t)
+  if(a.turns)for(const turn of a.turns)if(turn.slot===slot&&turn.t>k&&turn.t<k+1)points.push(turn);
+  if(rail&&a.turns)points.sort((x,y)=>x.t-y.t)
  }
  if(!points.length)return;
  if(points.at(-1).t<k+1)points.push({t:k+1,x:b[j],z:b[j+1]});
