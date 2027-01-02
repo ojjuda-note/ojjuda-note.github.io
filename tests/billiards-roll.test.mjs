@@ -70,6 +70,47 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
  }
 });
+test('a local rail just before a pot stays visible and audible through the actual entry',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [k,p] of [[196,.99],[340,1],[380,.96],[524,.97],[196,.90],[524,.90]]){
+  const st=nn('pool8',10),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape,[rail,pot]=events.slice(-2);
+  const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const r=rail.railTurn,t=pot.pocketTime,shot={...tape,world:true,base};
+  const ball=u=>draw(base,f,u,true).balls[0];
+  const mix=u=>{const i=Math.floor(u);return rollMix(f[i],f[i+1],true,0,{audioPan:()=>0},i,u-i)[0]};
+  const mark=contactPoint(base,f,rail,true),drop=contactPoint(base,f,pot,true);
+  check(mark.t===r.t&&drop.t===t&&t===pot.s/10+1&&r.t<t&&!mark.reject);
+  near([Math.hypot(ball(r.t).x-mark.x,ball(r.t).z-mark.z)],[1.1]);
+  near([ball(t).x,ball(t).z],[drop.x,drop.z]);
+  check(!ball(t).out&&!mix(t+.0001));
+  for(const u of [(r.left+r.t)/2,r.t+.001,t-.001]){
+   const b=ball(u),c=ball(u+.00001);
+   near([Math.hypot(c.x-b.x,c.z-b.z)*6e6],[mix(u).speed],.00001)
+  }
+  const cursor=replayCursor(),heard=[];
+  const play=u=>cursor(shot,u,(type,v,e)=>{if(e===rail||e===pot)heard.push(type)});
+  for(const [i,e] of [rail,pot].entries()){
+   const time=i?t:r.t;pos.anim.position=time-.0001;play(pos.anim.position);
+   check(!ready(e)&&heard.length===i);
+   pos.anim.position=time;play(time);play(time/60*60);check(ready(e)&&heard.length===i+1)
+  }
+  check(heard.join()==='rail,pot');
+  const end=tapeRoll(f,0,t,true,1.1);
+  near(end,tapeRoll(f,0,t+.2,true,1.1));
+  tapeRoll(f,0,r.left,true,1.1);near(end,tapeRoll(f,0,t,true,1.1));
+  check(!JSON.stringify(tape).includes('pocketTime'));
+  for(const args of [[true,true],[true,false,null,true]])check(!ta(st,q,...args).events.some(e=>e.pocketTime))
+ }
+});
 test('isolated jaw returns can span a second frame without speeding up or cutting the lip',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
@@ -83,8 +124,9 @@ test('isolated jaw returns can span a second frame without speeding up or cuttin
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
   const tape=ta(st,q),{frames:f,events}=tape;
   const e=events.find(r=>r.t==='cush'&&r.s===step),r=e.railTurn;
-  // Near a pot, a second impact or an excessive speed change, defer to the tape.
-  if([340,450,272].includes(k)){check(!r?.left);continue}
+  // A bank into a pocket uses its own entry time, not a jaw return.
+  if(k===340){check(r.right&&!r.jaw);continue}
+  if([450,272].includes(k)){check(!r?.left);continue}
   const {slot,left,t}=r,base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
   check(f[left].jawPass===r&&f[left+1].jawPass===r&&t>left&&t<left+2);
   const pos=u=>draw(base,f,u,true).balls[slot],m=contactPoint(base,f,e,true);

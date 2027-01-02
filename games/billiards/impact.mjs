@@ -1,4 +1,4 @@
-import {rollPath} from './tape-roll.mjs?v=10';
+import {rollPath} from './tape-roll.mjs?v=11';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -316,7 +316,9 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
  for(let j=0;j<a.length;j+=3){
   const slot=j===cue*3?0:1;
   if(!slot&&(a.height||b.height))continue;
-  if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
+  const pass=world&&a.jawPass?.slot===j/3?a.jawPass:null;
+  if(world?(!a[j+2]||!b[j+2]&&!pass?.right):(a[j+2]||b[j+2]))continue;
+  if(pass?.right&&frameIndex+phase>=pass.right)continue;
   if(approach&&slot)continue;
   const start=!world&&slot&&firstHit?.paths?.[j/3]?.[0];
   if(start&&frameIndex+phase<start.t)continue;
@@ -379,7 +381,7 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
     v=(at<bank.t?bank.incoming:bank.outgoing)??v
    }
   }
-  if(world&&a.jawPass?.slot===j/3)v=a.jawPass.speed;
+  if(pass)v=pass.speed??(frameIndex+phase<pass.t?pass.incoming:pass.outgoing);
   if(!Number.isFinite(v)||v<1.2)continue;
   // Project each ball before combining. Perspective and screen-edge
   // clamping can place the world-space average on the wrong side.

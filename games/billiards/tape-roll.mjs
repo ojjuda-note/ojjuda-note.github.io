@@ -51,13 +51,13 @@ function interval(q,frames,j,world,radius,spin,k,fraction=1){
  if(pass?.slot===j/3){
   const move=(start,end,before)=>{
    if(end<=start)return;
-   const span=(before?pass.left:pass.left+2)-pass.t;
+   const span=(before?pass.left:pass.right??pass.left+2)-pass.t;
    const dx=((before?pass.ax:pass.bx)-pass.x)/span;
    const dz=((before?pass.az:pass.bz)-pass.z)/span;
    q=turn(q,dx*.1,dz*.1,radius,spin,start,end-start)
   };
   move(k,Math.min(k+fraction,pass.t),true);
-  move(Math.max(k,pass.t),k+fraction,false);
+  move(Math.max(k,pass.t),Math.min(k+fraction,pass.right??k+1),false);
   return q
  }
  // In local carom the cloth position bends inside a rail frame.
