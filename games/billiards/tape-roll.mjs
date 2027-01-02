@@ -65,7 +65,7 @@ function interval(q,frames,j,world,radius,spin,k,fraction=1){
  // the solver stores ten coordinates per table unit.
  const bend=world&&(a.railBySlot?a.railBySlot[j/3]:a.railTurn);
  if(bend?.slot===j/3&&a[j+2]&&b[j+2]){
-  const path=a.railPath,steps=path?10:1,stride=a.length/3*2;
+  const path=!bend.sharedTime&&a.railPath,steps=path?10:1,stride=a.length/3*2;
   let x=a[j],z=a[j+1],t=0;
   const move=(px,pz,end)=>{
    if(end>t&&fraction>t)q=turn(q,(px-x)*.1,(pz-z)*.1,radius,spin,k+t,Math.min(end,fraction)-t,end-t);

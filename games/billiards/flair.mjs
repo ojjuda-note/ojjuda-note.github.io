@@ -257,7 +257,7 @@ export function timeline(shot){
      else if(object!==firstObject)decided=true
     }
     const third=!!(three&&!decided&&rail&&slot===cue&&++cushions===3);
-    if(mark.energy>.04||mark.reject||kind==='hit'&&mark.energy>0||third)marks.push({...mark,slot,from,third,...e.centres&&{centres:e.centres},life:third?(relaxed?36:24):rail?(relaxed?24:16):kind==='land'?(relaxed?19:13):(relaxed?15:9)})
+    if(mark.energy>.04||mark.reject||kind==='hit'&&mark.energy>0||third)marks.push({...mark,slot,from,third,...e.hitTime==null&&e.centres&&{centres:e.centres},life:third?(relaxed?36:24):rail?(relaxed?24:16):kind==='land'?(relaxed?19:13):(relaxed?15:9)})
    }
   }
   if(kind==='hit'){

@@ -780,6 +780,18 @@ test('carom rail pairs follow the physical gap through live play and replay, inc
   assert(calls[2][1]>=calls[1][1])
  }
  for(const replay of [false,true]){
+  const times=[13.620613,14.467483,14.691812];
+  const events=[127,135,137].map((s,i)=>({t:'cush',b:i%2,s,v:710,railTurn:{t:times[i]}}));
+  const anim={events,frames:Array(60)},base={carom:true};
+  const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};
+  const {send,calls,audio}=mixer(host,base),shot={...anim,base,world:true,replay};
+  const play=e=>replay?send(shot,e):host.play('rail',e.v,[10,10,1,20,20,1],e.b,e,anim.frames);
+  play(events[0]);assert.equal(calls.length,3);
+  audio.currentTime+=.2;play(events[1]);play(events[2]);
+  assert.equal(calls.length,3);
+  for(const [i,row] of calls.entries())assert(Math.abs(row[1]-calls[0][1]-(times[i]-times[0])/(replay?30:60))<1e-9)
+ }
+ for(const replay of [false,true]){
   const events=[125,133,135].map((s,i)=>({t:'cush',b:i%2,s,v:700+i*10}));
   const anim={events,frames:Array(60)},base={carom:true};
   const host={anim:()=>anim,sound:()=>true,registerImpact(fn){this.play=fn}};

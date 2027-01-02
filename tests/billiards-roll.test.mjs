@@ -32,6 +32,57 @@ test('embedded flat rail flashes, audio and the drawn centre meet on the crossin
    check(!tape.events.some(r=>r.railTurn)&&!tape.frames.some(r=>r.railTurn))
  }
 });
+test('carom contacts in short runs keep every centre on the same clock as replay',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [mode,cue,dx,dy,v,steps] of [
+  ['carom4',1,.608761,-.793353,2204,[1708,1710,1719,1728]],
+  ['carom4',0,.990268,.139173,2204,[127,135,137]],
+  ['carom4',1,.71325,.700909,2064,[1223,1229]],
+  ['carom4',1,-.989016,.147809,2098,[801,809,815]],
+  ['carom3',0,.906308,-.422618,2204,[598,598]]
+ ]){
+  const s=nn(mode,10);s.turn=cue?'p2':'p1';s.bankV=1;
+  const q={dx,dy,v,side:0,top:0},tape=ta(s,q),{frames:f,events}=tape;
+  const group=events.filter(e=>steps.includes(e.s));
+  check(group.length===steps.length);
+  const base={carom:true,cue,balls:s.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=t=>run(shot,t,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
+  let last=-1;
+  for(const e of group){
+   const p=contactPoint(base,f,e,true),t=p.t,i=Math.floor(t);
+   check(t>=last&&t===(e.hitTime??e.railTurn.t));
+   if(t>last){play(t-.00001);check(!heard.includes(e))}
+   play(t);play(t);last=t;
+   const pos=u=>draw(base,f,u,true).balls,b=pos(t),j=e.b;
+   if(e.t==='hit'){
+    near([Math.hypot(b[j].x-b[e.a].x,b[j].z-b[e.a].z)],[2.2]);
+    near([p.x,p.z],[(b[j].x+b[e.a].x)/2,(b[j].z+b[e.a].z)/2])
+   }else near([Math.hypot(b[j].x-p.x,b[j].z-p.z)],[1.1]);
+   if(e.railTurn?.sharedTime){
+    const r=e.railTurn;
+    check(t===group[0].railTurn.t&&t===group[1].railTurn.t);
+    const dense=f.slice(0,i),mid=f[i].slice();
+    mid[j*3]=r.x;mid[j*3+1]=r.z;
+    dense.push(f[i].slice(),mid,f[i+1].slice());
+    for(const [u,at] of [[i+1,i+2],[t,i+1],[(t+i)/2,i+.5],[(t+i+1)/2,i+1.5]]){
+     near(tapeRoll(f,j,u,true,1.1),tapeRoll(dense,j,at,true,1.1))
+    }
+    if(j===cue)for(const sign of [-1,1]){
+     const u=t+sign*.0001,h=pos(u)[j];
+     const mix=rollMix(f[i],f[i+1],true,cue,{audioPan:()=>0},i,u-i);
+     near([mix[0].speed],[Math.hypot(h.x-b[j].x,h.z-b[j].z)*600000],.0001)
+    }
+   }
+  }
+  check(heard.length===group.length&&heard.every((e,i)=>e===group[i]));
+  check(!ta(s,q,true,true).events.some(e=>e.hitTime!=null||e.railTurn));
+  check(!/hitTime|railTurn|sharedTime/.test(JSON.stringify(tape)))
+ }
+});
 test('a pool rebound and an independent collision each use their own contact clock',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
@@ -116,7 +167,7 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
  // A tie between different balls cannot reverse their event order,
  // or take a frame already occupied by a nearby contact.
  for(const [mode,dx,dy,v,step] of [
-  ['carom3',.906308,-.422618,2204,598],['pool8',-.034899,-.999391,1927,829]
+  ['pool8',-.034899,-.999391,1927,829]
  ]){
   const s=nn(mode,10);s.bankV=1;
   const pair=ta(s,{dx,dy,v,side:0,top:0}).events.filter(e=>e.s===step);

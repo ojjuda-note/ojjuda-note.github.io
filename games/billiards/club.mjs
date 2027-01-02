@@ -13,13 +13,13 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=3';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=39';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=40';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=16';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=48';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=49';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d84';
+import {build,overhead} from './scene.mjs?v=3d85';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -1654,7 +1654,7 @@ function tableContact(shot,type,v,e,planned,through){
    const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
    floor=Math.min(queuedRail.when,limit)
   }else if(queuedRail.until!=null)floor=queuedRail.until+.004
- }else if(same&&base.carom&&type==='rail')floor=queuedRail.until||0;
+ }else if(same&&base.carom&&(type==='rail'||e?.hitTime!=null))floor=queuedRail.until||0;
  // A reserved ball hit is consumed before the later cushion is due.
  const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
  if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
@@ -1762,7 +1762,7 @@ function tableContact(shot,type,v,e,planned,through){
    // A ten-tick corner can span slightly more than one frame after
    // correcting both contact times. At half speed allow 2 ms of
    // rounding margin for this isolated pair only.
-   const limit=corner&&shot.replay&&!scene&&!host?.online&&!host?.watching ? .036 : .034;
+   const limit=(corner||base.carom&&rails?.length&&next.railTurn)&&shot.replay&&!scene&&!host?.online&&!host?.watching ? .036 : .034;
    if(!(offset>=0&&offset<=limit))break;
    (rails??=[]).push({event:next,offset})
   }
@@ -2051,7 +2051,7 @@ function frame(base,frames,t,world,marks){
   }
   const bend=world&&!base.online&&(a.railBySlot?a.railBySlot[j]:a.railTurn);
   if(bend?.slot===j&&!out){
-   const n=path?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
+   const n=path&&!bend.sharedTime?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
    const second=bend.second;
    if(second&&t>=bend.t&&t<second.t&&(!path||bend.normalSpeed)){
     const u=(t-bend.t)/(second.t-bend.t);
@@ -2062,7 +2062,7 @@ function frame(base,frames,t,world,marks){
     const at=(face.t-i)*n;
     if(at>=step&&at<=step+1){
      const k=u<at?step:step+1,idx2=(k-1)*base.balls.length*2+2*j;
-     const point=axis=>!k?a[idx+axis]:path?path[idx2+axis]:b[idx+axis];
+     const point=axis=>!k?a[idx+axis]:n===10?path[idx2+axis]:b[idx+axis];
      const mix=k===at?0:(u-at)/(k-at);
      x=(face.x+(point(0)-face.x)*mix)/10-25;
      z=(face.z+(point(1)-face.z)*mix)/10-50
