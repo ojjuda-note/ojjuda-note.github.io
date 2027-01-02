@@ -545,11 +545,12 @@ test('pool corner returns draw both contacts and roll through the middle leg',()
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
- for(const k of [9,257,258,267,268,452,453,462,463,711]){
+ for(const [k,spin] of [[9],[257],[258],[267],[268],[452],[453],[462],[463],[711],[462,true]]){
   const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
   st.bankV=1;
   const round=x=>Math.round(x*1e6)/1e6;
   const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  if(spin)Object.assign(q,{dx:-.777146,dy:.62932,v:2240,top:-.6,side:.07});
   const tape=ta(st,q),{frames:f,events}=tape;
   const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
   const contacts=events.filter(e=>e.railTurn?.paired);
@@ -568,8 +569,9 @@ test('pool corner returns draw both contacts and roll through the middle leg',()
   }
   check(heard.length===2&&heard.every((e,i)=>e===contacts[i]));
   const [one,two]=contacts.map(e=>e.railTurn),i=Math.floor(one.t);
-  if(k===9){
-   check(one.t===two.left&&i<one.t&&one.t<two.t&&two.t<i+1&&two.jaw);
+  if(k===9||spin){
+   check(one.t===two.left&&i<one.t&&one.t<two.t&&two.jaw);
+   check(k===9?two.t<i+1:two.t>i+1&&two.t<one.t+1);
    const dense=f.slice(0,i+1);dense[i]=f[i].slice();
    for(const p of [one,two])dense.push([p.x,p.z,1]);
    dense.push(f[two.right]);
