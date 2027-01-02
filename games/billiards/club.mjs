@@ -842,7 +842,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group local opening contacts, paired banks and close cushion taps.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+    (event?.bankTime!=null||event?.hitTime!=null||kind==='rail'&&event&&(s.carom||event.railTurn?.followHit||event.railTurn?.triple||event.railTurn?.returnRail||event.railTurn?.paired||event.railTurn&&frames?.[Math.floor(event.railTurn.t)]?.railBySlot)||kind==='hit'&&event&&s.shots===0&&!s.carom&&
      (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
@@ -1654,7 +1654,7 @@ function tableContact(shot,type,v,e,planned,through){
    const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
    floor=Math.min(queuedRail.when,limit)
   }else if(queuedRail.until!=null)floor=queuedRail.until+.004
- }else if(same&&(base.carom&&(type==='rail'||e?.hitTime!=null)||e?.railTurn?.returnRail))floor=queuedRail.until||0;
+ }else if(same&&(base.carom&&(type==='rail'||e?.hitTime!=null)||e?.railTurn?.returnRail||e?.railTurn?.triple))floor=queuedRail.until||0;
  // A reserved ball hit is consumed before the later cushion is due.
  const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
  if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
@@ -1727,14 +1727,24 @@ function tableContact(shot,type,v,e,planned,through){
  let rails;
  const shared=world&&!base.carom&&e?.railTurn&&frames?.[Math.floor(e.railTurn.t)]?.railBySlot;
  const corner=world&&!base.carom&&e?.railTurn?.paired;
+ const triple=world&&!base.carom&&e?.railTurn?.triple;
  const follow=world&&!base.carom&&e?.railTurn?.followHit;
- if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
+ if(world&&!base.online&&type==='rail'&&(base.carom||shared||corner||follow||triple)&&e?.t==='cush'&&!shot.reel&&!shot.demo){
   const index=events.indexOf(e);
   const scene=shot.scene&&showDirector(shot)?shot.scene:null;
   const clock=t=>scene?cameraTime(t,scene,!!shot.replay,true):t;
   const fps=shot.replay?1000*replayRate(shot):60;
   for(let i=index+1;index>=0&&i<events.length&&i<=index+7;i++){
    const next=events[i];
+   if(triple){
+    const after=events[index+3];
+    if(triple===1&&next.railTurn?.triple===2&&events[index+2]?.railTurn?.triple===3&&
+       (!after||after.s-next.s>=20)&&!host?.online&&!host?.watching){
+     const offset=(clock(next.railTurn.t)-clock(e.railTurn.t))/fps;
+     if(offset>0&&offset<=.034)rails=[{event:next,offset},{event:events[index+2],offset}]
+    }
+    break
+   }
    if(follow){
     // Reserve a short measured rail-hit-rail run only if the whole
     // phrase fits the audio lead and does not overlap a later event.

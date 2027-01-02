@@ -146,7 +146,7 @@ test('an isolated rail stays visible while other balls collide across the table'
   const rail=events[i],r=rail.railTurn,next=events[i+1];
   // A nearby ball or an imminent second hit on the same ball
   // leaves no independent approach and return.
-  if(k===666||k===629){check(!r);continue}
+  if(k===666||k===629){check(r&&r.left==null&&r.t>step/10);continue}
   const {slot,left,right,t}=r,j=3*slot;
   check(t===step/10&&left<t&&t<right&&next.t==='hit'&&slot!==next.a&&slot!==next.b);
   const base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
@@ -257,14 +257,49 @@ test('two balls sharing a rail frame retain separate centres, paint, roll and re
   check(heard.length===2&&heard.every((e,n)=>e===rails[n]));
   check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
  }
- // A tie between different balls cannot reverse their event order,
- // or take a frame already occupied by a nearby contact.
- for(const [mode,dx,dy,v,step] of [
-  ['pool8',-.034899,-.999391,1927,829]
- ]){
-  const s=nn(mode,10);s.bankV=1;
-  const pair=ta(s,{dx,dy,v,side:0,top:0}).events.filter(e=>e.s===step);
-  check(pair.length===2&&pair.every(e=>e.t==='cush'&&!e.railTurn))
+});
+test('nearby pool contacts preserve the rail, hit and pocket order through a tie',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ const pos={mode:'local',anim:{position:0}};
+ const ready=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due')({},pos,10);
+ for(const [k,step] of [[716,820],[629,877],[666,1054]]){
+  const st=nn('pool8',10),p=.9+.01*(k%11),a=k*Math.PI/360;
+  st.bankV=1;
+  const round=x=>Math.round(x*1e6)/1e6;
+  const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p),side:0,top:0};
+  const tape=ta(st,q),{frames:f,events}=tape,i=events.findIndex(e=>e.s===step);
+  const group=events.slice(i,i+3),base={carom:false,cue:0,balls:st.balls.map(b=>({n:b.id}))};
+  const shot={...tape,base,world:true},run=replayCursor(),heard=[];
+  const play=t=>run(shot,t,(kind,v,e)=>{if(group.includes(e))heard.push(e)});
+  for(const e of group){
+   const m=contactPoint(base,f,e,true),t=m.t,b=draw(base,f,t,true).balls;
+   if(e.t==='cush'){
+    check(e.railTurn?.t===t);
+    near([Math.hypot(b[e.b].x-m.x,b[e.b].z-m.z)],[1.1])
+   }else if(e.t==='hit'){
+    near([t,Math.hypot(b[e.b].x-b[e.a].x,b[e.b].z-b[e.a].z)],[e.hitTime,2.2])
+   }else near([b[e.b].x,b[e.b].z],[m.x,m.z]);
+   pos.anim.position=t-.00001;check(!ready(e));
+   pos.anim.position=t;play(t);play(t);check(ready(e))
+  }
+  check(heard.length===3&&heard.every((e,n)=>e===group[n]));
+  if(k===716){
+   const [a,b,c]=group.map(e=>e.railTurn);
+   check(a.t<b.t&&b.t===c.t&&b.triple===2&&c.triple===3);
+   for(let u=b.left;u<b.right;u+=.025){
+    const all=draw(base,f,u,true).balls,p=all[b.slot];
+    check(!all.some((v,j)=>!v.out&&j!==b.slot&&Math.hypot(v.x-p.x,v.z-p.z)<2.2-1e-6))
+   }
+   for(const u of [b.t-.0001,b.t+.0001]){
+    const n=Math.floor(u),speed=rollMix(f[n],f[n+1],true,b.slot,{audioPan:()=>0},n,u-n)[0].speed;
+    near([speed],[u<b.t?b.incoming:b.outgoing])
+   }
+  }
+  check(!JSON.stringify(tape).includes('railTurn'));
+  check(!ta(st,q,true,true).events.some(e=>e.railTurn||e.hitTime!=null))
  }
 });
 test('a pocket on another ball never hides the preceding cushion',()=>{
