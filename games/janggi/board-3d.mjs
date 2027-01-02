@@ -1,13 +1,13 @@
-import {trackAt} from './rewind.mjs?v=20270102-jg28';
+import {trackAt} from './rewind.mjs?v=20270102-jg29';
 import {tapeFilter} from './tape-filter.mjs?v=20270102-jg28';
 import {boardMap,finishId} from './table-finishes.mjs?v=20270101-film1';
-import {frameAt} from './cinema-time.mjs?v=20270102-jg28';
+import {frameAt} from './cinema-time.mjs?v=20270102-jg29';
 // Native WebGL 2. The SVG above the canvas remains the sole hit map and
 // accessibility tree. One board unit is one unit of its 356 × 394 viewBox.
 // The orthographic camera looks down at 17 degrees from the normal.
 import {createStage,primeStage,projectionSource,lensSource,setupLens} from './capture-3d.mjs?v=20270102-jg28';
-import {captureFrame,signalFrame} from './capture-motion.mjs?v=20270102-jg28';
-export {sequence,story,variants} from './capture-motion.mjs?v=20270102-jg28';
+import {captureFrame,signalFrame} from './capture-motion.mjs?v=20270102-jg29';
+export {sequence,story,variants} from './capture-motion.mjs?v=20270102-jg29';
 
 const COS = Math.cos(17 * Math.PI / 180);
 const PIECES = 'KAEHRCPkaehrcp';
@@ -400,9 +400,10 @@ function resources(gl){
  }
  const lens=setupLens(gl,program);
  let stage,ticket;
- function prime(){
+ function prime(crowd=false){
   if(stage)return Promise.resolve(true);
-  ticket??=primeStage(gl);
+  // The battlefield and massed soldiers are exclusive to rank promotions.
+  ticket??=primeStage(gl,crowd);
   return ticket.ready;
  }
  const instance=buffer();
@@ -463,19 +464,21 @@ function resources(gl){
   gl.bindVertexArray(null);
   if(shot)stage.draw(shot.camera,time,finishId(finish));
  }
- function battle(pose,elapsed){
-  const film=pose.motion.film;
+ function stageFrame(direct,elapsed){
   stage??=createStage(gl,ticket);
   stage.clear();
-  const frame=frameAt(film,elapsed);
+  const shot=direct(stage);
+  draw(shot.items,null,shot,elapsed/1000);
+  return shot;
+ }
+ function battle(pose,elapsed){
+  const frame=frameAt(pose.motion.film,elapsed);
   if(frame.rest){
    draw([...pose.items,pose.moving]);
    return {};
   }
-  const shot=frame.cue?signalFrame(stage,pose,frame.cue,frame.pose,finish):
-   captureFrame(stage,pose,frame.pose,finish);
-  draw(shot.items,null,shot,elapsed/1000);
-  return shot;
+  return stageFrame(scene=>frame.cue?signalFrame(scene,pose,frame.cue,frame.pose,finish):
+   captureFrame(scene,pose,frame.pose,finish),elapsed);
  }
  let filter;
  function retrace(elapsed,track){
@@ -490,7 +493,7 @@ function resources(gl){
   textures.forEach(t=>gl.deleteTexture(t));
   gl.useProgram(null);gl.deleteProgram(program);
  }
- return {draw,theme,dispose,battle,retrace,prime};
+ return {draw,theme,dispose,battle,stageFrame,retrace,prime};
 }
 
 function piece(x,y,p){
@@ -577,7 +580,8 @@ export function paint(view,pose,now,caption){
  const {travel,lift,tilt,impact}=sampleMotion(t);
  const live=items.slice();
  let ring;
- if(victim&&t<.86){
+ if(victim&&motion.plain&&t<.8)live.push(victim);
+ else if(victim&&!motion.plain&&t<.86){
   const progress=Math.max(0,(t-.62)/.24);
   const hit=victim.slice();
   hit[0]+=(to[0]>=from[0]?1:-1)*progress*4;
@@ -588,9 +592,9 @@ export function paint(view,pose,now,caption){
  const m=moving.slice();
  m[0]=from[0]+(to[0]-from[0])*travel;
  m[1]=from[1]+(to[1]-from[1])*travel;
- m[2]=lift;m[5]=tilt;
+ if(!motion.plain){m[2]=lift;m[5]=tilt}
  live.push(m);
- if(victim&&impact>0&&t<1){ring=m.slice();ring[7]=impact}
+ if(victim&&!motion.plain&&!motion.landing&&!film&&impact>0&&t<1){ring=m.slice();ring[7]=impact}
  view.draw(live,ring);
  return t<1;
 }
@@ -616,7 +620,7 @@ function createView(){
  let width=0,height=0,prepared,confirm;
  if(!threadFailed&&canvas.transferControlToOffscreen&&typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
   try{
-   worker=new Worker(new URL('./render-worker.mjs?v=20270102-jg28',import.meta.url),{type:'module',name:'janggi-3d'});
+   worker=new Worker(new URL('./render-worker.mjs?v=20270102-jg29',import.meta.url),{type:'module',name:'janggi-3d'});
    const buffer=canvas.transferControlToOffscreen();
    worker.onmessage=receive;
    worker.onerror=event=>{event.preventDefault();retry()};
@@ -732,7 +736,7 @@ function createView(){
   if(worker){
    const m=pose.motion;
    // Do not clone game objects, callbacks, the board history or player data.
-   const motion=m&&{duration:m.duration,endsAt:m.endsAt,film:m.film,stone:m.stone,cap:m.cap,rewind:m.rewind};
+   const motion=m&&{duration:m.duration,endsAt:m.endsAt,film:m.film,stone:m.stone,cap:m.cap,rewind:m.rewind,plain:m.plain,landing:m.landing};
    try{
     worker.postMessage({type:'draw',version:++version,width,height,pose:{...pose,motion},
      origin:performance.timeOrigin,finish:svg.dataset.surface});

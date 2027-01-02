@@ -1,6 +1,6 @@
 // Speech fits the same interval at every speed. Each optional audio bank
 // contains three endings for the blue king, then three for the red king.
-import {replyPosition,replyStart,replyMs,cueWindow} from './cinema-time.mjs?v=20270102-jg28';
+import {replyPosition,replyStart,replyMs,cueWindow} from './cinema-time.mjs?v=20270102-jg29';
 import {envelopes} from './royal-envelope.mjs?v=20270102-jg28';
 export const lines={
  cyber:['잠깐, 내 우주선은?','워프 좌표가… 나만 다르냐?','모함아, 나도 태워 다오!'],
@@ -13,7 +13,7 @@ export const lines={
 const slot=(voice,take)=>(voice==='h'?3:0)+take;
 
 export function reply(film,voice,material){
- const i=film.cues.indexOf('mate');
+ const i=film.cues.indexOf('charge');
  if(i<0||!Object.hasOwn(lines,material))return null;
  const take=film.calls[i]||0;
  if(!lines[material][take])return null;

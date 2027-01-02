@@ -5,7 +5,7 @@ const hit=[[0,0],[.16,.16],[.282,.312],[.405,.433],[.575,.57],[.736,.657],[.879,
 const order=[[0,0],[.077,.086],[.237,.247],[.334,.365],[.407,.421],[.493,.477],[.555,.545],
  [.642,.642],[.727,.741],[.805,.824],[.887,.885],[.949,.931],[1,1]];
 const call=[[0,0],[.198,.255],[.427,.443],[.751,.724],[1,1]];
-const curves={hit,mate:order,check:call,escape:call};
+const curves={hit,charge:order,mate:call,check:call,escape:call};
 const rates={slow:.75,normal:1,quick:1.6};
 
 export function paceOf(name){
@@ -49,10 +49,10 @@ const actionLength={C:6200,R:5500,H:5120,E:5410,A:4830,P:4780,K:5030};
 export function timing(type,travel,capture,cues,pace){
  const rate=paceOf(pace);
  const action=capture?Math.round(actionLength[type]/rate):travel;
- // A defence is a short, wide beat. A counter-check can immediately
- // follow it and keeps the original, longer check camera and voice timing.
+ // Defence stays wide. The brief encirclement has no dialogue.
  const speech=Math.round(Math.max(2290,2460/rate));
- const spans=cues.map(cue=>cue==='mate'?Math.round(3700+replyMs+6500/rate):
+ const spans=cues.map(cue=>cue==='charge'?Math.round(3700+replyMs+6500/rate):
+  cue==='mate'?Math.round(Math.max(1700,Math.min(3100,2350/rate))):
   cue==='escape'?Math.round(Math.max(1170,Math.min(1570,1290/rate))):speech);
  const span=spans[0]??speech;
  const pause=Math.round(360/rate);
@@ -75,7 +75,7 @@ export const replyMs=3000;
 const replyRate=replyMs/2400;
 const march=span=>(span-3700-replyMs)/6500;
 export const replyStart=span=>3700+2600*march(span);
-export const replyPosition=pose=>(timeAt('mate',pose)*12600-6300)*replyRate;
+export const replyPosition=pose=>(timeAt('charge',pose)*12600-6300)*replyRate;
 
 // Integrate a linear velocity ramp at either end of a silent section.
 // No sudden switch of camera velocity between a spoken line and a run.
@@ -107,7 +107,7 @@ function orderFrame(ms,span){
 }
 export function beatTime(cue,pose,span){
  const progress=timeAt(cue,pose);
- return cue==='mate'?orderTime(progress*12600,span):progress*span;
+ return cue==='charge'?orderTime(progress*12600,span):progress*span;
 }
 
 export function frameAt(film,elapsed){
@@ -118,7 +118,7 @@ export function frameAt(film,elapsed){
   const local=elapsed-start;
   if(local<0)return {rest:true};
   if(local>=span)continue;
-  const progress=cue==='mate'?orderFrame(local,span)/12600:local/span;
+  const progress=cue==='charge'?orderFrame(local,span)/12600:local/span;
   return {cue,pose:poseAt(cue,progress)};
  }
  return {rest:true};
@@ -126,6 +126,19 @@ export function frameAt(film,elapsed){
 
 // The render worker and the Web Audio clock use the same impact poses.
 // A fixed sequence prevents arrows changing order after a dropped frame.
+// The four approach lanes share one clock in the ink and WebGL renderers.
+// Coordinates are relative to the losing king. No change to the board.
+export function encircle(t,lane,take){
+ const start=.035+(take===2?lane%2*.096:.015*lane);
+ const step=Math.max(0,Math.min(1,(t-start)/(.492-start)));
+ const advance=step*step*(3-2*step);
+ const lock=Math.max(0,Math.min(1,(t-.444)/.133));
+ const brace=Math.sin(lock*Math.PI);
+ const turn=take===1?Math.PI/4*(2-advance):take===2?Math.PI/4:0;
+ return {angle:lane*Math.PI/2+turn,radius:85-40*advance-2.7*brace,
+  advance,brace,stride:advance*10.5+lane*Math.PI};
+}
+
 export function guardContact(cue,take,j){
  if(cue==='escape')return .416+.032*(j%3);
  if(take!==2)return .452+j*.019;

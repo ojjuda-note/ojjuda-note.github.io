@@ -198,6 +198,10 @@ body .world-board-screen #bd-menu > .ge-board-entry[data-entry-key="janggi"] {
  position:relative;transform:scaleY(var(--jg-projection));box-shadow:none;
  background:transparent;border-radius:0;
 }
+.jg-landing {
+ position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;pointer-events:none;
+ border-radius:inherit;
+}
 .jg-projected :is(.jg-floor,.bd-pc,.jg-captured) {visibility:hidden}
 .jg-projected :is(.jg-last,.jg-picked,.jg-threat) {fill:none;opacity:1;stroke-width:2.8}
 .jg-projected .jg-last {stroke:#98622a;stroke-dasharray:5 3}
@@ -314,7 +318,7 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
 }
 .jg-seal {
  position:absolute;z-index:4;bottom:15%;left:50%;pointer-events:none;
- transform:translateX(-50%) scale(var(--jg-stamp)) rotate(-4deg);
+ transform:translateX(-50%) scale(var(--jg-stamp,1)) rotate(-4deg);
  color:#fff6d8;background:linear-gradient(125deg,#ac2d20,#761b17 72%);
  padding:.12em .35em .18em .46em;letter-spacing:.11em;
  font:900 clamp(22px,7vw,39px)/1.18 "Batang","Noto Serif CJK KR",serif;
@@ -328,7 +332,10 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
  font-size:clamp(17px,min(5.4vw,4.6vh),27px);
  background:linear-gradient(132deg,#137366,#0d3e43);
 }
-.jg-seal[data-cue="mate"] {background:linear-gradient(132deg,#37241d,#150c0a);color:#ffdc84}
+.jg-seal[data-cue="mate"] {
+ bottom:7%;font-size:clamp(18px,min(6.9vw,5.7vh),34px);
+ background:linear-gradient(132deg,#37241d,#150c0a);color:#ffdc84;
+}
 .jg-seal:empty {display:none}
 .jg-films {display:flex;gap:8px;align-items:center;justify-content:space-between;margin:-4px 0 8px}
 .jg-films label,.jg-films .jg-preview {
@@ -336,7 +343,29 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
  color:#573c28;font-weight:650;line-height:1.3;white-space:nowrap;
 }
 .jg-films .jg-preview {background:#fff8ef;border:1px solid #d3b999;border-radius:10px;padding:6px 10px;cursor:pointer}
-.jg-films label input {width:18px;height:18px;accent-color:#125748;margin:0}
+select.jg-presentation {
+ font-weight:650;font-size:13px;line-height:1.3;font-family:inherit;color:#4e331c;cursor:pointer;
+ border:1px solid #d5b790;border-radius:9px;background:#fffaf0;min-height:34px;padding:4px;
+}
+#bd-menu .jg-look .jg-films {
+ & label {flex:0 0 auto}
+ & select.jg-presentation {width:auto;max-width:none;margin:0;font-size:13px;font-weight:700;min-height:37px}
+ & .jg-campaign {flex:1;min-width:0;font-size:12px;line-height:1.37;color:#654521;text-align:center;word-break:keep-all}
+}
+#bd-menu .jg-look:not([data-presentation="animation"]) .jg-films :is(.jg-pace,.jg-preview){display:none}
+#bd-root[data-world-board="janggi"] .jg-guide {
+ flex-wrap:nowrap;
+ & select.jg-presentation {width:auto;max-width:none;min-height:29px;font-size:12px;padding:2px;margin:0 0 0 auto;flex-shrink:0}
+ & select.jg-presentation:focus-visible {outline:2px solid #216145;outline-offset:1px}
+ & span:first-child {min-width:0;word-break:keep-all}
+}
+@media(max-width:460px),(max-height:610px) {
+ #bd-menu .jg-look[data-presentation="animation"] .jg-campaign {display:none}
+ #bd-menu .jg-look .jg-films select.jg-presentation {padding-inline:2px;font-size:12px}
+}
+@media(max-width:345px) {
+ #bd-root[data-world-board="janggi"] .jg-guide {gap:2px;padding-inline:1px}
+}
 @media (prefers-reduced-motion:reduce){.jg-films {display:none}}
 
 
@@ -778,7 +807,7 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
  body:has(#bd-root[data-world-board="janggi"] .jg-guide) > aside[data-dawn] svg {
   height:24px!important;width:31px!important;
  }
- body:has(>aside[data-dawn]) #bd-root[data-world-board="janggi"] .jg-guide span {opacity:0}
+ body:has(>aside[data-dawn]) #bd-root[data-world-board="janggi"] .jg-guide > * {visibility:hidden}
  @media (orientation:landscape) and (max-width:900px){
   body:has(#bd-root[data-world-board="janggi"] .jg-guide) > aside[data-dawn] svg {display:none}
   body:has(#bd-root[data-world-board="janggi"] .jg-guide) > aside[data-dawn] div {
@@ -1148,7 +1177,7 @@ dialog.jg-ceremony canvas[hidden] {display:none}
 dialog.jg-ceremony small,dialog.jg-ceremony button {
  position:absolute;top:7px;font:700 13px/1.25 "Noto Sans KR",system-ui,sans-serif;
 }
-dialog.jg-ceremony small {left:13px;top:17px;color:#ffebba}
+dialog.jg-ceremony small {left:13px;top:17px;color:#ffebba;text-shadow:0 1px 3px #160e0a,0 0 6px #160e0a}
 dialog.jg-ceremony button {
  right:7px;padding:5px 11px;min-height:36px;border-radius:14px;
  background:#211c2cb8;border:1px solid #fff2c664;color:#fff9ed;cursor:pointer;
@@ -1314,13 +1343,12 @@ dialog.jg-ceremony button:focus-visible {outline:2px solid #ffe09a;outline-offse
 #bd-root[data-world-board="janggi"] .jg-comparison:empty {display:none}
 .jg-demo[open].jg-recorded .jg-demo-actions button {flex:1}
 
-/* Keep the preview with its own switch at phone widths, including
-   short landscape screens. Wrap the campaign name before moving controls. */
+/* Keep the preview and presentation setting together on phone widths, including
+   short landscape screens. */
 @media (max-width:420px), (orientation:landscape) and (min-width:515px) and (max-height:610px){
  #bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-look .jg-films {
   column-gap:5px;
-  & label {flex:1 1 48px;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-  & label input {flex:0 0 18px}
+  & label {flex:0 0 auto;min-width:0}
   & .jg-pace {flex:0 0 clamp(80px,11vw,96px);width:clamp(80px,11vw,96px);max-width:none}
  }
 }

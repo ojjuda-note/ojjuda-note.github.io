@@ -1,7 +1,7 @@
 // Pure choreography is shared with the optional 2D ink animations.
 // Importing this module never constructs a renderer, Worker, or GL context.
-import {timing} from './cinema-time.mjs?v=20270102-jg28';
-import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg28';
+import {timing} from './cinema-time.mjs?v=20270102-jg29';
+import {campaigns,captionFor} from './battle-scripts.mjs?v=20270102-jg29';
 const {hypot}=Math;
 export const duels=Object.freeze({
  CC:'두 포탄의 정면승부',CR:'차축을 꿰뚫은 포탄',CH:'포화 속의 도약',
@@ -39,7 +39,8 @@ export const variants={
  K:['옥새의 일격','회전 옥새','왕의 칙령'],
  check:['포위','십자 공격','화살비'],
  escape:['방패','회전 방벽','철벽 수비'],
- mate:['사라진 호위대','갈라진 대열','나 홀로 돌격']
+ mate:['사방 포위','협공','퇴로 봉쇄'],
+ charge:['사라진 호위대','갈라진 대열','나 홀로 돌격']
 };
 
 // A shuffled bag per piece and per cue. No repeats at a bag boundary.
@@ -54,17 +55,17 @@ export function takeNext(history,key,random=Math.random){
  return next;
 }
 
+// A move has one outcome on screen and on the voice track, including in replay.
+export function moveSignal(status,escaped){
+ return status.reason==='checkmate'?'mate':status.check?'check':escaped?'escape':'';
+}
+
 export function sequence(motion,status,history,pace='normal'){
  const type=motion.stone.toUpperCase(),target=motion.cap?.p.toUpperCase();
- // A relieving capture uses the short on-board hit. A close-up here
- // would hide the escape before the wide shield cue even starts.
- const defence=motion.escaped&&status.reason!=='checkmate';
- const shot=!!motion.cap&&!defence;
- const cues=[];
- if(defence)cues.push('escape');
- if(status.reason==='checkmate')cues.push('mate');
- else if(status.check)cues.push('check');
- if(!shot&&!cues.length)return null;
+ const cue=moveSignal(status,motion.escaped);
+ const shot=!!motion.cap&&!cue;
+ if(!shot&&!cue)return null;
+ const cues=cue?[cue]:[];
  const take=shot?takeNext(history,type):0;
  const reaction=shot?takeNext(history,'reaction'):0;
  const calls=cues.map(c=>takeNext(history,c));

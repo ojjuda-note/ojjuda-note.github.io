@@ -1,9 +1,9 @@
 import {ramp,mix,sides,colors,half,gold,brass,iron,steel,ivory,rod,runner,shield,rnd} from './miniatures.mjs?v=20270102-jg28';
-import {guardContact,cartPose} from './cinema-time.mjs?v=20270102-jg28';
+import {guardContact,cartPose} from './cinema-time.mjs?v=20270102-jg29';
 import {armor,walker,carrier,guardDrone,trooper} from './armor-column.mjs?v=20270102-jg28';
-import {guardian,bulwark,blossom} from './guardians.mjs?v=20270102-jg28';
+import {guardian,bulwark,blossom} from './guardians.mjs?v=20270102-jg29';
 import {interceptor,rotorcraft,lightOf,pulse,crane,hull,enamel} from './expedition.mjs?v=20270102-jg28';
-import {wheelTrail} from './effects.mjs?v=20270102-jg28';
+import {wheelTrail} from './effects.mjs?v=20270102-jg29';
 const {PI,sin,cos,sqrt,hypot,min,max,atan2}=Math;
 const tau=2*PI;
 const sat=v=>min(1,max(0,v));

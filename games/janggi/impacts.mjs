@@ -1,5 +1,5 @@
-import {timeAt,beatTime,landing,guardContact,cartPose,cueWindow} from './cinema-time.mjs?v=20270102-jg28';
-import {lines,reply} from './royal-dialogue.mjs?v=20270102-jg28';
+import {timeAt,beatTime,landing,guardContact,cartPose,cueWindow} from './cinema-time.mjs?v=20270102-jg29';
+import {lines,reply} from './royal-dialogue.mjs?v=20270102-jg29';
 import {soundtrack,retreatSounds} from './field-sound.mjs?v=20270102-jg28';
 // All layers use the game's existing recorded stone, mixed through its
 // existing effects bus. No music state or system volume is changed.
@@ -19,7 +19,9 @@ const endings={
  draw:[[0,.48,.97],[.175,.48,.97]]
 };
 
-export function contacts({event,stone,material,capture,check,escaped},random=Math.random){
+export function contacts({event,stone,material,capture,check,escaped,film},random=Math.random){
+ if(event==='scene')return [];
+ if(film?.cues?.length){check=film.cues[0]==='check';escaped=film.cues[0]==='escape'}
  const [speed,,,,rebound]=profile(material);
  const base=speed*(weight[stone?.toUpperCase()]||1);
  const rate=base*(.974+.052*random());
@@ -200,7 +202,7 @@ export function battleTrack(film,material,rate=24000,layer='all'){
   const {start,span}=cueWindow(film,i),at=start/1000;
   const stamp=x=>at+beatTime(cue,x,span)/1000;
   wind(at,Math.min(2.1,span*.00048),.24);
-  impulse(stamp(cue==='mate'?.088:.185),.39,cue==='mate'?.35:.19,cue==='escape'?148:85,.28);
+  impulse(stamp(cue==='charge'?.088:.185),.39,cue==='charge'?.35:.19,cue==='escape'?148:85,.28);
   const take=film.calls?.[i]||0;
   if(cue==='escape'){
    impulse(stamp(.25),.31,.083,992,.24);
@@ -222,6 +224,13 @@ export function battleTrack(film,material,rate=24000,layer='all'){
    }
   }
   if(cue==='mate'){
+   // Four converging steps, then one short metallic lock.
+   for(const step of [.178,.278,.373,.448])impulse(stamp(step),.178,.114,108+step*92,.41);
+   friction(stamp(.31),.29,.085,.062);
+   impulse(stamp(.526),.35,.238,136,.26);
+   impulse(stamp(.536),.24,.064,878,.56);
+  }
+  if(cue==='charge'){
    retreatSounds(material,stamp,{friction,wind,impulse,next},take);
    // Near boots, then several loose waves of footsteps. The rear ranks
    // begin late and recede into a low rumble underneath the straggler.
@@ -290,18 +299,19 @@ export function battleTrack(film,material,rate=24000,layer='all'){
 // The short, original Korean shouts are decoded once into the effects bus.
 // Captions and the rest of the effects work even if the audio file is offline.
 const clips={
- c:{mate:[0,3.75],check:[4,1.76],escape:[6,1.92]},
- h:{mate:[8,3.75],check:[12,1.76],escape:[14,1.9]}
+ c:{charge:[0,3.75],check:[4,1.76],escape:[6,1.92]},
+ h:{charge:[8,3.75],check:[12,1.76],escape:[14,1.9]}
 };
 export function orders(film,stone){
  const attack=stone===stone?.toUpperCase()?'c':'h';
- const side=cue=>cue==='mate'?(attack==='c'?'h':'c'):attack;
- return film.cues.map((cue,i)=>{
+ const side=cue=>cue==='charge'?(attack==='c'?'h':'c'):attack;
+ return film.cues.flatMap((cue,i)=>{
+  if(cue==='mate')return [];
   const voice=side(cue),[start,length]=clips[voice][cue];
   const window=cueWindow(film,i);
-  const offset=cue==='mate'?640:cue==='escape'?34:Math.min(325,window.span*.128);
+  const offset=cue==='charge'?640:cue==='escape'?34:Math.min(325,window.span*.128);
   const time=window.start+offset;
-  const rate=cue==='mate'?1:(film.calls[i]===1?1.028:film.calls[i]===2?.974:1);
+  const rate=cue==='charge'?1:(film.calls[i]===1?1.028:film.calls[i]===2?.974:1);
   // Keep the original low voice. Only the room tail is shortened and
   // faded for a short defence, with no speed-up or raised pitch.
   const duration=cue==='escape'?Math.min(length,(window.span-offset-22)*rate/1000):length;
@@ -330,7 +340,7 @@ export function createTableSound(){
    .finally(()=>{loading=null});
   return loading;
  }
- // Load just the selected era, and only when a checkmate is played.
+ // Only a promotion needs the army's reply for the selected era.
  // Only the latest bank is retained, even if two decodes finish out of order.
  let era;
  function prepareReply(context,material){
@@ -364,8 +374,9 @@ export function createTableSound(){
   if(!film.cues.length)return;
   const epoch=cancelled;
   const calls=orders(film,stone);
-  const mate=calls.find(call=>call.cue==='mate');
-  const line=mate&&reply(film,mate.voice,material);
+  const charge=calls.find(call=>call.cue==='charge');
+  if(!calls.length)return;
+  const line=charge&&reply(film,charge.voice,material);
   if(line){
    const answer=clip=>{
     const at=now+line.delay;
@@ -434,7 +445,7 @@ export function createTableSound(){
   }
   cancelRender=end;
   try{
-   worker=new Worker(new URL('./foley-worker.mjs?v=20270102-jg28',import.meta.url),{type:'module',name:'janggi-foley'});
+   worker=new Worker(new URL('./foley-worker.mjs?v=20270102-jg29',import.meta.url),{type:'module',name:'janggi-foley'});
    worker.onmessage=({data})=>{if(end())use(data)};
    worker.onerror=worker.onmessageerror=fallback;
    timer=setTimeout(fallback,1600);
@@ -509,7 +520,7 @@ export function createTableSound(){
   if(film?.cues?.length){
    for(const call of orders(film,stone)){
     media(callsFile(),call,.81,call.cue==='escape'?113:0);
-    if(call.cue!=='mate')continue;
+    if(call.cue!=='charge')continue;
     const answer=reply(film,call.voice,material);
     if(answer)media(replyFile(material),answer,.81);
    }

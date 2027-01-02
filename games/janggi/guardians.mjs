@@ -1,6 +1,6 @@
 import {half,iron,black,steel,brass,gold,bronze,ivory,oak,sides,rod,standard,
  horse,soldier,spear,shield,ramp,mix,rnd} from './miniatures.mjs?v=20270102-jg28';
-import {petal} from './royal-retreat.mjs?v=20270102-jg28';
+import {petal} from './royal-retreat.mjs?v=20270102-jg29';
 import {lightOf,crane} from './expedition.mjs?v=20270102-jg28';
 
 const {sin,cos,PI,max,min,hypot,atan2}=Math,tau=2*PI;

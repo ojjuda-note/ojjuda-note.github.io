@@ -1,6 +1,6 @@
 // The DOM stays on the UI thread. Only pixels, the camera and the frame
 // clock live here. A view can detach or skip a move while a shader compiles.
-import { createProjection,paint } from './board-3d.mjs?v=20270102-jg28';
+import { createProjection,paint } from './board-3d.mjs?v=20270102-jg29';
 
 let canvas,gl,renderer,frame=0,version,pose,depth,previous,finish,error=0,closed=false;
 function end(error){

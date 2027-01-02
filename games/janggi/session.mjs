@@ -4,7 +4,8 @@ import {createJanggiStart,janggiRules as rules,JG_PLY_LIMIT} from './worker-rule
 
 import {normalizeGrade,baseGrade} from './strength.mjs?v=20270102-jg28';
 export {MAX_GRADE,baseGrade,gradeLevel,gradeText,normalizeGrade} from './strength.mjs?v=20270102-jg28';
-export {rewindPlan,showRewind} from './rewind.mjs?v=20270102-jg28';
+export {nextLanding,showLanding,clearLanding} from './landing.mjs?v=20270102-jg29';
+export {rewindPlan,showRewind} from './rewind.mjs?v=20270102-jg29';
 export {instantPromotion,myGrade,saveGuestGrade,saveMemberGrade,gradeReceipt,refreshGrade,gradePending,changedGrade} from './grade-progress.mjs?v=20270102-jg28';
 const layouts=['eheh','ehhe','heeh','hehe'];
 const slot=(owner,mode)=>'ojjuda:janggi:active:v1:'+(owner||'guest')+':'+mode;

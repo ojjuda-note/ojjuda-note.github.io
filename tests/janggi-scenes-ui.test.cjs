@@ -50,10 +50,10 @@ function instrument(){
    const update=yes?{...this.row,undo_p1_count:1,moves:[]}:this.row;
    x2(update);
   },
-  async guestMate(){
-   const {sample}=await import('/games/janggi/capture-preview.mjs?v=20270102-jg28');
+  async guestMate(member=false){
+   const {sample}=await import('/games/janggi/capture-preview.mjs?v=20270102-jg29');
    await jgLoadInk();
-   if(!E||E.owner||E.me!=='c'||E.s.n!==0)throw Error('new guest seat expected');
+   if(!E||!!E.owner!==member||E.me!=='c'||E.s.n!==0)throw Error('new seat expected');
    const {prior,move}=sample(this.rules,'c',9);
    E.s=prior;pa();Je();
    Ka(move);
@@ -120,10 +120,112 @@ async function open(t){
  return {page,act,errors};
 }
 
-test('a guest promotion shows the new rank immediately without deferring the trial sign-in',{timeout:48000},async t=>{
+test('animation is the default, effects never block the grid and plain stays plain across reloads',{timeout:78000},async t=>{
+ const {page:p,errors}=await open(t);
+ const mode=p.locator('select.jg-presentation:visible');
+ assert.deepEqual(await mode.locator('option').allTextContents(),['애니메이션','효과','일반']);
+ assert.equal(await mode.inputValue(),'animation');
+ await mode.selectOption('effects');await p.locator('.jg-material').selectOption('flat');
+ await p.reload({waitUntil:'domcontentloaded'});await mode.waitFor();
+ assert.equal(await mode.inputValue(),'effects');
+ const requests=[];
+ p.on('request',r=>requests.push(new URL(r.url()).pathname));
+ await p.evaluate(()=>{testSeat.member();testSeat.local()});
+ await p.locator('.bd-svg[data-surface=flat]').waitFor();
+ const tap=async(f,to)=>{
+  for(const n of [f,to])await p.locator('[data-act=bd-sq][data-i="'+n+'"]').tap();
+ };
+ const effects=new Set();
+ for(const [f,to] of [[54,45],[27,36],[45,36],[29,38],[56,47],[38,47]]){
+  await tap(f,to);
+  const fx=p.locator('#bd-root canvas.jg-landing');
+  await fx.waitFor();
+  effects.add(await fx.getAttribute('data-effect'));
+  assert.equal(await p.locator('.jg-ink-scene,.jg-skip,.jg-filming,.bd-svg[inert]').count(),0);
+  assert.equal(await p.locator('#bd-root [data-act=bd-sq]').count(),90);
+  assert.equal(await fx.evaluate(c=>getComputedStyle(c).pointerEvents),'none');
+  await p.waitForFunction(()=>{
+   const c=document.querySelector('.jg-landing');
+   return c&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>45);
+  });
+ }
+ assert.deepEqual([...effects].sort(),['arcs','dust','glints','petals','rings','sparks']);
+ assert.ok(!requests.some(x=>/ink-battle|grade-charge|last-charge/.test(x)));
+ await mode.selectOption('plain');
+ assert.equal(await p.locator('.jg-landing').count(),0);
+ await p.locator('.jg-turn-view').selectOption('cyber');
+ await p.locator('.jg-projected').waitFor();
+ await tap(58,49);
+ assert.equal(await p.evaluate(()=>testSeat.session.anim?.plain),true);
+ assert.equal(await p.locator('.jg-landing,.jg-filming,.jg-skip,.jg-ink-scene').count(),0);
+ await p.reload({waitUntil:'domcontentloaded'});await mode.waitFor();
+ assert.equal(await mode.inputValue(),'plain');
+ assert.equal(await p.locator('.jg-preview:visible,.jg-pace:visible').count(),0);
+ await mode.selectOption('animation');
+ assert.equal(await p.locator('.jg-preview:visible').count(),1);
+ assert.deepEqual(errors,[]);
+});
+
+test('a delayed member promotion plays a single charge, never a capture or an encirclement',{timeout:50000},async t=>{
+ const {page:p,errors}=await open(t);
+ const initial={grade:1,wins:0,losses:0,revision:0};
+ let calls=0,ack;
+ const pending=new Promise(resolve=>ack=resolve);
+ await p.exposeFunction('gradeRpc',async(name,args)=>{
+  if(name==='get_janggi_grade')return {data:{ok:true,progress:initial}};
+  calls++;await pending;
+  return {data:{ok:true,counted:true,progress:{...initial,grade:2,revision:1},
+   change:{from:1,to:2,instant:true,revision:1}}};
+ });
+ await p.evaluate(()=>testSeat.connectGrade('00000000-0000-4000-8000-000000000724'));
+ await p.waitForFunction(()=>document.querySelector('#bd-menu')?.jgFetching===false);
+ await p.locator('.jg-material').selectOption('flat');
+ await p.locator('#jg-grade').selectOption('4');
+ await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
+ await p.locator('.bd-svg').waitFor();
+ const end=await p.evaluate(()=>testSeat.guestMate(true));
+ assert.equal(end.reason,'checkmate');assert.equal(end.film,undefined);
+ await p.waitForTimeout(930);
+ assert.equal(calls,1);
+ assert.equal(await p.locator('.jg-ink-scene,.jg-skip,.jg-ceremony').count(),0);
+ ack();
+ const ceremony=p.locator('dialog.jg-ceremony[open]');
+ await ceremony.waitFor();
+ assert.equal(await ceremony.getAttribute('data-scene'),'charge');
+ assert.equal(await p.locator('.jg-ink-scene,.jg-skip').count(),0);
+ await ceremony.locator('button').tap();
+ await p.locator('[data-jg-grade-receipt]').waitFor();
+ assert.match(await p.locator('[data-jg-grade-receipt]').innerText(),/12급.*11급/);
+ await p.evaluate(()=>testSeat.refresh());
+ assert.equal(await p.locator('.jg-ink-scene,.jg-skip,.jg-ceremony').count(),0);
+ assert.equal(calls,1);
+ assert.deepEqual(errors,[]);
+});
+
+for(const mode of ['plain','effects'])test(mode+' finishes an upset with the grade but without a character scene',{timeout:35000},async t=>{
+ const {page:p,errors}=await open(t);
+ const files=[];
+ p.on('request',r=>files.push(new URL(r.url()).pathname));
+ await p.locator('.jg-presentation').selectOption(mode);
+ await p.locator('.jg-material').selectOption('flat');
+ await p.locator('#jg-grade').selectOption('4');
+ await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
+ await p.locator('.bd-svg').waitFor();
+ const end=await p.evaluate(()=>testSeat.guestMate());
+ assert.equal(end.film,undefined);
+ const receipt=p.locator('[data-jg-grade-receipt]');
+ await receipt.waitFor();
+ assert.match(await receipt.innerText(),/12급.*11급/);
+ assert.equal(await p.locator('.jg-ink-scene,.jg-skip,.jg-ceremony').count(),0);
+ assert.equal(await receipt.evaluate(x=>x.matches('.jg-trial-award')),mode==='effects');
+ assert.ok(!files.some(x=>/grade-charge|last-charge/.test(x)));
+ assert.deepEqual(errors,[]);
+});
+
+test('a confirmed guest promotion replaces mate and shows the rank before trial sign-in',{timeout:48000},async t=>{
  const {page:p,errors}=await open(t);
  await p.locator('.jg-material').selectOption('flat');
- await p.locator('.jg-cinema').check();
+ await p.locator('.jg-presentation').selectOption('animation');
  await p.locator('#jg-grade').selectOption('4');
  await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
  await p.locator('.bd-svg').waitFor();
@@ -131,8 +233,11 @@ test('a guest promotion shows the new rank immediately without deferring the tri
  const finished=await p.evaluate(()=>testSeat.guestMate());
  assert.equal(finished.record.progress.grade,2);
  assert.equal(finished.result,'c');
+ await p.locator('.jg-ceremony[data-scene=charge][open]').waitFor();
+ assert.equal(await p.locator('.jg-ink-scene, .jg-skip').count(),0);
  const login=p.waitForRequest(r=>r.isNavigationRequest()&&new URL(r.url()).searchParams.get('auth')==='login',{timeout:5200});
- await p.locator('.jg-skip').first().tap();
+ await p.locator('.jg-ceremony-skip').tap();
+ await p.locator('[data-jg-grade-receipt]').waitFor();
  const data=await p.evaluate(()=>{
   const receipt=document.querySelector('[data-jg-grade-receipt]');
   const b=receipt.getBoundingClientRect();
@@ -157,16 +262,17 @@ test('a guest promotion shows the new rank immediately without deferring the tri
 test('a guest mate commits one promotion before closing a running film',{timeout:48000},async t=>{
  const {page:p,errors}=await open(t);
  await p.locator('.jg-material').selectOption('flat');
- await p.locator('.jg-cinema').check();
+ await p.locator('.jg-presentation').selectOption('animation');
  await p.locator('#jg-grade').selectOption('4');
  await p.locator('[data-act="bd-start"][data-mode="ai"]').tap();
  await p.locator('.bd-svg').waitFor();
  const result=await p.evaluate(()=>testSeat.guestMate());
  assert.equal(result.result,'c');assert.equal(result.reason,'checkmate');
- assert.deepEqual(result.film,['mate']);
+ assert.equal(result.film,undefined);
  assert.deepEqual(result.record.progress,{grade:2,wins:0,losses:0,revision:1});
- await p.locator('.jg-ink-scene').waitFor();
+ await p.locator('.jg-ceremony[data-scene=charge][open]').waitFor();
  await p.evaluate(()=>testSeat.refresh());
+ assert.equal(await p.locator('.jg-ceremony[open]').count(),1);
  // The guest trial may redirect a second visit to the login screen.
  // Inspect the persisted grade from another page on the same test origin.
  const context=p.context();await p.close();
@@ -232,23 +338,24 @@ test('the ink board can celebrate and encourage without a GL context, including 
  assert.deepEqual(errors,[]);
 });
 
-test('2D ink remains opt-in, works without the 3D player and gives the live hit map back',{timeout:80000},async t=>{
+test('2D ink defaults to animation, works without the 3D player and gives the live hit map back',{timeout:80000},async t=>{
  const {page:p,act,errors}=await open(t);
  const dependencies=[];
  p.on('request',request=>dependencies.push(new URL(request.url()).pathname));
  await p.locator('.jg-material').selectOption('flat');
- assert.ok(!await p.locator('.jg-cinema').isChecked());
- await p.locator('.jg-cinema').check();
+ assert.equal(await p.locator('.jg-presentation').inputValue(),'animation');
+ await p.locator('.jg-presentation').selectOption('animation');
  await p.reload({waitUntil:'domcontentloaded'});
- await p.locator('.jg-cinema').waitFor();
- assert.ok(await p.locator('.jg-cinema').isChecked());
+ await p.locator('.jg-presentation').waitFor();
+ assert.equal(await p.locator('.jg-presentation').inputValue(),'animation');
  assert.equal(await p.locator('.jg-material').inputValue(),'flat');
  await act('jg-preview').click();
  const demo=p.locator('.jg-demo');
  await demo.locator('canvas.jg-ink-scene').waitFor();
  await demo.locator('[data-scene="9"]').tap();
- await demo.locator('.jg-command').waitFor();
- assert.match(await demo.locator('.jg-command').innerText(),/돌격/);
+ await demo.locator('.jg-seal[data-cue="mate"]').waitFor();
+ assert.equal(await demo.locator('.jg-seal').textContent(),'외통');
+ assert.equal(await demo.locator('.jg-command').count(),0);
  await demo.locator('[data-close]').tap();
  await p.evaluate(()=>{testSeat.member();testSeat.local()});
  await p.locator('.bd-svg[data-surface="flat"]').waitFor();
@@ -312,7 +419,7 @@ test('the gallery switches eras without losing the cast, takes, pace or saved fi
 test('a cold preview waits for all shaders but a cold board still accepts the first move',{timeout:75000},async t=>{
  const {page:p,act,errors}=await open(t);
  await p.locator('.jg-material').selectOption('cyber');
- await p.locator('.jg-cinema').check();
+ await p.locator('.jg-presentation').selectOption('animation');
  await p.evaluate(()=>{
   const waiting=window.waiting=[];
   window.Worker=class extends Worker{
@@ -357,7 +464,7 @@ test('a cold preview waits for all shaders but a cold board still accepts the fi
  assert.deepEqual(errors,[]);
 });
 
-test('an enlarged preview traverses all 18 distinct retreats without changing the board or saving a result',{timeout:110000},async t=>{
+test('an enlarged preview traverses all 18 distinct encirclements without changing the board or saving a result',{timeout:110000},async t=>{
  const {page:p,act,errors}=await open(t);
  const material=p.locator('select.jg-material');
  await material.selectOption('cyber');
@@ -383,7 +490,7 @@ test('an enlarged preview traverses all 18 distinct retreats without changing th
   assert.equal(await box.getAttribute('data-faction'),'h');
   const name=await box.locator('p[role=status]').textContent();
   assert.match(name,/외통/);
-  assert.match(name,/초의 마지막 명령/);
+  assert.match(name,/초의 궁 포위/);
   names.add(await box.locator('[data-take] option:checked').textContent());
   assert.equal(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+2),true,theme);
   await box.locator('[data-advance]').click();
@@ -441,8 +548,9 @@ test('live shaders, faction, replay pace and the imaginary cannon duel stay in a
  await demo.locator('[data-side="h"]').click();
  await demo.locator('.jg-pace').selectOption('quick');
  await demo.locator('[data-scene="9"]').click();
- await demo.locator('.jg-command').waitFor();
- assert.match(await demo.locator('.jg-command').textContent(),/돌격/);
+ await demo.locator('.jg-seal[data-cue="mate"]').waitFor();
+ assert.equal(await demo.locator('.jg-seal').textContent(),'외통');
+ assert.equal(await demo.locator('.jg-command').count(),0);
  assert.equal(await demo.getAttribute('data-faction'),'h');
  await demo.locator('[data-close]').click();
  await demo.waitFor({state:'detached'});
@@ -487,7 +595,7 @@ test('completed record analyzes only the actual ply without changing the record'
 test('only the actual capture and checkmate can be restaged from a finished record',{timeout:97000},async t=>{
  const {page:p,act,errors}=await open(t);
  // Played with the normal search limits. On move 15 the blue chariot
- // captures a guard. The red king's retreat follows that capture.
+ // captures a guard. The encirclement takes priority over the capture.
  const line=[[54,55],[31,30],[87,68],[27,28],[81,0],[19,55],[56,55],[13,12],[0,1],[12,13],[1,2],[8,17],[70,66],[13,4],[2,3]];
  await p.locator('.jg-material').selectOption('jade');
  await p.evaluate(moves=>testSeat.finalRecord(moves),line);
@@ -512,7 +620,7 @@ test('only the actual capture and checkmate can be restaged from a finished reco
  await view.locator('[data-era]').selectOption('cyber');
  await view.locator('.jg-filming[data-surface=cyber]').waitFor();
  assert.match(await view.locator('p[role=status]').innerText(),/15수.*외통.*한/);
- assert.match(await view.locator('[data-take] option:checked').innerText(),/함대/);
+ assert.match(await view.locator('[data-take] option:checked').innerText(),/광자 포위망/);
  await view.locator('[data-advance]').tap();
  assert.equal(await view.locator('[data-take]').inputValue(),'1');
  await view.locator('.jg-skip').waitFor();
@@ -1118,14 +1226,12 @@ test('a local pass rewinds only after approval, with no snow under reduced motio
 test('the ink army buffers only a moving strip and frees every bitmap on skip or worker failure',{timeout:45000},async t=>{
  const {page:p,errors}=await open(t);
  const log=await p.evaluate(async()=>{
-  const [ink,cinema,clock]=await Promise.all(['ink-battle','capture-preview','cinema-time'].map(name=>import('/games/janggi/'+name+'.mjs')));
+  const [ink,cinema,clock]=await Promise.all(['ink-battle','grade-charge','cinema-time'].map(name=>import('/games/janggi/'+name+'.mjs')));
   const orig=window.Worker,seen=[],positions=[],terminated=[];
-  const host=document.createElement('div'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  host.style='position:absolute;top:0;left:0;width:356px';
-  svg.classList.add('bd-svg');svg.dataset.surface='flat';svg.setAttribute('width',356);svg.setAttribute('height',394);
-  host.append(svg);document.body.append(host);
+  const canvas=document.createElement('canvas');
+  canvas.width=356;canvas.height=394;
   const stats={};
-  let fail=false,next;
+  let fail=false,cast;
   class Observe extends orig{
    constructor(url,options){
     if(fail)throw Error('worker unavailable');
@@ -1144,20 +1250,20 @@ test('the ink army buffers only a moving strip and frees every bitmap on skip or
   // A deterministic, slow canvas clock exercises the optional worker
   // even on headless machines with accelerated canvas drawing.
   const tick=(at,fn)=>{
-   const raf=window.requestAnimationFrame,now=performance.now.bind(performance);
+   const now=performance.now.bind(performance);
    try{
-    window.requestAnimationFrame=cb=>{next=cb;return 0};
     let ms=at;
     performance.now=()=>{const n=ms;ms+=3;return n};
     fn();
-   }finally{performance.now=now;window.requestAnimationFrame=raf}
+   }finally{performance.now=now}
   };
   const play=()=>{
-   const {motion}=cinema.sample(testSeat.rules,'c',9,1,0,'','normal','flat');
-   motion.endsAt=motion.duration;
-   tick(0,()=>ink.project(svg,motion));
-   const film=motion.film;
-   const at=t=>tick(film.cueAt+clock.beatTime('mate',t,film.span),next);
+   const film=cinema.promotionFilm('normal',1);
+   tick(0,()=>{cast=ink.inkCharge(canvas,film,'h')});
+   const at=t=>{
+    const ms=clock.beatTime('charge',t,film.span);
+    return cast.draw(t,ms);
+   };
    at(.153);
    return at;
   };
@@ -1173,18 +1279,18 @@ test('the ink army buffers only a moving strip and frees every bitmap on skip or
    const c=probe.getContext('2d');c.drawImage(first,0,0);
    stats.ink=c.getImageData(0,0,probe.width,probe.height).data.filter((v,i)=>i%4===3&&v>32).length;
    stats.band=[probe.width,probe.height];stats.prefetch=positions.length;
-   stats.covered=svg.classList.contains('jg-ink-cover')&&svg.hasAttribute('inert');
+   stats.covered=canvas.getContext('2d').getImageData(12,12,1,1).data[3]>200;
    show(.24);show(.43);
-   host.querySelector('.jg-skip').click();
+   cast.dispose();
    await new Promise(r=>setTimeout(r,90));
    stats.retired=seen.every(b=>b.width===0&&b.height===0)&&terminated.length===1;
    fail=true;
-   const fallback=play();fallback(.35);fallback(.57);
-   stats.answer=host.querySelector('.jg-command').textContent;
-   host.querySelector('.jg-skip').click();
-   stats.cleared=!svg.hasAttribute('inert')&&!svg.classList.contains('jg-ink-cover')&&!host.querySelector('canvas,button');
+   const fallback=play();fallback(.35);
+   stats.answer=fallback(.57).speech;
+   cast.dispose();
+   stats.cleared=seen.every(b=>b.width===0&&b.height===0)&&terminated.length===1;
    return stats;
-  }finally{window.Worker=orig;host.querySelector('.jg-skip')?.click();host.remove()}
+  }finally{window.Worker=orig;cast?.dispose()}
  });
  assert.deepEqual(log.keys,['color','film','first','height','step','take','top','width']);
  assert.equal(log.prefetch,18);assert.equal(log.band[0],356);assert.ok(log.band[1]<=116);

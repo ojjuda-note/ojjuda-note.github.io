@@ -248,11 +248,16 @@ test('Janggi starts in 2D without 3D downloads and stays playable while the rend
     return serve(route);
   });
   await page.goto(origin + '/world.html?game=janggi', { waitUntil: 'domcontentloaded' });
+  const presentation = page.locator('.jg-presentation');
+  assert.equal(await presentation.inputValue(), 'animation');
+  assert.deepEqual(await presentation.locator('option').allTextContents(), ['애니메이션', '효과', '일반']);
+  await presentation.selectOption('effects');
   // A returning guest has one win at 11급. Trying a higher opponent
   // must not overwrite that grade or fetch a renderer before play.
   await page.evaluate(() => localStorage.setItem('ojjuda:janggi:grade:v1:guest',
     JSON.stringify({grade:2,wins:1,losses:0,revision:4})));
   await page.reload({ waitUntil:'domcontentloaded' });
+  assert.equal(await presentation.inputValue(), 'effects');
   const grade = page.locator('#jg-grade');
   assert.equal(await grade.inputValue(),'2');
   assert.equal(await page.locator('.jg-seals .filled').count(),1);
@@ -275,6 +280,12 @@ test('Janggi starts in 2D without 3D downloads and stays playable while the rend
   await page.locator('.bd-pc[data-sq="45"]').waitFor();
   assert.equal(await page.locator('.bd-pc[data-sq="54"]').count(), 0);
   assert.equal(requests, 1);
+  // A slow 3D download must not own the display preference or the grid.
+  const duringPlay = page.locator('#bd-root .jg-presentation');
+  assert.equal(await duringPlay.inputValue(), 'effects');
+  await duringPlay.selectOption('plain');
+  assert.equal(await page.locator('#bd-root .jg-landing, #bd-root .jg-skip').count(), 0);
+  assert.equal(await page.locator('#bd-root [data-act="bd-sq"]').count(), 90);
   release();
   await page.locator('.jg-turn-view').selectOption('jade');
   await page.locator('.bd-svg[data-surface="jade"]').waitFor();
@@ -287,5 +298,8 @@ test('Janggi starts in 2D without 3D downloads and stays playable while the rend
   await page.locator('.jg-turn-view').selectOption('flat');
   await page.locator('.bd-svg[data-surface="flat"]').waitFor();
   assert.equal(await page.locator('.jg-scene').count(), 0);
+  assert.equal(await duringPlay.inputValue(), 'plain');
+  await duringPlay.selectOption('animation');
+  assert.equal(await page.evaluate(() => localStorage.getItem('jg.presentation')), 'animation');
   assert.deepEqual(failures, []);
 });

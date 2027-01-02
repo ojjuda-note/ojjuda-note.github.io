@@ -2,8 +2,8 @@
 import {stride,joint,chargePath,straggler} from './motion-rig.mjs?v=20270101-film1';
 import {Pose} from './capture-3d.mjs?v=20270102-jg28';
 import {lightOf,enamel,glass,hull,alloy} from './expedition.mjs?v=20270102-jg28';
-import {lines,jaw} from './royal-dialogue.mjs?v=20270102-jg28';
-import {adrift,retreat,vapor,reaction,reachOut} from './royal-retreat.mjs?v=20270102-jg28';
+import {lines,jaw} from './royal-dialogue.mjs?v=20270102-jg29';
+import {adrift,retreat,vapor,reaction,reachOut} from './royal-retreat.mjs?v=20270102-jg29';
 import {colors,half,brass,gold,bronze,iron,steel,black,ivory,sides,rod,
  runner,standard,ramp,mix,rnd} from './miniatures.mjs?v=20270102-jg28';
 const {sin,cos,PI,max,min}=Math;
@@ -403,5 +403,5 @@ export function lastCharge(scene,king,items,t,take,finish='oak'){
  const speech=t<.295?'전군, 돌격하라!!':t<.711?(lines[finish]||lines.oak)[take]:'';
  const fade=t<.295?ramp(t,.056,.099)*(1-ramp(t,.254,.291)):
   ramp(t,.47,.503)*(1-ramp(t,.67,.711));
- return {items:others,camera,speech,fade,title:'외통',label:'mate',alpha:ramp(t,.865,.94)};
+ return {items:others,camera,speech,fade,title:'승급',label:'charge',alpha:ramp(t,.865,.94)};
 }

@@ -1,7 +1,7 @@
 // Board-local props for check and escape. The two armies share the same
 // materials as the other miniatures. The king and its glyph stay visible.
 import {gold,brass,steel,iron,half,shield,soldier,standard,ramp,mix,rnd} from './miniatures.mjs?v=20270102-jg28';
-import {guardContact} from './cinema-time.mjs?v=20270102-jg28';
+import {guardContact} from './cinema-time.mjs?v=20270102-jg29';
 const {sin,cos,max,PI}=Math;
 
 function deflection(scene,p,t,hue,n=9){
