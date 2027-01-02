@@ -135,7 +135,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
   // the recording sent to another client reads them.
   function settleBreak(){
     const first=frames.firstHit,paths=first.paths=balls.map(()=>[]);
-    const times=new Set(clusters.keys()),last=Math.max(...times);
+    const samples=[],times=new Set(clusters.keys()),last=Math.max(...times);
     const contactsByBall=paths.map(()=>[]);
     for(const [t,group] of clusters){
       for(const {i,j,contact:c} of group){
@@ -184,6 +184,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         }
         if(error<1e-6)break
       }
+      samples.push({pose,contacts,group});
       for(const {i,j} of group){
         if(!paths[i].length)paths[i].push(pose[i]);
         if(!paths[j].length)paths[j].push(pose[j])
@@ -192,6 +193,80 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         const path=paths[i];
         if(path.length&&path.at(-1).t!==at)path.push(pose[i])
       }
+    }
+    // A solver tick may settle several overlapping balls together.
+    // Resolve short display intervals in both directions. Keep every
+    // first touch anchored, and leave the recorded frames untouched.
+    function bound(a,b){
+      const dx=b.x-a.x,dz=b.z-a.z;
+      const limit=Math.abs(b.t-a.t)*first.speed/60;
+      if(dx*dx+dz*dz<=limit*limit+1e-15)return false;
+      const u=limit/Math.hypot(dx,dz);
+      b.x=a.x+dx*u;b.z=a.z+dz*u;
+      return true
+    }
+    // Unstruck neighbours can be nudged by the solver's overlap
+    // correction. They stay at rest during the recorded contact chain.
+    for(let j=1;j<paths.length;j++){
+      if(paths[j].length)continue;
+      const {x,z}=s.balls[j],k=j*3;
+      if(samples.some(({pose})=>{
+        const f=frames[Math.ceil(pose[j].t)];
+        return f&&(f[k]!==x||f[k+1]!==z)
+      }))paths[j]=samples.map(({pose})=>pose[j])
+    }
+    let touched=false;
+    for(const path of paths){
+      for(let m=path.length-1;m>1;m--)if(bound(path[m],path[m-1]))touched=true;
+      for(let m=1;m<path.length;m++)if(bound(path[m-1],path[m]))touched=true
+    }
+    if(touched){
+      // Enforce simultaneous contacts and keep other neighbours apart.
+      const edges=[];
+      for(const {pose,contacts} of samples){
+        for(let i=0;i<pose.length;i++)for(let j=i+1;j<pose.length;j++){
+          const a=pose[i],b=pose[j];
+          if(a.fixed&&b.fixed)continue;
+          const dx=b.x-a.x,dz=b.z-a.z,hit=contacts.has(i*balls.length+j);
+          if(hit||dx*dx+dz*dz<(D+.4)**2)edges.push({a,b,hit})
+        }
+      }
+      for(let pass=0;pass<64;pass++){
+        let error=0;
+        for(const {a,b,hit} of edges){
+          const x=b.x-a.x,z=b.z-a.z,d2=x*x+z*z;
+          if(!d2||(!hit&&d2>=D*D))continue;
+          const d=Math.sqrt(d2);
+          if(Math.abs(d-D)<=.002)continue;
+          const scale=(d-D)/d*(a.fixed||b.fixed?1:.5);
+          error=Math.max(error,Math.abs(d-D));
+          if(!a.fixed){a.x+=x*scale;a.z+=z*scale}
+          if(!b.fixed){b.x-=x*scale;b.z-=z*scale}
+        }
+        if(!error)break;
+        for(const path of paths){
+          for(let m=1;m<path.length;m++){
+            const a=path[m-1],b=path[m],x=b.x,z=b.z;
+            if(bound(a,b)&&m>1){
+              const dx=(x-b.x)*.5,dz=(z-b.z)*.5;
+              a.x+=dx;a.z+=dz;b.x+=dx;b.z+=dz
+            }
+          }
+        }
+      }
+    }
+    for(const [j,path] of paths.entries()){
+      for(let m=1;m<path.length;m++)bound(path[m-1],path[m]);
+      if(!path.length)continue;
+      const a=path.at(-1),t=Math.floor(a.t)+1,f=frames[t];
+      if(!f)continue;
+      const b={t,x:f[j*3],z:f[j*3+1]};
+      if(bound(a,b))path.push(b)
+    }
+    // Keep the flashes and stereo positions on the adjusted centres.
+    for(const {pose,group} of samples)for(const {i,j,contact} of group){
+      contact.ax=pose[i].x;contact.az=pose[i].z;
+      contact.bx=pose[j].x;contact.bz=pose[j].z
     }
   }
   // Only the local replay needs to distinguish a rounded pocket jaw

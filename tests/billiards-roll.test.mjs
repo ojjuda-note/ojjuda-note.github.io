@@ -56,6 +56,32 @@ test('tiny rack separation corrections never boost the cloth speed past the inco
 
 function near(a,b,eps=2e-6){if(a.length!==b.length||a.some((v,i)=>Math.abs(v-b[i])>eps||!Number.isFinite(v)))throw Error(`mismatch ${a} vs ${b}`)}
 function check(v){if(!v)throw Error("assertion failed")}
+test('break paint and sound share bounded contact paths, including tight secondary hits',()=>{
+ for(const [rule,k] of [[8,74],[9,18],[9,34],[9,65],[9,169],[8,511],[8,464]]){
+  const state=rack(rule),angle=k<110?.018*Math.sin(k*13):.039*Math.sin(k*7.9);
+  const power=k<110?.57+(k%23)*.43/22:.48+(k%97)*.52/96;
+  const {frames,events}=shoot(state,angle,power),first=frames.firstHit;
+  for(const [j,path] of first.paths.entries()){
+   if(!path.length)continue;
+   if(j)near([path[0].x,path[0].z],[state.balls[j].x,state.balls[j].z]);
+   const t=Math.floor(path.at(-1).t)+1,next=frames[t];
+   const knots=path.concat({t,x:next[3*j],z:next[3*j+1]});
+   for(let i=1;i<knots.length;i++){
+    const a=knots[i-1],b=knots[i];
+    check(b.t>a.t&&Math.hypot(b.x-a.x,b.z-a.z)<=(b.t-a.t)*first.speed/60+1e-7)
+   }
+  }
+  for(const e of events){
+   if(!e.contact)continue;
+   const point=n=>first.paths[state.balls.findIndex(b=>b.n===n)].find(p=>Math.abs(p.t-e.t*60)<1e-9);
+   const a=point(e.from),b=point(e.n),c=e.contact;
+   near([a.x,a.z,b.x,b.z],[c.ax,c.az,c.bx,c.bz]);
+   check(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)-2*R)<.01)
+  }
+  check(!JSON.stringify(frames).includes('firstHit')&&!JSON.stringify(events).includes('"contact"'));
+  check(!shoot({...state,online:true},angle,power).frames.firstHit)
+ }
+});
 test("initial pose",()=>near(tapeRoll([[0,0,0],[1,0,0]],0,0,false,R),[0,0,0,1]));
 test("straight quarter turn",()=>near(tapeRoll([[0,0,0],[Math.PI*R/2,0,0]],0,1,false,R),[0,0,-Math.SQRT1_2,Math.SQRT1_2]));
 test("side quarter turn",()=>near(tapeRoll([[0,0,0],[0,Math.PI*R/2,0]],0,1,false,R),[Math.SQRT1_2,0,0,Math.SQRT1_2]));
