@@ -32,6 +32,44 @@ test('embedded flat rail flashes, audio and the drawn centre meet on the crossin
    check(!tape.events.some(r=>r.railTurn)&&!tape.frames.some(r=>r.railTurn))
  }
 });
+test('two balls sharing a rail frame retain separate centres, paint, roll and replay order',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const draw=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals'))+';return frame')();
+ for(const [mode,dx,dy,v,i] of [
+  ['pool8',.069756,-.997564,2169,33],['pool8',.477159,-.878817,1961,107],
+  ['carom4',.325568,-.945519,2064,51],['carom3',.788011,.615661,1995,76]
+ ]){
+  const s=nn(mode,10);s.bankV=1;
+  const q={dx,dy,v,side:0,top:0},raw=ta(s,q),{frames:f,events}=raw;
+  const base={carom:mode!=='pool8',cue:0,balls:s.balls.map(b=>({n:b.id}))};
+  const a=f[i],bySlot=a.railBySlot,shot={...raw,base,world:true};
+  const rails=events.filter(e=>Math.floor(e.railTurn?.t)===i);
+  check(rails.length===2&&rails[0].b!==rails[1].b&&bySlot.filter(Boolean).length===2);
+  check(!JSON.stringify(raw).includes('railBySlot'));
+  const heard=[],run=replayCursor(),seek=t=>run(shot,t,(kind,n,e)=>{if(rails.includes(e))heard.push(e)});
+  for(const e of rails){
+   const j=e.b,r=bySlot[j],m=contactPoint(base,f,e,true),t=m.t;
+   check(r===e.railTurn&&r.t===t);
+   const pos=u=>draw(base,f,u,true).balls[j],p=pos(t);
+   near([Math.hypot(p.x-m.x,p.z-m.z)],[1.1]);
+   seek(t-.00001);check(!heard.includes(e));seek(t);seek(t);
+   const single=f.slice();single[i]=a.slice();
+   Object.defineProperties(single[i],{railTurn:{value:r},railPath:{value:a.railPath}});
+   for(const u of [t+.0002,t-.0002,t,i+1]){
+    near(tapeRoll(f,j,u,true,1.1),tapeRoll(single,j,u,true,1.1))
+   }
+   for(const sign of [-1,1]){
+    const u=t+sign*.0001,b=pos(u);
+    const mix=rollMix(a,f[i+1],true,j,{audioPan:()=>0},i,u-i);
+    near([mix[0].speed],[Math.hypot(b.x-p.x,b.z-p.z)*600000],.0001)
+   }
+  }
+  check(heard.length===2&&heard.every((e,n)=>e===rails[n]));
+  check(!ta(s,q,true,true).frames.some(row=>row.railBySlot||row.railTurn))
+ }
+});
 test('local carom corners keep separate faces, speed and sound across the two contacts',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const {nn,ta}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta}')();

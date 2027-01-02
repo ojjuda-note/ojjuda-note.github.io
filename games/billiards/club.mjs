@@ -17,9 +17,9 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=5';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=14';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=43';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=44';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d81';
+import {build,overhead} from './scene.mjs?v=3d82';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d42';
 import {maker} from './maker.mjs?v=2';
@@ -2016,7 +2016,7 @@ function frame(base,frames,t,world,marks){
    const sample=axis=>point(step,axis)+(point(step+1,axis)-point(step,axis))*(u-step);
    x=sample(0)/10-25;z=sample(1)/10-50
   }
-  const bend=world&&!base.online&&a.railTurn;
+  const bend=world&&!base.online&&(a.railBySlot?a.railBySlot[j]:a.railTurn);
   if(bend?.slot===j&&!out){
    const n=path?10:1,u=(t-i)*n,step=Math.min(n-1,Math.floor(u));
    const face=bend.second&&(bend.second.t-i)*n<=step+1?bend.second:bend;
