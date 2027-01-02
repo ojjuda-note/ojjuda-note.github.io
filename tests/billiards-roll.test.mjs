@@ -1,6 +1,59 @@
 import test from 'node:test';
 import {tapeRoll} from '../games/billiards/tape-roll.mjs';
 const R=1.12;
+import {rack,shoot} from '../games/billiards/physics.mjs';
+import {rollMix} from '../games/billiards/impact.mjs';
+test('a number stays still until its own hit even at an integer frame or on rewind',()=>{
+ let integer=false;
+ for(const rule of [8,9])for(const angle of [0,.018*Math.sin(13),-.012]){
+  const s=rack(rule),{frames}=shoot(s,angle,.57+.43/22);
+  const paths=frames.firstHit.paths;
+  check(paths.length>1);
+  paths.forEach((path,j)=>{
+   if(!j||!path.length)return;
+   const t=path[0].t;
+   if(Number.isInteger(t))integer=true;
+   const at=t=>tapeRoll(frames,j,t,false,R);
+   near(at(t),[0,0,0,1]);
+   const later=at(t+2);
+   near(at(t-.001),[0,0,0,1]);
+   near(at(t+2),later)
+  })
+ }
+ check(integer)
+});
+test('the rolling pitch changes with the visible transfer of speed, not the full-frame average',()=>{
+ for(const rule of [8,9])for(const offset of [0,.6,-1]){
+  const s=rack(rule);Object.assign(s,{shots:1,bankV:2,hand:false});
+  s.balls.slice(2).forEach(b=>b.out=true);
+  Object.assign(s.balls[1],{x:offset,z:10});
+  const {frames}=shoot(s,0,.7),hit=frames.firstHit,i=Math.floor(hit.t);
+  const mix=t=>rollMix(frames[i],frames[i+1],false,0,{audioPan:()=>0},i,t-i,null,frames.bank,hit);
+  check(mix(hit.t-.0001)[1]===null);
+  near(tapeRoll(frames,1,hit.t,false,R),[0,0,0,1]);
+  const after=mix(hit.t+.0001),next=frames[i+1];
+  const speed=(j,x,z)=>Math.hypot(next[j]-x,next[j+1]-z)*60/(i+1-hit.t);
+  near(after.map(m=>m.speed),[speed(0,hit.ax,hit.az),speed(3,hit.bx,hit.bz)]);
+  const mid=(hit.t+i+1)/2;
+  near(tapeRoll(frames,1,mid,false,R),tapeRoll([[hit.bx,hit.bz,0],next.slice(3,6)],0,.5,false,R))
+ }
+});
+test('an out-and-back turn follows the rail even with equal endpoints',()=>{
+ const f=[[0,0,0],[0,0,0]];
+ f.bank={slot:0,t:.45,x:R,z:0};
+ near(tapeRoll(f,0,.45,false,R),[0,0,-Math.sin(.5),Math.cos(.5)]);
+ near(tapeRoll(f,0,1,false,R),[0,0,0,1])
+});
+test('tiny rack separation corrections never boost the cloth speed past the incoming cue',()=>{
+ const s=rack(9),k=65,p=.57+(k%23)*.43/22;
+ const {frames:f}=shoot(s,.018*Math.sin(k*13),p),first=f.firstHit;
+ for(let j=0;j<100;j++){
+  const t=first.t+.00005+j*.031,i=Math.floor(t);
+  const mix=rollMix(f[i],f[i+1],false,0,{audioPan:()=>0},i,t-i,null,f.bank,first);
+  check(mix.every(m=>!m||m.speed<=first.speed+1e-6))
+ }
+});
+
 function near(a,b,eps=2e-6){if(a.length!==b.length||a.some((v,i)=>Math.abs(v-b[i])>eps||!Number.isFinite(v)))throw Error(`mismatch ${a} vs ${b}`)}
 function check(v){if(!v)throw Error("assertion failed")}
 test("initial pose",()=>near(tapeRoll([[0,0,0],[1,0,0]],0,0,false,R),[0,0,0,1]));

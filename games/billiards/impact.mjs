@@ -1,3 +1,4 @@
+import {rollPath} from './tape-roll.mjs?v=4';
 import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
@@ -320,6 +321,22 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstH
   const start=!world&&slot&&firstHit?.paths?.[j/3]?.[0];
   if(start&&frameIndex+phase<start.t)continue;
   let v=approach?firstHit.speed:Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  if(!world&&!approach&&Number.isFinite(frameIndex)){
+   const path=rollPath(a,b,j,frameIndex,firstHit,bank);
+   if(path){
+    let t=frameIndex,x=a[j],z=a[j+1];
+    for(const p of path){
+     if(p.t>frameIndex+phase){
+      v=Math.hypot(p.x-x,p.z-z)*60/(p.t-t);
+      // Rack separation corrections can be concentrated in a tiny
+      // fraction of a frame. They must not amplify the recorded shot.
+      if(firstHit?.paths&&firstHit.speed>0)v=Math.min(v,firstHit.speed);
+      break
+     }
+     t=p.t;x=p.x;z=p.z
+    }
+   }
+  }
   // The recorded chord can be almost stationary while a fast ball turns.
   // Use the two solver speeds over the same span as the drawn bank.
   if(bank?.slot===j/3){
