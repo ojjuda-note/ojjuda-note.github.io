@@ -36,3 +36,31 @@ test('Rooftop keeps group credentials private, protects votes and enforces spect
   await send('leave',1);await assert.rejects(send('read',1));await send('close',0);await assert.rejects(send('read',2));
  }finally{await db.close()}
 });
+
+test('Retired rooftop RPC denies both browser roles without deleting existing rows',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec("create role anon;create role authenticated;create role service_role;create function public.mask_banned(text) returns text language sql as 'select $1';"+migration);
+  await db.exec("grant execute on function public.agit_v2_call(text,uuid,uuid,jsonb) to service_role");
+  const signature='public.agit_v2_call(text,uuid,uuid,jsonb)';
+  const ticket=crypto.randomUUID();
+  await db.query("select public.agit_v2_call('create',$1,null,$2)",[ticket,{nick:'테스트',title:'기존 방'}]);
+  const snapshot=async()=> (await db.query("select (select count(*)::int from agit_v2.rooms) rooms,(select count(*)::int from agit_v2.seats) seats")).rows[0];
+  const before=await snapshot();
+  assert.deepEqual(before,{rooms:1,seats:1});
+  const privilege=async role=>(await db.query("select has_function_privilege($1,$2,'EXECUTE') as allowed",[role,signature])).rows[0].allowed;
+  assert.equal(await privilege('anon'),true);
+  assert.equal(await privilege('authenticated'),true);
+  const retirement=fs.readFileSync(path.resolve(__dirname,'../supabase/migrations/20270102043000_retire_agit2_rpc.sql'),'utf8');
+  await db.exec(retirement);
+  assert.equal(await privilege('anon'),false);
+  assert.equal(await privilege('authenticated'),false);
+  assert.equal(await privilege('service_role'),true);
+  for(const role of ['anon','authenticated']){
+   await db.exec('set role '+role);
+   await assert.rejects(db.query("select public.agit_v2_call('read',null,null,'{}')"),/permission denied/);
+   await db.exec('reset role');
+  }
+  assert.deepEqual(await snapshot(),before);
+ } finally {await db.close()}
+});
