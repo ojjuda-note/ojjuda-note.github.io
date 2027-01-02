@@ -896,6 +896,30 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   if(mode==='normal')assert.ok(Math.abs(gap-(rail.t-hit.t)*scale)<1e-9);
   voices.stop()
  }
+ // The first flat bank can send the object back into the cue before
+ // the device emits a second audio block. Use solver events, including
+ // returns closer than 30 ms and both sides of the 42 ms voice group.
+ for(const rule of [8,9])for(const replay of [false,true])for(const [gap,v] of [[1.8,80],[2,80],[2,120],[5,120],[1.8,40]]){
+  const base={...rack(rule),bankV:2,shots:1,hand:false};
+  for(const b of base.balls.slice(2))b.out=true;
+  for(const [i,d] of [gap+4,gap].entries())Object.assign(base.balls[i],{x:23.88-d,z:-12});
+  const shot={...shoot(base,Math.PI/2,(Math.sqrt(6400+560*(v-4))-80)/280),base,event:0,replay};
+  const triple=shot.events.slice(0,3);
+  assert.deepEqual(triple.map(e=>e.type),['hit','rail','hit']);
+  const u=setup(contactVoices(),shotSounds(),hitOrder,audibleHit,contactMix,false);
+  u.audio.currentTime=.008;
+  u.cue(shot);u.calls.length=0;u.prepareBreak(shot,0);
+  for(const e of triple){
+   if(replay)u.contact(shot,e);
+   else u.liveContacts(shot,e.t*60+1e-8)
+  }
+  assert.equal(u.calls.length,3);
+  const [first,rail,back]=u.calls.map(c=>c.t);
+  const interval=(triple[1].t-triple[0].t)*(replay?2:1);
+  assert.ok(Math.abs(rail-first-Math.min(interval,.025))<1e-9);
+  assert.ok(back>=rail+.004-1e-9);
+  u.silence();assert.ok(u.calls.every(c=>c.stop))
+ }
  // A third contact must never pass the paired rail on a frozen clock.
  for(const gap of [.012,.06]){
   const hit={type:'hit',n:1,from:0,t:.02,v:120},rail={type:'rail',n:1,t:.02+gap,v:81};

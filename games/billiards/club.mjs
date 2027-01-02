@@ -1569,16 +1569,22 @@ const breakVoices=new Set();
 function tableContact(shot,type,v,e,planned){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail?.pending.delete(e))return true;
- // A slow graph build can leave a scheduled tap ahead of the visual
- // cursor. The next rail on this tape must not overtake it.
+ // A stalled audio clock can leave the first cushion ahead of the
+ // cursor. A returning ball must not sound before that cushion.
  const same=!!queuedRail&&queuedRail.events===events;
  const bank=same&&!world&&base.bankV===2&&!base.online;
  let floor=0;
- if(type==='rail'&&same){
-  if(bank&&e&&queuedRail.target===e)floor=Math.min(queuedRail.when,queuedRail.start+.016);
-  else if(bank&&queuedRail.until>audio.currentTime)floor=queuedRail.until+.004;
-  else if(base.carom)floor=queuedRail.until||0
- }
+ if(bank&&e&&(type==='hit'||type==='rail')){
+  const now=audio.currentTime;
+  if(queuedRail.target===e){
+   // While the device is starting, recover as much of the physical
+   // interval as we can, holding the rail at most 25 ms after its
+   // frame. Once the clock catches up, keep normal playback timing.
+   const cold=queuedRail.start<.04;
+   const limit=cold?Math.max(now+.008,queuedRail.start+.025):queuedRail.start+.016;
+   floor=Math.min(queuedRail.when,limit)
+  }else if(queuedRail.until!=null)floor=queuedRail.until+.004
+ }else if(same&&base.carom&&type==='rail')floor=queuedRail.until||0;
  // A reserved ball hit is consumed before the later cushion is due.
  const reservedHit=same&&queuedRail.target&&e===events[0]&&breakVoices.has(e);
  if(queuedRail&&(!same||!queuedRail.pending.size&&!reservedHit))queuedRail=null;
@@ -1715,7 +1721,9 @@ function directBank(shot){
  const {events,frames,world,base}=shot,[first,next,third]=events;
  if(world||base.online||base.carom||base.bankV!==2||!base.shots||shot.scene||shot.practice||shot.demo||shot.reel||
     first?.type!=='hit'||first.from!==0||next?.type!=='rail'||next.n!==first.n||!(next.v>0)||!frames.bank||
-    next.t*60!==frames.bank.t||third&&third.t-next.t<.03)return;
+    next.t*60!==frames.bank.t)return;
+ // Include quick returns only when we can order the next voice too.
+ if(third&&third.t-next.t<.03&&third.type!=='hit'&&third.type!=='rail')return;
  const gap=next.t-first.t;
  if(!(gap>1/60&&gap<=.12))return;
  return next
