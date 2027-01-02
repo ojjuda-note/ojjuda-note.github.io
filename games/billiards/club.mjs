@@ -1828,7 +1828,7 @@ function tableContact(shot,type,v,e,planned,through){
    }
   }
  }else if(!world&&!base.online&&!base.carom&&!shot.demo&&!shot.reel&&shot.paused==null&&
-          (type==='rail'&&(e?.jaw||e?.railCentre)||type==='hit'&&!frames.bank&&e?.type==='hit'&&
+          (type==='rail'&&(e?.jaw||e?.railCentre)||(type==='hit'||type==='land')&&!frames.bank&&e?.type===type&&
            (base.bankV===2||base.missionPocket))&&!host?.online&&!host?.watching){
   // Reserve at most one measured neighbour. Preserve the dedicated
   // opening cluster, direct bank and archived tape paths.
@@ -1837,13 +1837,17 @@ function tableContact(shot,type,v,e,planned,through){
      !(e.t-events[i-1]?.t<.035)&&!(events[i+2]?.t-next.t<.035)){
    const cushion=next.type==='rail'&&(next.jaw||next.railCentre);
    const hit=type==='hit'?e:next.type==='hit'?next:null;
-   if((cushion||type==='rail'&&hit)&&(!hit||!frames.bank&&(base.bankV===2||base.missionPocket)&&
-      hitOrder(events,hit)===0&&contacts.admits(next.type,1))){
+   const landing=type==='land'||next.type==='land';
+   const pair=cushion||type==='rail'&&(hit||landing);
+   // A landing is a separate cloth transient, even if the rail falls
+   // on the same refresh. Leave room for both voices before reserving.
+   if(pair&&(!hit&&!landing||!frames.bank&&(base.bankV===2||base.missionPocket)&&
+      (!hit||hitOrder(events,hit)===0)&&contacts.admits(next.type,1))){
     const scene=shot.scene&&showDirector(shot)?shot.scene:null;
     const clock=t=>scene?cameraTime(t*60,scene,!!shot.replay,true):t*60;
     const offset=(clock(next.t)-clock(e.t))/(shot.replay?1000*replayRate(shot):60);
     // Cover one 30 Hz refresh plus a render block during slow motion.
-    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit}]
+    if(offset>0&&offset<=(scene?.rate ? .037 : .034))rails=[{event:next,offset,returnHit:next===hit,mixed:!!hit||landing}]
     else if(scene?.rate&&offset>.037&&offset<=.067&&!floor){
      // A camera ramp can spread two adjacent contacts beyond the
      // short reservation window. Wait for a later frame to arm the second.
@@ -1902,7 +1906,8 @@ function tableContact(shot,type,v,e,planned,through){
  if(!batch.length)return accepted;
  for(const {event,returnHit} of rails||[]){
   const point=contactPoint(base,frames,event,world),count=batch.length;
-  sound(returnHit?'hit':'rail',Math.max(.01,world?(event.railTurn?.normalSpeed??event.v)/10:event.v),point,event,events,batch);
+  const kind=returnHit?'hit':!world&&event.type==='land'?'land':'rail';
+  sound(kind,Math.max(.01,world?(event.railTurn?.normalSpeed??event.v)/10:event.v),point,event,events,batch);
   if(batch.length===count)break
  }
  // A mixed pair needs less lead so its first voice can retire
@@ -2105,7 +2110,7 @@ function liveContacts(shot,t,balls){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&(!audibleHit(shot.events,e)||breakVoices.delete(e)))continue;
   if(e.v>0||e.type==='pot'){
-   const adjacent=e.type==='hit'&&(shot.base?.bankV===2||shot.base?.missionPocket)&&
+   const adjacent=(e.type==='hit'||e.type==='land')&&(shot.base?.bankV===2||shot.base?.missionPocket)&&
     (shot.events[shot.event]?.type==='rail'||shot.events[shot.event-2]?.type==='rail');
    if(!shot.base?.online&&(adjacent||e.type==='rail'&&(e.jaw||e.railCentre))||
       shot.base?.bankV===2&&(shot.frames.bank&&(e.type==='hit'||e.type==='rail')||

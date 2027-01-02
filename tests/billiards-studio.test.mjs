@@ -611,7 +611,7 @@ test('the local host schedules both bank voices from one clock without moving on
  }
 });
 
-test('isolated local cushions and ball contacts share a clock across live, mission and replay refreshes',()=>{
+test('isolated local cushions, landings and ball contacts share a clock across live, mission and replay refreshes',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  const mix=Function(`
   const host={},document={},enabled=true,output={},audio={state:'running',currentTime:1,sampleRate:48000},calls=[],breakVoices=new Set();
@@ -620,7 +620,7 @@ test('isolated local cushions and ball contacts share a clock across live, missi
   let queuedRail,pendingCue,bankAttack;
   function sound(kind,v,p,e,events,batch){
    if(host.busy&&batch?.length)return true;
-   const start=(at=audio.currentTime)=>calls.push([p,at,v]);
+   const start=(at=audio.currentTime)=>calls.push([p,at,v,kind]);
    if(batch){audio.currentTime+=.003;batch.push(start)}else start();
    return true
   }
@@ -650,6 +650,32 @@ test('isolated local cushions and ball contacts share a clock across live, missi
   send(b);
   assert.deepEqual(u.calls.map(c=>c[0]),[1,2],mode);
   assert.ok(Math.abs(u.calls[1][1]-start-(mode==='normal'||mode==='crossed' ? .048 : .06))<1e-9,mode)
+ }
+ for(const first of ['land','rail'])for(const replay of [false,true])for(const mode of ['local','mission','busy','skip','online','legacy','slow','stop']){
+  const a={type:first,n:0,t:.1,v:30},b={type:first==='land'?'rail':'land',n:0,t:.113,v:12};
+  const shot={base:{shots:1,bankV:2},frames:Array(18),events:[a,b],event:0,replay};
+  if(mode==='mission')shot.base={shots:1,missionPocket:[25,50]};
+  if(mode==='online')shot.base.online=true;
+  if(mode==='slow')shot.scene={rate:replay ? .5 : .25};
+  if(mode!=='legacy')(first==='land'?b:a).railCentre={};
+  const u=mix(),send=e=>replay?u.tableContact(shot,e.type,e.v,e):u.liveContacts(shot,e.t*60+1e-8);
+  u.host.busy=mode==='busy';
+  if(mode==='skip')shot.reel={};
+  send(a);
+  const split=['local','mission','stop'].includes(mode);
+  assert.equal(u.calls.length,split?2:1,mode);
+  if(mode==='slow'){
+   u.audio.currentTime=u.calls[0][1]+.02;
+   u.prepareBank(shot,6.3);
+   assert.equal(u.calls.length,2)
+  }
+  if(mode==='stop'){u.stop();u.calls.pop()}
+  u.audio.currentTime=2;send(b);
+  assert.deepEqual(u.calls.map(c=>c[3]),[a.type,b.type],mode);
+  if(mode==='local'||mode==='mission'||mode==='slow'){
+   const gap=mode==='slow' ? .052 : replay ? .026 : .013;
+   assert.ok(Math.abs(u.calls[1][1]-u.calls[0][1]-gap)<1e-9,mode)
+  }else assert.equal(u.calls[1][1],2)
  }
  for(const first of ['rail','hit'])for(const replay of [false,true])for(const mode of ['local','mission','ranked','watch','cancel','busy','trim','clustered','legacy']){
   const a={type:first,t:.1,v:12,n:4},b={type:first==='rail'?'hit':'rail',t:.108,v:18,n:7};
